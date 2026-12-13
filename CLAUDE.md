@@ -21,7 +21,9 @@ Ne copier ni texte ni figure du guide de Gonzato (CC BY-NC-ND).
 - Cotes en mm. Trous mesurés depuis le biseau.
 
 ## Méthode
-Suivre `docs/plan.md`. La session principale coordonne et ne lit pas le Java elle-même.
+Suivre `docs/plan.md`. La session principale coordonne : elle confie la lecture du Java aux agents et vérifie leurs affirmations dans le code, par sondage.
+Lire le Java et l'exécuter sont deux choses distinctes. Tout ce qui est porté ou affirmé doit venir d'une lecture du code. L'exécution commence en phase 2.
+Une question ne remonte à l'utilisateur que si la lecture du code ne suffit pas à la trancher.
 Une tâche = une classe ou une planche, un critère de réussite, une liste de fichiers.
 Deux agents en parallèle au plus, sur des fichiers distincts. Pas d'équipe d'agents.
 Si le porteur échoue deux fois sur une tâche, la confier à un agent en opus.
