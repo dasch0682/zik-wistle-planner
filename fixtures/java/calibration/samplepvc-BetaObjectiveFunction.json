@@ -1,0 +1,722 @@
+{
+  "header": {
+    "generator": "tools/java-fixtures (zik.fixtures.MakeFixtures), scripts/make-fixtures.sh",
+    "license": "GPL-3.0-or-later",
+    "java": {
+      "version": "1.8.0_514",
+      "vmName": "OpenJDK 64-Bit Server VM",
+      "vmVersion": "25.514-b01"
+    },
+    "widesigner": {
+      "repository": "https://github.com/edwardkort/WWIDesigner",
+      "commit": "786ca5b35443cb3c1a14c6f4117b87345aa94d64",
+      "build": "javac 8 from WWIDesigner/src/main, packages gui, view and wizard excluded; XMLUnit constant stubbed at compile time (tools/java-fixtures/stubs)"
+    },
+    "commonsMath3Version": "3.6.1",
+    "brentSolverDefaults": {
+      "source": "new BrentSolver() as in PlayingRange l. 269 (commons-math3 defaults)",
+      "absoluteAccuracy": 1.0E-6,
+      "relativeAccuracy": 1.0E-14,
+      "functionValueAccuracy": 1.0E-15
+    },
+    "air": [
+      {
+        "id": "blown",
+        "description": "WhistleStudyModel constructor values (WhistleStudyModel.java l. 150-151) and Java tests",
+        "temperature": 27.0,
+        "pressure": 98.4,
+        "relativeHumidity": 100.0,
+        "xCO2": 0.04
+      }
+    ],
+    "units": {
+      "temperature": "degree Celsius",
+      "pressure": "kPa",
+      "relativeHumidity": "percent of saturation",
+      "xCO2": "mol/mol",
+      "xv": "mol/mol (molar fraction of water vapour)",
+      "speedOfSound": "m/s",
+      "rho": "kg/m^3",
+      "eta": "kg/(m.s)",
+      "specificHeat": "J/(kg.K)",
+      "gamma": "dimensionless",
+      "kappa": "W/(m.K)",
+      "prandtl": "dimensionless",
+      "alphaConstant": "m^0.5 (sqrt(eta/(2 rho c)) * (1 + (gamma-1)/sqrt(Pr)), PhysicalParameters l. 201-202)",
+      "epsilonConstant": "m.s^-0.5 (sqrt(eta/rho)/(2 sqrt(pi)) * (1 + (gamma-1)/sqrt(Pr)), PhysicalParameters l. 198-200)",
+      "waveNumber1": "rad/m per Hz (2 pi / c)",
+      "frequency, frequencyMin, frequencyMax, f, fLow, fHigh": "Hz",
+      "waveNumber": "rad/m",
+      "cents": "cents (1200 per octave), Note.cents(target, predicted)",
+      "errorVector": "cents (evaluator output; 1200 or 400 are evaluator fallback values)",
+      "length, position, diameter, radius, height, borePosition, boreDiameter, airstreamLength, window*, windway*": "m (instrument converted to metres by Instrument.convertToMetres)",
+      "Z, windowZ, Z0": "kg/(m^4.s) (acoustic impedance, complex {re, im})",
+      "gain": "dimensionless (loop gain, DefaultInstrumentCalculator.calcGain)",
+      "gainFactor": "as stored in Mouthpiece.getGainFactor",
+      "reflectance": "dimensionless (complex)",
+      "transferMatrix": "[[pp, pu], [up, uu]] complex; pp, uu dimensionless, pu kg/(m^4.s), up m^4.s/kg",
+      "stateVector": "{p, u} complex, as stored (arbitrary scale); Z = p/u",
+      "slope": "m/s per Hz (LinearVInstrumentTuner velocity line)",
+      "intercept": "m/s",
+      "velocity": "m/s"
+    }
+  },
+  "case": {
+    "id": "samplepvc",
+    "instrument": "fixtures/inputs/SamplePVC-Whistle.xml",
+    "tuning": "fixtures/inputs/SamplePVC-tuning.xml"
+  },
+  "wiring": "WhistleStudyModel.getObjectiveFunction, default bounds (no constraints file), LinearVInstrumentTuner(5), blown air.",
+  "evaluation": {
+    "objectiveFunction": "BetaObjectiveFunction",
+    "evaluator": "FminEvaluator + LinearVInstrumentTuner",
+    "nrDimensions": 1,
+    "weights": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "lowerBounds": [
+      0.2
+    ],
+    "upperBounds": [
+      1.0
+    ],
+    "constraintNames": [
+      "Mouthpiece beta / Beta"
+    ],
+    "geometryPoint": [
+      0.415
+    ],
+    "initialPoint": [
+      0.415
+    ],
+    "pointRule": "Points evaluated, in this order: 'initial' = objective.getInitialPoint() (instrument geometry clamped to the bounds); 'f25', 'f50', 'f75' = lower + t*(upper-lower) for t = 0.25, 0.5, 0.75 on every dimension; 'initialPlus5' = initial + 0.05*(upper-lower), clamped to upper. Each point is evaluated on a freshly built objective function (fresh instrument), because setGeometryPoint changes the instrument.",
+    "points": [
+      {
+        "id": "initial",
+        "point": [
+          0.415
+        ],
+        "errorVector": [
+          -12.067897136103541,
+          -1.3423817431290326,
+          -3.727982629277374,
+          -7.584092181865707,
+          -9.47009639059375,
+          31.91073825065786,
+          23.260684607436414,
+          14.647035708943564,
+          2.679755566702156,
+          4.576714815203105,
+          -11.442779015295372,
+          -14.325401041701104,
+          -10.65776533375606,
+          -13.189220271838794,
+          -14.106526962320148,
+          -14.678492674842984,
+          -12.398420930596828
+        ],
+        "value": 3302.423783554193,
+        "geometryPointAfterSet": [
+          0.415
+        ],
+        "instrumentAfterSet": {
+          "unit": "m",
+          "windowHeight": 0.00196,
+          "beta": 0.415,
+          "borePoint": [
+            {
+              "name": null,
+              "borePosition": -0.0054,
+              "boreDiameter": 0.01
+            },
+            {
+              "name": null,
+              "borePosition": 0.019600000000000003,
+              "boreDiameter": 0.0119
+            },
+            {
+              "name": null,
+              "borePosition": 0.2675,
+              "boreDiameter": 0.0119
+            }
+          ],
+          "hole": [
+            {
+              "name": "T1",
+              "borePosition": 0.117,
+              "diameter": 0.00555,
+              "height": 0.0019
+            },
+            {
+              "name": "T2",
+              "borePosition": 0.1395,
+              "diameter": 0.005900000000000001,
+              "height": 0.0019
+            },
+            {
+              "name": "T3",
+              "borePosition": 0.1585,
+              "diameter": 0.00592,
+              "height": 0.0019
+            },
+            {
+              "name": "B1",
+              "borePosition": 0.1865,
+              "diameter": 0.00597,
+              "height": 0.0019
+            },
+            {
+              "name": "B2",
+              "borePosition": 0.203,
+              "diameter": 0.00795,
+              "height": 0.0019
+            },
+            {
+              "name": "B3",
+              "borePosition": 0.2275,
+              "diameter": 0.00757,
+              "height": 0.0019
+            }
+          ]
+        }
+      },
+      {
+        "id": "f25",
+        "point": [
+          0.4
+        ],
+        "errorVector": [
+          -7.070534878720041,
+          4.070698235814147,
+          2.0774715392361807,
+          -1.539519140271853,
+          -2.974313451258693,
+          38.94179371191082,
+          30.080754212936714,
+          21.97657539555175,
+          6.919395792812657,
+          8.48851843199336,
+          -7.435167012268223,
+          -10.279616489717563,
+          -6.657850693682404,
+          -9.222565318159209,
+          -11.180562611802605,
+          -10.978682527337936,
+          -9.22922716508434
+        ],
+        "value": 3727.3635112288976,
+        "geometryPointAfterSet": [
+          0.4
+        ],
+        "instrumentAfterSet": {
+          "unit": "m",
+          "windowHeight": 0.00196,
+          "beta": 0.4,
+          "borePoint": [
+            {
+              "name": null,
+              "borePosition": -0.0054,
+              "boreDiameter": 0.01
+            },
+            {
+              "name": null,
+              "borePosition": 0.019600000000000003,
+              "boreDiameter": 0.0119
+            },
+            {
+              "name": null,
+              "borePosition": 0.2675,
+              "boreDiameter": 0.0119
+            }
+          ],
+          "hole": [
+            {
+              "name": "T1",
+              "borePosition": 0.117,
+              "diameter": 0.00555,
+              "height": 0.0019
+            },
+            {
+              "name": "T2",
+              "borePosition": 0.1395,
+              "diameter": 0.005900000000000001,
+              "height": 0.0019
+            },
+            {
+              "name": "T3",
+              "borePosition": 0.1585,
+              "diameter": 0.00592,
+              "height": 0.0019
+            },
+            {
+              "name": "B1",
+              "borePosition": 0.1865,
+              "diameter": 0.00597,
+              "height": 0.0019
+            },
+            {
+              "name": "B2",
+              "borePosition": 0.203,
+              "diameter": 0.00795,
+              "height": 0.0019
+            },
+            {
+              "name": "B3",
+              "borePosition": 0.2275,
+              "diameter": 0.00757,
+              "height": 0.0019
+            }
+          ]
+        }
+      },
+      {
+        "id": "f50",
+        "point": [
+          0.6000000000000001
+        ],
+        "errorVector": [
+          -92.79639050499783,
+          -88.10601339617725,
+          -95.96310354066586,
+          -103.06240356444256,
+          -110.82070800473116,
+          -74.45822938324481,
+          -81.5636570147859,
+          -96.6647396473097,
+          -47.50646331727256,
+          -52.37499474487037,
+          -68.83492127606472,
+          -71.69567261235254,
+          -66.39251490308581,
+          -67.59961034077364,
+          -54.59138720235771,
+          -64.8253982130496,
+          -53.75712160456536
+        ],
+        "value": 103955.14851583295,
+        "geometryPointAfterSet": [
+          0.6000000000000001
+        ],
+        "instrumentAfterSet": {
+          "unit": "m",
+          "windowHeight": 0.00196,
+          "beta": 0.6000000000000001,
+          "borePoint": [
+            {
+              "name": null,
+              "borePosition": -0.0054,
+              "boreDiameter": 0.01
+            },
+            {
+              "name": null,
+              "borePosition": 0.019600000000000003,
+              "boreDiameter": 0.0119
+            },
+            {
+              "name": null,
+              "borePosition": 0.2675,
+              "boreDiameter": 0.0119
+            }
+          ],
+          "hole": [
+            {
+              "name": "T1",
+              "borePosition": 0.117,
+              "diameter": 0.00555,
+              "height": 0.0019
+            },
+            {
+              "name": "T2",
+              "borePosition": 0.1395,
+              "diameter": 0.005900000000000001,
+              "height": 0.0019
+            },
+            {
+              "name": "T3",
+              "borePosition": 0.1585,
+              "diameter": 0.00592,
+              "height": 0.0019
+            },
+            {
+              "name": "B1",
+              "borePosition": 0.1865,
+              "diameter": 0.00597,
+              "height": 0.0019
+            },
+            {
+              "name": "B2",
+              "borePosition": 0.203,
+              "diameter": 0.00795,
+              "height": 0.0019
+            },
+            {
+              "name": "B3",
+              "borePosition": 0.2275,
+              "diameter": 0.00757,
+              "height": 0.0019
+            }
+          ]
+        }
+      },
+      {
+        "id": "f75",
+        "point": [
+          0.8
+        ],
+        "errorVector": [
+          -226.48728728504034,
+          -228.31026538302137,
+          -241.48316667244538,
+          -251.44252418453067,
+          -263.6051803742481,
+          -230.33617988702056,
+          -233.46303234121177,
+          -254.34423293904612,
+          -47.50646331727256,
+          -101.8566959029095,
+          -109.8067360761374,
+          -107.90186556168422,
+          -94.62620738722802,
+          -89.89615133469333,
+          -72.90938569863233,
+          -82.40691209946698,
+          -54.841104601773175
+        ],
+        "value": 535179.5985443376,
+        "geometryPointAfterSet": [
+          0.8
+        ],
+        "instrumentAfterSet": {
+          "unit": "m",
+          "windowHeight": 0.00196,
+          "beta": 0.8,
+          "borePoint": [
+            {
+              "name": null,
+              "borePosition": -0.0054,
+              "boreDiameter": 0.01
+            },
+            {
+              "name": null,
+              "borePosition": 0.019600000000000003,
+              "boreDiameter": 0.0119
+            },
+            {
+              "name": null,
+              "borePosition": 0.2675,
+              "boreDiameter": 0.0119
+            }
+          ],
+          "hole": [
+            {
+              "name": "T1",
+              "borePosition": 0.117,
+              "diameter": 0.00555,
+              "height": 0.0019
+            },
+            {
+              "name": "T2",
+              "borePosition": 0.1395,
+              "diameter": 0.005900000000000001,
+              "height": 0.0019
+            },
+            {
+              "name": "T3",
+              "borePosition": 0.1585,
+              "diameter": 0.00592,
+              "height": 0.0019
+            },
+            {
+              "name": "B1",
+              "borePosition": 0.1865,
+              "diameter": 0.00597,
+              "height": 0.0019
+            },
+            {
+              "name": "B2",
+              "borePosition": 0.203,
+              "diameter": 0.00795,
+              "height": 0.0019
+            },
+            {
+              "name": "B3",
+              "borePosition": 0.2275,
+              "diameter": 0.00757,
+              "height": 0.0019
+            }
+          ]
+        }
+      },
+      {
+        "id": "initialPlus5",
+        "point": [
+          0.45499999999999996
+        ],
+        "errorVector": [
+          -26.425822321710715,
+          -16.87320009729917,
+          -20.35444019986639,
+          -24.87412604100561,
+          -28.00056227285738,
+          12.280543629542578,
+          3.8679699403847567,
+          -6.132146853190618,
+          -9.017775297805322,
+          -6.407396890181892,
+          -22.651513308010138,
+          -25.613897654194606,
+          -21.769822649059297,
+          -24.165223287208264,
+          -22.22108742658544,
+          -24.885566388953904,
+          -21.056917856665397
+        ],
+        "value": 6909.344944623974,
+        "geometryPointAfterSet": [
+          0.45499999999999996
+        ],
+        "instrumentAfterSet": {
+          "unit": "m",
+          "windowHeight": 0.00196,
+          "beta": 0.45499999999999996,
+          "borePoint": [
+            {
+              "name": null,
+              "borePosition": -0.0054,
+              "boreDiameter": 0.01
+            },
+            {
+              "name": null,
+              "borePosition": 0.019600000000000003,
+              "boreDiameter": 0.0119
+            },
+            {
+              "name": null,
+              "borePosition": 0.2675,
+              "boreDiameter": 0.0119
+            }
+          ],
+          "hole": [
+            {
+              "name": "T1",
+              "borePosition": 0.117,
+              "diameter": 0.00555,
+              "height": 0.0019
+            },
+            {
+              "name": "T2",
+              "borePosition": 0.1395,
+              "diameter": 0.005900000000000001,
+              "height": 0.0019
+            },
+            {
+              "name": "T3",
+              "borePosition": 0.1585,
+              "diameter": 0.00592,
+              "height": 0.0019
+            },
+            {
+              "name": "B1",
+              "borePosition": 0.1865,
+              "diameter": 0.00597,
+              "height": 0.0019
+            },
+            {
+              "name": "B2",
+              "borePosition": 0.203,
+              "diameter": 0.00795,
+              "height": 0.0019
+            },
+            {
+              "name": "B3",
+              "borePosition": 0.2275,
+              "diameter": 0.00757,
+              "height": 0.0019
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "optimization": {
+    "objectiveFunction": "BetaObjectiveFunction",
+    "evaluator": "FminEvaluator + LinearVInstrumentTuner",
+    "blowingLevel": 5,
+    "optimizer": {
+      "type": "BrentOptimizer",
+      "multiStart": false,
+      "maxEvaluations": 10000,
+      "source": "ObjectiveFunctionOptimizer.runBrent: new BrentOptimizer(1.e-6, 1.e-14), MaxEval(maxEvaluations), SearchInterval(lower[0], upper[0], start[0])",
+      "relativeTolerance": 1.0E-6,
+      "absoluteTolerance": 1.0E-14,
+      "cmaesOrDirectUsed": false
+    },
+    "succeeded": true,
+    "evaluations": 9,
+    "tuningCalculations": 153,
+    "startPoint": [
+      0.415
+    ],
+    "initialNorm": 3302.423783554193,
+    "finalPoint": [
+      0.4145615020412363
+    ],
+    "finalNorm": 3302.034662301759,
+    "residualErrorRatio": 0.9998821710119786,
+    "finalErrorVector": [
+      -11.918903732164754,
+      -1.1810439996398139,
+      -3.555025362289149,
+      -7.404064760020842,
+      -9.276759523605515,
+      32.115972368991066,
+      23.463512223145095,
+      14.864848494080798,
+      2.8048963811175525,
+      4.692682044571267,
+      -11.324089930514786,
+      -14.205652709934252,
+      -10.539507077442796,
+      -13.07206457680199,
+      -14.020059272781921,
+      -14.569301846991602,
+      -12.305124364677747
+    ],
+    "finalInstrumentMetres": {
+      "unit": "m",
+      "windowHeight": 0.00196,
+      "beta": 0.4145615020412363,
+      "borePoint": [
+        {
+          "name": null,
+          "borePosition": -0.0054,
+          "boreDiameter": 0.01
+        },
+        {
+          "name": null,
+          "borePosition": 0.019600000000000003,
+          "boreDiameter": 0.0119
+        },
+        {
+          "name": null,
+          "borePosition": 0.2675,
+          "boreDiameter": 0.0119
+        }
+      ],
+      "hole": [
+        {
+          "name": "T1",
+          "borePosition": 0.117,
+          "diameter": 0.00555,
+          "height": 0.0019
+        },
+        {
+          "name": "T2",
+          "borePosition": 0.1395,
+          "diameter": 0.005900000000000001,
+          "height": 0.0019
+        },
+        {
+          "name": "T3",
+          "borePosition": 0.1585,
+          "diameter": 0.00592,
+          "height": 0.0019
+        },
+        {
+          "name": "B1",
+          "borePosition": 0.1865,
+          "diameter": 0.00597,
+          "height": 0.0019
+        },
+        {
+          "name": "B2",
+          "borePosition": 0.203,
+          "diameter": 0.00795,
+          "height": 0.0019
+        },
+        {
+          "name": "B3",
+          "borePosition": 0.2275,
+          "diameter": 0.00757,
+          "height": 0.0019
+        }
+      ]
+    },
+    "finalInstrument": {
+      "unit": "MM",
+      "windowHeight": 1.96,
+      "beta": 0.4145615020412363,
+      "borePoint": [
+        {
+          "name": null,
+          "borePosition": -5.4,
+          "boreDiameter": 10.0
+        },
+        {
+          "name": null,
+          "borePosition": 19.6,
+          "boreDiameter": 11.9
+        },
+        {
+          "name": null,
+          "borePosition": 267.5,
+          "boreDiameter": 11.9
+        }
+      ],
+      "hole": [
+        {
+          "name": "T1",
+          "borePosition": 117.0,
+          "diameter": 5.55,
+          "height": 1.9
+        },
+        {
+          "name": "T2",
+          "borePosition": 139.5,
+          "diameter": 5.9,
+          "height": 1.9
+        },
+        {
+          "name": "T3",
+          "borePosition": 158.5,
+          "diameter": 5.92,
+          "height": 1.9
+        },
+        {
+          "name": "B1",
+          "borePosition": 186.5,
+          "diameter": 5.97,
+          "height": 1.9
+        },
+        {
+          "name": "B2",
+          "borePosition": 203.0,
+          "diameter": 7.95,
+          "height": 1.9
+        },
+        {
+          "name": "B3",
+          "borePosition": 227.5,
+          "diameter": 7.57,
+          "height": 1.9
+        }
+      ]
+    }
+  }
+}

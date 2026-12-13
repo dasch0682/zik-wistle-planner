@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Source: WWIDesigner (https://github.com/edwardkort/WWIDesigner), commit 786ca5b35443cb3c1a14c6f4117b87345aa94d64, file WWIDesigner/releases/2/constraints/WhistleStudyModel/BetaObjectiveFunction/BetaDefaultConstraints.xml. License: GNU GPL version 3 or later (license of the WWIDesigner repository, WWIDesigner/License-gpl-3.0.txt). Copied unchanged except for this comment. -->
+<ns2:constraints xmlns:ns2="http://www.wwidesigner.com/Constraints">
+    <constraintsName>Default</constraintsName>
+    <objectiveDisplayName>Beta calibrator</objectiveDisplayName>
+    <objectiveFunctionName>BetaObjectiveFunction</objectiveFunctionName>
+    <numberOfHoles>6</numberOfHoles>
+    <constraint>
+        <displayName>Beta</displayName>
+        <category>Mouthpiece beta</category>
+        <type>DIMENSIONLESS</type>
+        <lowerBound>0.2</lowerBound>
+        <upperBound>1.0</upperBound>
+    </constraint>
+</ns2:constraints>

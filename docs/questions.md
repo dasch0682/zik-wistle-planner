@@ -63,6 +63,8 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 
 **Pour trancher.** En phase 2, mesurer l'écart en cents entre les deux jeux sur un exemple. Puis votre choix.
 
+**Mise à jour phase 2 (13/12/2026).** Mesuré sur SamplePVC (LinearV, niveau 5) : en air ambiant, les notes prédites sont plus basses de 11,4 cents en moyenne (11,36 à 11,73). Célérité 346,07 m/s (souffle) contre 343,79 m/s (ambiant).
+
 ### A3. Quelles limites par défaut pour un low whistle ?
 
 **Contexte.** L'optimiseur ne cherche les cotes qu'entre des bornes : diamètre des trous, écart entre trous, longueur. Des bornes trop serrées empêchent de trouver une bonne flûte. Des bornes trop larges donnent des trous impossibles à couvrir avec les doigts.
@@ -121,6 +123,8 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 **Recommandation.** Option 1. Pour le cas à une variable, utiliser Brent et documenter l'écart avec Java.
 
 **Pour trancher.** En phase 2, lancer les optimisations locales et globales sur un même exemple et comparer l'erreur finale.
+
+**Mise à jour phase 2 (13/12/2026).** Dans les cas whistle couverts, DIRECT n'est déclenché que par l'optimisation globale (GlobalHolePosition, cas roughCut du test Java). CMA-ES n'est jamais déclenché. Voir `docs/fixtures.md`.
 
 ### A6. Faut-il exposer le « niveau de souffle » ?
 
@@ -209,6 +213,8 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 
 **Pour trancher.** Le source 3.6.1, puis une comparaison des fréquences prédites (fixtures `PlayingRange`).
 
+**Mise à jour phase 2 (13/12/2026).** Tranché à l'exécution, sans le source : BrentSolver par défaut, précision absolue 1e-6, relative 1e-14, sur la fonction 1e-15. BrentOptimizer(1e-6, 1e-14). BOBYQA : 2n+1 points d'interpolation, rayon initial 0,1 × plus grand écart entre bornes, rayon final 1e-8 × rayon initial. Le détail interne de BOBYQA reste à porter avec une tolérance sur le résultat.
+
 ### B3. Résultats non reproductibles
 
 **Contexte.** Une fixture n'est utile que si le Java donne toujours le même résultat pour la même entrée.
@@ -227,6 +233,8 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 **Recommandation.** Les deux : vérifier la stabilité, puis adapter la comparaison.
 
 **Pour trancher.** L'exécution répétée en phase 2.
+
+**Mise à jour phase 2 (13/12/2026).** Tranché : trois passages, dont deux depuis zéro, donnent des fichiers identiques au bit près. Le Java est déterministe sur tous les cas couverts.
 
 ### B4. Faire tourner les tests Java sous Linux
 

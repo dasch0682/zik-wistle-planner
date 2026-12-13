@@ -1,0 +1,2300 @@
+{
+  "header": {
+    "generator": "tools/java-fixtures (zik.fixtures.MakeFixtures), scripts/make-fixtures.sh",
+    "license": "GPL-3.0-or-later",
+    "java": {
+      "version": "1.8.0_514",
+      "vmName": "OpenJDK 64-Bit Server VM",
+      "vmVersion": "25.514-b01"
+    },
+    "widesigner": {
+      "repository": "https://github.com/edwardkort/WWIDesigner",
+      "commit": "786ca5b35443cb3c1a14c6f4117b87345aa94d64",
+      "build": "javac 8 from WWIDesigner/src/main, packages gui, view and wizard excluded; XMLUnit constant stubbed at compile time (tools/java-fixtures/stubs)"
+    },
+    "commonsMath3Version": "3.6.1",
+    "brentSolverDefaults": {
+      "source": "new BrentSolver() as in PlayingRange l. 269 (commons-math3 defaults)",
+      "absoluteAccuracy": 1.0E-6,
+      "relativeAccuracy": 1.0E-14,
+      "functionValueAccuracy": 1.0E-15
+    },
+    "air": [
+      {
+        "id": "blown",
+        "description": "WhistleStudyModel constructor values (WhistleStudyModel.java l. 150-151) and Java tests",
+        "temperature": 27.0,
+        "pressure": 98.4,
+        "relativeHumidity": 100.0,
+        "xCO2": 0.04
+      },
+      {
+        "id": "ambient",
+        "description": "OptimizationPreferences defaults applied by the GUI (OptimizationPreferences.java l. 56-59)",
+        "temperature": 20.0,
+        "pressure": 101.325,
+        "relativeHumidity": 45.0,
+        "xCO2": 3.9E-4
+      }
+    ],
+    "units": {
+      "temperature": "degree Celsius",
+      "pressure": "kPa",
+      "relativeHumidity": "percent of saturation",
+      "xCO2": "mol/mol",
+      "xv": "mol/mol (molar fraction of water vapour)",
+      "speedOfSound": "m/s",
+      "rho": "kg/m^3",
+      "eta": "kg/(m.s)",
+      "specificHeat": "J/(kg.K)",
+      "gamma": "dimensionless",
+      "kappa": "W/(m.K)",
+      "prandtl": "dimensionless",
+      "alphaConstant": "m^0.5 (sqrt(eta/(2 rho c)) * (1 + (gamma-1)/sqrt(Pr)), PhysicalParameters l. 201-202)",
+      "epsilonConstant": "m.s^-0.5 (sqrt(eta/rho)/(2 sqrt(pi)) * (1 + (gamma-1)/sqrt(Pr)), PhysicalParameters l. 198-200)",
+      "waveNumber1": "rad/m per Hz (2 pi / c)",
+      "frequency, frequencyMin, frequencyMax, f, fLow, fHigh": "Hz",
+      "waveNumber": "rad/m",
+      "cents": "cents (1200 per octave), Note.cents(target, predicted)",
+      "errorVector": "cents (evaluator output; 1200 or 400 are evaluator fallback values)",
+      "length, position, diameter, radius, height, borePosition, boreDiameter, airstreamLength, window*, windway*": "m (instrument converted to metres by Instrument.convertToMetres)",
+      "Z, windowZ, Z0": "kg/(m^4.s) (acoustic impedance, complex {re, im})",
+      "gain": "dimensionless (loop gain, DefaultInstrumentCalculator.calcGain)",
+      "gainFactor": "as stored in Mouthpiece.getGainFactor",
+      "reflectance": "dimensionless (complex)",
+      "transferMatrix": "[[pp, pu], [up, uu]] complex; pp, uu dimensionless, pu kg/(m^4.s), up m^4.s/kg",
+      "stateVector": "{p, u} complex, as stored (arbitrary scale); Z = p/u",
+      "slope": "m/s per Hz (LinearVInstrumentTuner velocity line)",
+      "intercept": "m/s",
+      "velocity": "m/s"
+    }
+  },
+  "case": {
+    "id": "feadog",
+    "note": "Feadog Mk1 high D whistle with its tuning (measured fmin/fmax)."
+  },
+  "inputs": {
+    "instrument": {
+      "file": "fixtures/inputs/FeadogMk1.xml",
+      "hasSourceComment": true,
+      "validatedAgainst": "com/wwidesigner/geometry/bind/Instrument.xsd"
+    },
+    "tuning": {
+      "file": "fixtures/inputs/FeadogMk1-tuning.xml",
+      "hasSourceComment": true,
+      "validatedAgainst": "com/wwidesigner/note/bind/Tuning.xsd"
+    }
+  },
+  "description": "Predicted tuning. linearV = LinearVInstrumentTuner(blowingLevel) wired as StudyModel.initializeTuner, predictions from getPredictedTuning (as showTuning); simple = SimpleInstrumentTuner with the same wiring. evaluators = error vectors, calculator and tuner wired as WhistleStudyModel.getObjectiveFunction.",
+  "instrumentName": "Feadog Mk 1",
+  "tuningName": "Feadog Mk 1 Whistle Tuning",
+  "fingerings": [
+    {
+      "index": 0,
+      "name": "D",
+      "openHole": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 587.33,
+      "frequencyMin": 560.0,
+      "frequencyMax": 600.0
+    },
+    {
+      "index": 1,
+      "name": "E",
+      "openHole": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 660.75,
+      "frequencyMin": 630.0,
+      "frequencyMax": 680.0
+    },
+    {
+      "index": 2,
+      "name": "F#",
+      "openHole": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 734.16,
+      "frequencyMin": 700.0,
+      "frequencyMax": 761.0
+    },
+    {
+      "index": 3,
+      "name": "G",
+      "openHole": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 783.1,
+      "frequencyMin": 745.0,
+      "frequencyMax": 818.0
+    },
+    {
+      "index": 4,
+      "name": "A",
+      "openHole": [
+        false,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 880.99,
+      "frequencyMin": 810.0,
+      "frequencyMax": 908.0
+    },
+    {
+      "index": 5,
+      "name": "B",
+      "openHole": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 978.88,
+      "frequencyMin": 940.0,
+      "frequencyMax": 1046.0
+    },
+    {
+      "index": 6,
+      "name": "C-nat",
+      "openHole": [
+        true,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 1044.1,
+      "frequencyMin": 990.0,
+      "frequencyMax": 1141.0
+    },
+    {
+      "index": 7,
+      "name": "C#",
+      "openHole": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 1101.2,
+      "frequencyMin": 1040.0,
+      "frequencyMax": 1181.0
+    },
+    {
+      "index": 8,
+      "name": "D",
+      "openHole": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 1174.7,
+      "frequencyMin": 1139.0,
+      "frequencyMax": 1222.0
+    },
+    {
+      "index": 9,
+      "name": "E",
+      "openHole": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 1321.5,
+      "frequencyMin": 1260.0,
+      "frequencyMax": 1362.0
+    },
+    {
+      "index": 10,
+      "name": "F#",
+      "openHole": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 1468.3,
+      "frequencyMin": 1430.0,
+      "frequencyMax": 1531.0
+    },
+    {
+      "index": 11,
+      "name": "G",
+      "openHole": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 1566.2,
+      "frequencyMin": 1560.0,
+      "frequencyMax": 1644.0
+    },
+    {
+      "index": 12,
+      "name": "A",
+      "openHole": [
+        false,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 1762.0,
+      "frequencyMin": 1725.0,
+      "frequencyMax": 1824.0
+    },
+    {
+      "index": 13,
+      "name": "B",
+      "openHole": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 1957.8,
+      "frequencyMin": 1940.0,
+      "frequencyMax": 2112.0
+    },
+    {
+      "index": 14,
+      "name": "C-nat",
+      "openHole": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 2088.3,
+      "frequencyMin": 2020.0,
+      "frequencyMax": 2159.0
+    },
+    {
+      "index": 15,
+      "name": "C#",
+      "openHole": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 2202.5,
+      "frequencyMin": 2146.0,
+      "frequencyMax": 2342.0
+    },
+    {
+      "index": 16,
+      "name": "D",
+      "openHole": [
+        true,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 2349.3,
+      "frequencyMin": 2330.0,
+      "frequencyMax": 2491.0
+    }
+  ],
+  "results": {
+    "blown": {
+      "linearV": {
+        "0": {
+          "blowingLevel": 0,
+          "internals": {
+            "BottomFraction": 0.35,
+            "TopFraction": 0.8,
+            "fLow": 603.759762868073,
+            "fHigh": 2318.1586406392994,
+            "slope": 0.012546741506002948,
+            "intercept": 2.418410265885048
+          },
+          "fingerings": [
+            {
+              "index": 0,
+              "name": "D",
+              "frequency": 593.6622755272734,
+              "frequencyMin": 561.4398511995057,
+              "frequencyMax": 603.759762868073,
+              "predictedFrequency": 593.6622755272734,
+              "cents": 18.56533067255715,
+              "velocityAtPrediction": 9.893011374215433,
+              "nominalVelocityAtTarget": 9.78748795460576
+            },
+            {
+              "index": 1,
+              "name": "E",
+              "frequency": 670.4611435570132,
+              "frequencyMin": 629.8443038125193,
+              "frequencyMax": 683.0075496123711,
+              "predictedFrequency": 670.4611435570132,
+              "cents": 25.25904429582094,
+              "velocityAtPrediction": 10.866056673024616,
+              "nominalVelocityAtTarget": 10.708669715976495
+            },
+            {
+              "index": 2,
+              "name": "F#",
+              "frequency": 750.2064795666367,
+              "frequencyMin": 700.0980284350121,
+              "frequencyMax": 765.5727706301451,
+              "predictedFrequency": 750.2064795666367,
+              "cents": 37.43185313320665,
+              "velocityAtPrediction": 11.883916049565869,
+              "nominalVelocityAtTarget": 11.62972600993217
+            },
+            {
+              "index": 3,
+              "name": "G",
+              "frequency": 804.8042507649536,
+              "frequencyMin": 747.4957752630318,
+              "frequencyMax": 821.8936137727663,
+              "predictedFrequency": 804.8042507649536,
+              "cents": 47.32965253032869,
+              "velocityAtPrediction": 12.583109360089932,
+              "nominalVelocityAtTarget": 12.243763539235957
+            },
+            {
+              "index": 4,
+              "name": "A",
+              "frequency": 894.2773757590282,
+              "frequencyMin": 825.0018248526609,
+              "frequencyMax": 914.8292876787098,
+              "predictedFrequency": 894.2773757590282,
+              "cents": 25.916081403987455,
+              "velocityAtPrediction": 13.67515257380662,
+              "nominalVelocityAtTarget": 13.471964065258586
+            },
+            {
+              "index": 5,
+              "name": "B",
+              "frequency": 1026.6398971797491,
+              "frequencyMin": 937.8749692296658,
+              "frequencyMax": 1052.2006029450881,
+              "predictedFrequency": 1026.6398971797491,
+              "cents": 82.47157860409848,
+              "velocityAtPrediction": 15.417390775093594,
+              "nominalVelocityAtTarget": 14.700164591281215
+            },
+            {
+              "index": 6,
+              "name": "C-nat",
+              "frequency": 1101.9025344113809,
+              "frequencyMin": 1005.8894256363147,
+              "frequencyMax": 1129.8439015881797,
+              "predictedFrequency": 1101.9025344113809,
+              "cents": 93.28407081863462,
+              "velocityAtPrediction": 16.37758237638749,
+              "nominalVelocityAtTarget": 15.518463072302726
+            },
+            {
+              "index": 7,
+              "name": "C#",
+              "frequency": 1150.6559748803159,
+              "frequencyMin": 1042.6438677693093,
+              "frequencyMax": 1181.2842116106622,
+              "predictedFrequency": 1150.6559748803159,
+              "cents": 76.05605211142127,
+              "velocityAtPrediction": 16.964006528264413,
+              "nominalVelocityAtTarget": 16.234882012295493
+            },
+            {
+              "index": 8,
+              "name": "D",
+              "frequency": 1194.7047628099513,
+              "frequencyMin": 1135.7985866651027,
+              "frequencyMax": 1228.019421508367,
+              "predictedFrequency": 1194.7047628099513,
+              "cents": 29.234135101170196,
+              "velocityAtPrediction": 17.449246849091004,
+              "nominalVelocityAtTarget": 17.15706751298671
+            },
+            {
+              "index": 9,
+              "name": "E",
+              "frequency": 1330.1643957157075,
+              "frequencyMin": 1274.711404280032,
+              "frequencyMax": 1366.2452512432883,
+              "predictedFrequency": 1330.1643957157075,
+              "cents": 11.313762244074892,
+              "velocityAtPrediction": 19.123495312558187,
+              "nominalVelocityAtTarget": 18.998929166067942
+            },
+            {
+              "index": 10,
+              "name": "F#",
+              "frequency": 1487.9020707467937,
+              "frequencyMin": 1421.307481355046,
+              "frequencyMax": 1530.7202001357796,
+              "predictedFrequency": 1487.9020707467937,
+              "cents": 22.959370754449754,
+              "velocityAtPrediction": 21.119019148540225,
+              "nominalVelocityAtTarget": 20.840790819149174
+            },
+            {
+              "index": 11,
+              "name": "G",
+              "frequency": 1596.1375096321326,
+              "frequencyMin": 1520.9264741868126,
+              "frequencyMax": 1642.6721559647372,
+              "predictedFrequency": 1596.1375096321326,
+              "cents": 32.77979297302645,
+              "velocityAtPrediction": 22.49096229665203,
+              "nominalVelocityAtTarget": 22.069116812586866
+            },
+            {
+              "index": 12,
+              "name": "A",
+              "frequency": 1766.4388688912895,
+              "frequencyMin": 1681.4306438711073,
+              "frequencyMax": 1821.7003711817174,
+              "predictedFrequency": 1766.4388688912895,
+              "cents": 4.355878224630301,
+              "velocityAtPrediction": 24.587554651969878,
+              "nominalVelocityAtTarget": 24.52576879946224
+            },
+            {
+              "index": 13,
+              "name": "B",
+              "frequency": 2015.9892313242226,
+              "frequencyMin": 1919.966761265861,
+              "frequencyMax": 2086.919252800188,
+              "predictedFrequency": 2015.9892313242226,
+              "cents": 50.70544709587551,
+              "velocityAtPrediction": 27.784385402143027,
+              "nominalVelocityAtTarget": 26.982420786337617
+            },
+            {
+              "index": 14,
+              "name": "C-nat",
+              "frequency": 2080.0899048399237,
+              "frequencyMin": 2025.2391532682548,
+              "frequencyMax": 2154.1663364802607,
+              "predictedFrequency": 2080.0899048399237,
+              "cents": -6.819714562023991,
+              "velocityAtPrediction": 28.50725269535924,
+              "nominalVelocityAtTarget": 28.619770552871007
+            },
+            {
+              "index": 15,
+              "name": "C#",
+              "frequency": 2240.2385004121497,
+              "frequencyMin": 2138.2109110005554,
+              "frequencyMax": 2325.098728636244,
+              "predictedFrequency": 2240.2385004121497,
+              "cents": 29.412376324608637,
+              "velocityAtPrediction": 30.56754163409685,
+              "nominalVelocityAtTarget": 30.05260843285654
+            },
+            {
+              "index": 16,
+              "name": "D",
+              "frequency": 2389.543780056835,
+              "frequencyMin": 2318.1586406392994,
+              "frequencyMax": 2477.782224383868,
+              "predictedFrequency": 2389.543780056835,
+              "cents": 29.405095627884478,
+              "velocityAtPrediction": 32.44082603858413,
+              "nominalVelocityAtTarget": 31.894470085937776
+            }
+          ]
+        },
+        "5": {
+          "blowingLevel": 5,
+          "internals": {
+            "BottomFraction": 0.25,
+            "TopFraction": 0.95,
+            "fLow": 603.759762868073,
+            "fHigh": 2318.1586406392994,
+            "slope": 0.01022554061299598,
+            "intercept": 4.414591487459172
+          },
+          "fingerings": [
+            {
+              "index": 0,
+              "name": "D",
+              "frequency": 597.3321003077506,
+              "frequencyMin": 561.4398511995057,
+              "frequencyMax": 603.759762868073,
+              "predictedFrequency": 597.3321003077506,
+              "cents": 29.23430753805732,
+              "velocityAtPrediction": 10.59781465576012,
+              "nominalVelocityAtTarget": 10.420358255690102
+            },
+            {
+              "index": 1,
+              "name": "E",
+              "frequency": 673.1931016270664,
+              "frequencyMin": 629.8443038125193,
+              "frequencyMax": 683.0075496123711,
+              "predictedFrequency": 673.1931016270664,
+              "cents": 32.299047877061795,
+              "velocityAtPrediction": 11.381489530007936,
+              "nominalVelocityAtTarget": 11.171117447496266
+            },
+            {
+              "index": 2,
+              "name": "F#",
+              "frequency": 752.0111539909456,
+              "frequencyMin": 700.0980284350121,
+              "frequencyMax": 765.5727706301451,
+              "predictedFrequency": 752.0111539909456,
+              "cents": 41.591457233270475,
+              "velocityAtPrediction": 12.211653198984298,
+              "nominalVelocityAtTarget": 11.9217743838963
+            },
+            {
+              "index": 3,
+              "name": "G",
+              "frequency": 805.9252280414436,
+              "frequencyMin": 747.4957752630318,
+              "frequencyMax": 821.8936137727663,
+              "predictedFrequency": 805.9252280414436,
+              "cents": 49.73933630173594,
+              "velocityAtPrediction": 12.78428593223204,
+              "nominalVelocityAtTarget": 12.422212341496326
+            },
+            {
+              "index": 4,
+              "name": "A",
+              "frequency": 893.9616927146823,
+              "frequencyMin": 825.0018248526609,
+              "frequencyMax": 914.8292876787098,
+              "predictedFrequency": 893.9616927146823,
+              "cents": 25.3048418327274,
+              "velocityAtPrediction": 13.620833536194612,
+              "nominalVelocityAtTarget": 13.4231905121025
+            },
+            {
+              "index": 5,
+              "name": "B",
+              "frequency": 1024.6921196418168,
+              "frequencyMin": 937.8749692296658,
+              "frequencyMax": 1052.2006029450881,
+              "predictedFrequency": 1024.6921196418168,
+              "cents": 79.18390037412493,
+              "velocityAtPrediction": 15.099227667096969,
+              "nominalVelocityAtTarget": 14.424168682708679
+            },
+            {
+              "index": 6,
+              "name": "C-nat",
+              "frequency": 1098.8578871112682,
+              "frequencyMin": 1005.8894256363147,
+              "frequencyMax": 1129.8439015881797,
+              "predictedFrequency": 1098.8578871112682,
+              "cents": 88.49390794165694,
+              "velocityAtPrediction": 15.882530947365087,
+              "nominalVelocityAtTarget": 15.091078441488275
+            },
+            {
+              "index": 7,
+              "name": "C#",
+              "frequency": 1146.541507457284,
+              "frequencyMin": 1042.6438677693093,
+              "frequencyMax": 1181.2842116106622,
+              "predictedFrequency": 1146.541507457284,
+              "cents": 69.85448366271865,
+              "velocityAtPrediction": 16.320367424802956,
+              "nominalVelocityAtTarget": 15.674956810490347
+            },
+            {
+              "index": 8,
+              "name": "D",
+              "frequency": 1188.739182426572,
+              "frequencyMin": 1135.7985866651027,
+              "frequencyMax": 1228.019421508367,
+              "predictedFrequency": 1188.739182426572,
+              "cents": 20.567820569606972,
+              "velocityAtPrediction": 16.62285231119794,
+              "nominalVelocityAtTarget": 16.42653404554555
+            },
+            {
+              "index": 9,
+              "name": "E",
+              "frequency": 1322.1397069112147,
+              "frequencyMin": 1274.711404280032,
+              "frequencyMax": 1366.2452512432883,
+              "predictedFrequency": 1322.1397069112147,
+              "cents": 0.8378467041776205,
+              "velocityAtPrediction": 17.93632171636112,
+              "nominalVelocityAtTarget": 17.92764340753336
+            },
+            {
+              "index": 10,
+              "name": "F#",
+              "frequency": 1476.6442981965804,
+              "frequencyMin": 1421.307481355046,
+              "frequencyMax": 1530.7202001357796,
+              "predictedFrequency": 1476.6442981965804,
+              "cents": 9.810692732930338,
+              "velocityAtPrediction": 19.539165700595603,
+              "nominalVelocityAtTarget": 19.42875276952117
+            },
+            {
+              "index": 11,
+              "name": "G",
+              "frequency": 1582.8840790657046,
+              "frequencyMin": 1520.9264741868126,
+              "frequencyMax": 1642.6721559647372,
+              "predictedFrequency": 1582.8840790657046,
+              "cents": 18.34458229096717,
+              "velocityAtPrediction": 20.647463735913718,
+              "nominalVelocityAtTarget": 20.42983319553348
+            },
+            {
+              "index": 12,
+              "name": "A",
+              "frequency": 1748.579695413161,
+              "frequencyMin": 1681.4306438711073,
+              "frequencyMax": 1821.7003711817174,
+              "predictedFrequency": 1748.579695413161,
+              "cents": -13.23644722234471,
+              "velocityAtPrediction": 22.2611403627821,
+              "nominalVelocityAtTarget": 22.431994047558092
+            },
+            {
+              "index": 13,
+              "name": "B",
+              "frequency": 1990.716090735175,
+              "frequencyMin": 1919.966761265861,
+              "frequencyMax": 2086.919252800188,
+              "predictedFrequency": 1990.716090735175,
+              "cents": 28.864908153692127,
+              "velocityAtPrediction": 24.844961345458856,
+              "nominalVelocityAtTarget": 24.434154899582705
+            },
+            {
+              "index": 14,
+              "name": "C-nat",
+              "frequency": 2049.159968525494,
+              "frequencyMin": 2025.2391532682548,
+              "frequencyMax": 2154.1663364802607,
+              "predictedFrequency": 2049.159968525494,
+              "cents": -32.75564094523298,
+              "velocityAtPrediction": 25.285619342111605,
+              "nominalVelocityAtTarget": 25.76858794957868
+            },
+            {
+              "index": 15,
+              "name": "C#",
+              "frequency": 2207.173608420643,
+              "frequencyMin": 2138.2109110005554,
+              "frequencyMax": 2325.098728636244,
+              "predictedFrequency": 2207.173608420643,
+              "cents": 3.6697106307040066,
+              "velocityAtPrediction": 26.99350242952296,
+              "nominalVelocityAtTarget": 26.93634468758282
+            },
+            {
+              "index": 16,
+              "name": "D",
+              "frequency": 2344.9394040447037,
+              "frequencyMin": 2318.1586406392994,
+              "frequencyMax": 2477.782224383868,
+              "predictedFrequency": 2344.9394040447037,
+              "cents": -3.2163738206182466,
+              "velocityAtPrediction": 28.38467056209428,
+              "nominalVelocityAtTarget": 28.437454049570633
+            }
+          ]
+        },
+        "10": {
+          "blowingLevel": 10,
+          "internals": {
+            "BottomFraction": 0.05,
+            "TopFraction": 0.99,
+            "fLow": 603.759762868073,
+            "fHigh": 2318.1586406392994,
+            "slope": 0.00900525173028559,
+            "intercept": 6.340819855601102
+          },
+          "fingerings": [
+            {
+              "index": 0,
+              "name": "D",
+              "frequency": 603.2515401408217,
+              "frequencyMin": 561.4398511995057,
+              "frequencyMax": 603.759762868073,
+              "predictedFrequency": 603.2515401408217,
+              "cents": 46.30603579948219,
+              "velocityAtPrediction": 11.94514090125324,
+              "nominalVelocityAtTarget": 11.629874354349738
+            },
+            {
+              "index": 1,
+              "name": "E",
+              "frequency": 678.9671599810779,
+              "frequencyMin": 629.8443038125193,
+              "frequencyMax": 683.0075496123711,
+              "predictedFrequency": 678.9671599810779,
+              "cents": 47.08473189515223,
+              "velocityAtPrediction": 12.62990914960723,
+              "nominalVelocityAtTarget": 12.291039936387305
+            },
+            {
+              "index": 2,
+              "name": "F#",
+              "frequency": 757.7346340496529,
+              "frequencyMin": 700.0980284350121,
+              "frequencyMax": 765.5727706301451,
+              "predictedFrequency": 757.7346340496529,
+              "cents": 54.71781413970628,
+              "velocityAtPrediction": 13.368021338643567,
+              "nominalVelocityAtTarget": 12.95211546590757
+            },
+            {
+              "index": 3,
+              "name": "G",
+              "frequency": 811.5045136758878,
+              "frequencyMin": 747.4957752630318,
+              "frequencyMax": 821.8936137727663,
+              "predictedFrequency": 811.5045136758878,
+              "cents": 61.683085475634826,
+              "velocityAtPrediction": 13.878615776777444,
+              "nominalVelocityAtTarget": 13.392832485587746
+            },
+            {
+              "index": 4,
+              "name": "A",
+              "frequency": 899.1647646784332,
+              "frequencyMin": 825.0018248526609,
+              "frequencyMax": 914.8292876787098,
+              "predictedFrequency": 899.1647646784332,
+              "cents": 35.35183052921248,
+              "velocityAtPrediction": 14.568835529398658,
+              "nominalVelocityAtTarget": 14.274356577465404
+            },
+            {
+              "index": 5,
+              "name": "B",
+              "frequency": 1029.7037089544535,
+              "frequencyMin": 937.8749692296658,
+              "frequencyMax": 1052.2006029450881,
+              "predictedFrequency": 1029.7037089544535,
+              "cents": 87.63042382178439,
+              "velocityAtPrediction": 15.942778000062313,
+              "nominalVelocityAtTarget": 15.155880669343059
+            },
+            {
+              "index": 6,
+              "name": "C-nat",
+              "frequency": 1103.439196350853,
+              "frequencyMin": 1005.8894256363147,
+              "frequencyMax": 1129.8439015881797,
+              "predictedFrequency": 1103.439196350853,
+              "cents": 95.6966872988427,
+              "velocityAtPrediction": 16.637934558819758,
+              "nominalVelocityAtTarget": 15.743203187192286
+            },
+            {
+              "index": 7,
+              "name": "C#",
+              "frequency": 1150.8156988596381,
+              "frequencyMin": 1042.6438677693093,
+              "frequencyMax": 1181.2842116106622,
+              "predictedFrequency": 1150.8156988596381,
+              "cents": 76.2963501737909,
+              "velocityAtPrediction": 16.9898970661866,
+              "nominalVelocityAtTarget": 16.257403060991592
+            },
+            {
+              "index": 8,
+              "name": "D",
+              "frequency": 1192.8433326734405,
+              "frequencyMin": 1135.7985866651027,
+              "frequencyMax": 1228.019421508367,
+              "predictedFrequency": 1192.8433326734405,
+              "cents": 26.534652823666782,
+              "velocityAtPrediction": 17.180608796137268,
+              "nominalVelocityAtTarget": 16.919289063167586
+            },
+            {
+              "index": 9,
+              "name": "E",
+              "frequency": 1324.6082771495742,
+              "frequencyMin": 1274.711404280032,
+              "frequencyMax": 1366.2452512432883,
+              "predictedFrequency": 1324.6082771495742,
+              "cents": 4.067224124401122,
+              "velocityAtPrediction": 18.284164967339958,
+              "nominalVelocityAtTarget": 18.24126001717351
+            },
+            {
+              "index": 10,
+              "name": "F#",
+              "frequency": 1477.8037870395376,
+              "frequencyMin": 1421.307481355046,
+              "frequencyMax": 1530.7202001357796,
+              "predictedFrequency": 1477.8037870395376,
+              "cents": 11.169556797951167,
+              "velocityAtPrediction": 19.68985682261199,
+              "nominalVelocityAtTarget": 19.563230971179433
+            },
+            {
+              "index": 11,
+              "name": "G",
+              "frequency": 1583.0174619559284,
+              "frequencyMin": 1520.9264741868126,
+              "frequencyMax": 1642.6721559647372,
+              "predictedFrequency": 1583.0174619559284,
+              "cents": 18.490459854285607,
+              "velocityAtPrediction": 20.664376723883734,
+              "nominalVelocityAtTarget": 20.44484511557439
+            },
+            {
+              "index": 12,
+              "name": "A",
+              "frequency": 1746.413487131652,
+              "frequencyMin": 1681.4306438711073,
+              "frequencyMax": 1821.7003711817174,
+              "predictedFrequency": 1746.413487131652,
+              "cents": -15.382496624255683,
+              "velocityAtPrediction": 22.011622540729796,
+              "nominalVelocityAtTarget": 22.20807340436431
+            },
+            {
+              "index": 13,
+              "name": "B",
+              "frequency": 1985.3269525259466,
+              "frequencyMin": 1919.966761265861,
+              "frequencyMax": 2086.919252800188,
+              "predictedFrequency": 1985.3269525259466,
+              "cents": 24.171867774209854,
+              "velocityAtPrediction": 24.308341678516687,
+              "nominalVelocityAtTarget": 23.971301693154228
+            },
+            {
+              "index": 14,
+              "name": "C-nat",
+              "frequency": 2040.2870709131578,
+              "frequencyMin": 2025.2391532682548,
+              "frequencyMax": 2154.1663364802607,
+              "predictedFrequency": 2040.2870709131578,
+              "cents": -40.268190400935765,
+              "velocityAtPrediction": 24.568334236250145,
+              "nominalVelocityAtTarget": 25.146487043956498
+            },
+            {
+              "index": 15,
+              "name": "C#",
+              "frequency": 2197.286970646808,
+              "frequencyMin": 2138.2109110005554,
+              "frequencyMax": 2325.098728636244,
+              "predictedFrequency": 2197.286970646808,
+              "cents": -4.102461413902468,
+              "velocityAtPrediction": 26.11293425939726,
+              "nominalVelocityAtTarget": 26.17488679155511
+            },
+            {
+              "index": 16,
+              "name": "D",
+              "frequency": 2323.0483343867913,
+              "frequencyMin": 2318.1586406392994,
+              "frequencyMax": 2477.782224383868,
+              "predictedFrequency": 2323.0483343867913,
+              "cents": -19.454138406822985,
+              "velocityAtPrediction": 27.18960098184958,
+              "nominalVelocityAtTarget": 27.496857745561037
+            }
+          ]
+        }
+      },
+      "simple": {
+        "fingerings": [
+          {
+            "index": 0,
+            "name": "D",
+            "frequency": 603.759762868073,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 603.759762868073,
+            "cents": 47.763938537808066
+          },
+          {
+            "index": 1,
+            "name": "E",
+            "frequency": 683.0075496123711,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 683.0075496123711,
+            "cents": 57.35640665019924
+          },
+          {
+            "index": 2,
+            "name": "F#",
+            "frequency": 765.5727706301451,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 765.5727706301451,
+            "cents": 72.53400625663558
+          },
+          {
+            "index": 3,
+            "name": "G",
+            "frequency": 821.8936137727663,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 821.8936137727663,
+            "cents": 83.70613799539079
+          },
+          {
+            "index": 4,
+            "name": "A",
+            "frequency": 914.8292876787098,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 914.8292876787098,
+            "cents": 65.25229206587862
+          },
+          {
+            "index": 5,
+            "name": "B",
+            "frequency": 1052.2006029450881,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 1052.2006029450881,
+            "cents": 125.04703773030981
+          },
+          {
+            "index": 6,
+            "name": "C-nat",
+            "frequency": 1129.8439015881797,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 1129.8439015881797,
+            "cents": 136.63628428850248
+          },
+          {
+            "index": 7,
+            "name": "C#",
+            "frequency": 1181.2842116106622,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 1181.2842116106622,
+            "cents": 121.5355167832786
+          },
+          {
+            "index": 8,
+            "name": "D",
+            "frequency": 1228.019421508367,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 1228.019421508367,
+            "cents": 76.84921856316204
+          },
+          {
+            "index": 9,
+            "name": "E",
+            "frequency": 1366.2452512432883,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 1366.2452512432883,
+            "cents": 57.64806773721284
+          },
+          {
+            "index": 10,
+            "name": "F#",
+            "frequency": 1530.7202001357796,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 1530.7202001357796,
+            "cents": 72.07659650032052
+          },
+          {
+            "index": 11,
+            "name": "G",
+            "frequency": 1642.6721559647372,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 1642.6721559647372,
+            "cents": 82.53134790269513
+          },
+          {
+            "index": 12,
+            "name": "A",
+            "frequency": 1821.7003711817174,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 1821.7003711817174,
+            "cents": 57.686116133772494
+          },
+          {
+            "index": 13,
+            "name": "B",
+            "frequency": 2086.919252800188,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 2086.919252800188,
+            "cents": 110.56966496943038
+          },
+          {
+            "index": 14,
+            "name": "C-nat",
+            "frequency": 2154.1663364802607,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 2154.1663364802607,
+            "cents": 53.76080734147883
+          },
+          {
+            "index": 15,
+            "name": "C#",
+            "frequency": 2325.098728636244,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 2325.098728636244,
+            "cents": 93.77994992987624
+          },
+          {
+            "index": 16,
+            "name": "D",
+            "frequency": 2477.782224383868,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 2477.782224383868,
+            "cents": 92.1821265782268
+          }
+        ]
+      },
+      "evaluators": {
+        "centDeviation_linearV0": [
+          18.56533067255715,
+          25.25904429582094,
+          37.43185313320665,
+          47.32965253032869,
+          25.916081403987455,
+          82.47157860409848,
+          93.28407081863462,
+          76.05605211142127,
+          29.234135101170196,
+          11.313762244074892,
+          22.959370754449754,
+          32.77979297302645,
+          4.355878224630301,
+          50.70544709587551,
+          -6.819714562023991,
+          29.412376324608637,
+          29.405095627884478
+        ],
+        "centDeviation_linearV5": [
+          29.23430753805732,
+          32.299047877061795,
+          41.591457233270475,
+          49.73933630173594,
+          25.3048418327274,
+          79.18390037412493,
+          88.49390794165694,
+          69.85448366271865,
+          20.567820569606972,
+          0.8378467041776205,
+          9.810692732930338,
+          18.34458229096717,
+          -13.23644722234471,
+          28.864908153692127,
+          -32.75564094523298,
+          3.6697106307040066,
+          -3.2163738206182466
+        ],
+        "centDeviation_linearV10": [
+          46.30603579948219,
+          47.08473189515223,
+          54.71781413970628,
+          61.683085475634826,
+          35.35183052921248,
+          87.63042382178439,
+          95.6966872988427,
+          76.2963501737909,
+          26.534652823666782,
+          4.067224124401122,
+          11.169556797951167,
+          18.490459854285607,
+          -15.382496624255683,
+          24.171867774209854,
+          -40.268190400935765,
+          -4.102461413902468,
+          -19.454138406822985
+        ],
+        "centDeviation_simple": [
+          47.763938537808066,
+          57.35640665019924,
+          72.53400625663558,
+          83.70613799539079,
+          65.25229206587862,
+          125.04703773030981,
+          136.63628428850248,
+          121.5355167832786,
+          76.84921856316204,
+          57.64806773721284,
+          72.07659650032052,
+          82.53134790269513,
+          57.686116133772494,
+          110.56966496943038,
+          53.76080734147883,
+          93.77994992987624,
+          92.1821265782268
+        ],
+        "fmax_linearV5": [
+          10.814534362099838,
+          7.6401348548408725,
+          10.37167705794145,
+          8.220983785056584,
+          12.97230712599303,
+          10.23231637415371,
+          -17.010392299259745,
+          0.4165771565284029,
+          8.506910882169283,
+          5.387733692611087,
+          -0.3164228091054976,
+          -1.398867195560212,
+          -2.1840501594211816,
+          -20.682064749924304,
+          -3.8803077449536776,
+          -12.538918102250582,
+          -9.210754725625346
+        ],
+        "fmin_linearV5": [
+          4.445571983624984,
+          -0.42790453015981467,
+          0.24242611774349565,
+          5.789999828742162,
+          31.77048301957125,
+          -3.918181194756497,
+          27.565550974611455,
+          4.39552477799887,
+          -4.8728704704681585,
+          20.096307567584805,
+          -10.555740459521399,
+          -43.9147418731424,
+          -44.2885085927338,
+          -17.970380866661433,
+          4.484385349814026,
+          -6.295092013419691,
+          -8.82078708835534
+        ],
+        "fminmax_linearV5": [
+          43.48596975768394,
+          30.563535003160236,
+          41.487416529957954,
+          33.38977820117179,
+          60.84287654306211,
+          41.116382598270114,
+          73.41331445541297,
+          4.700768289488713,
+          34.374778410001184,
+          29.467004722755814,
+          10.631351323078945,
+          44.26978455648681,
+          45.14192280962939,
+          84.65754204802934,
+          16.156061496985785,
+          50.54918058936838,
+          37.884222662055116
+        ]
+      }
+    },
+    "ambient": {
+      "linearV": {
+        "0": {
+          "blowingLevel": 0,
+          "internals": {
+            "BottomFraction": 0.35,
+            "TopFraction": 0.8,
+            "fLow": 599.8813387861782,
+            "fHigh": 2303.0415856302325,
+            "slope": 0.012493288546435354,
+            "intercept": 2.419327786534166
+          },
+          "fingerings": [
+            {
+              "index": 0,
+              "name": "D",
+              "frequency": 589.8171664927953,
+              "frequencyMin": 557.8151661257407,
+              "frequencyMax": 599.8813387861782,
+              "predictedFrequency": 589.8171664927953,
+              "cents": 7.315778091461718,
+              "velocityAtPrediction": 9.79832896371531,
+              "nominalVelocityAtTarget": 9.757010948512043
+            },
+            {
+              "index": 1,
+              "name": "E",
+              "frequency": 666.1207140454238,
+              "frequencyMin": 625.7725205183681,
+              "frequencyMax": 678.609437504854,
+              "predictedFrequency": 666.1207140454238,
+              "cents": 14.014950670112828,
+              "velocityAtPrediction": 10.761030880350111,
+              "nominalVelocityAtTarget": 10.674268193591324
+            },
+            {
+              "index": 2,
+              "name": "F#",
+              "frequency": 745.3473609576484,
+              "frequencyMin": 695.5676822679305,
+              "frequencyMax": 760.6350563437654,
+              "predictedFrequency": 745.3473609576484,
+              "cents": 26.182106106597345,
+              "velocityAtPrediction": 11.768033909318907,
+              "nominalVelocityAtTarget": 11.591400505785145
+            },
+            {
+              "index": 3,
+              "name": "G",
+              "frequency": 799.5887332804562,
+              "frequencyMin": 742.6552612106206,
+              "frequencyMax": 816.5868034234658,
+              "predictedFrequency": 799.5887332804562,
+              "cents": 36.07391487954416,
+              "velocityAtPrediction": 12.459761231791656,
+              "nominalVelocityAtTarget": 12.202822047247693
+            },
+            {
+              "index": 4,
+              "name": "A",
+              "frequency": 888.4706746248803,
+              "frequencyMin": 819.6531381003758,
+              "frequencyMax": 908.9125646669526,
+              "predictedFrequency": 888.4706746248803,
+              "cents": 14.638218259465527,
+              "velocityAtPrediction": 13.539791354720219,
+              "nominalVelocityAtTarget": 13.425790063058248
+            },
+            {
+              "index": 5,
+              "name": "B",
+              "frequency": 1019.9430157872935,
+              "frequencyMin": 931.7865202139448,
+              "frequencyMax": 1045.38314353776,
+              "predictedFrequency": 1019.9430157872935,
+              "cents": 71.14156075210619,
+              "velocityAtPrediction": 15.263258512269495,
+              "nominalVelocityAtTarget": 14.648758078868806
+            },
+            {
+              "index": 6,
+              "name": "C-nat",
+              "frequency": 1094.6756682413384,
+              "frequencyMin": 999.3482434985114,
+              "frequencyMax": 1122.5075020972492,
+              "predictedFrequency": 1094.6756682413384,
+              "cents": 81.89231439503524,
+              "velocityAtPrediction": 16.212617788588304,
+              "nominalVelocityAtTarget": 15.463570357867319
+            },
+            {
+              "index": 7,
+              "name": "C#",
+              "frequency": 1143.120281229181,
+              "frequencyMin": 1035.867059550441,
+              "frequencyMax": 1173.6179827834344,
+              "predictedFrequency": 1143.120281229181,
+              "cents": 64.68083943903471,
+              "velocityAtPrediction": 16.792757833177312,
+              "nominalVelocityAtTarget": 16.176937133868776
+            },
+            {
+              "index": 8,
+              "name": "D",
+              "frequency": 1186.9546559852856,
+              "frequencyMin": 1128.4361076569496,
+              "frequencyMax": 1220.0642300753927,
+              "predictedFrequency": 1186.9546559852856,
+              "cents": 17.966952168363566,
+              "velocityAtPrediction": 17.273533605023847,
+              "nominalVelocityAtTarget": 17.095193842031776
+            },
+            {
+              "index": 9,
+              "name": "E",
+              "frequency": 1321.5353743918122,
+              "frequencyMin": 1266.4264368239506,
+              "frequencyMax": 1357.382946239876,
+              "predictedFrequency": 1321.5353743918122,
+              "cents": 0.04634168136170309,
+              "velocityAtPrediction": 18.92971530481041,
+              "nominalVelocityAtTarget": 18.929208600648483
+            },
+            {
+              "index": 10,
+              "name": "F#",
+              "frequency": 1478.2112727325166,
+              "frequencyMin": 1412.0629009694262,
+              "frequencyMax": 1520.7798121788614,
+              "predictedFrequency": 1478.2112727325166,
+              "cents": 11.646856876872567,
+              "velocityAtPrediction": 20.903378620122776,
+              "nominalVelocityAtTarget": 20.763223359265194
+            },
+            {
+              "index": 11,
+              "name": "G",
+              "frequency": 1585.722980370236,
+              "frequencyMin": 1511.028916562133,
+              "frequencyMax": 1631.996616918922,
+              "predictedFrequency": 1585.722980370236,
+              "cents": 21.446768092629608,
+              "velocityAtPrediction": 22.260379976675097,
+              "nominalVelocityAtTarget": 21.986316307961218
+            },
+            {
+              "index": 12,
+              "name": "A",
+              "frequency": 1754.849842134857,
+              "frequencyMin": 1670.4789194327911,
+              "frequencyMax": 1809.8473254756525,
+              "predictedFrequency": 1754.849842134857,
+              "cents": -7.039603260815917,
+              "velocityAtPrediction": 24.333355640179533,
+              "nominalVelocityAtTarget": 24.43250220535326
+            },
+            {
+              "index": 13,
+              "name": "B",
+              "frequency": 2002.6361432472422,
+              "frequencyMin": 1907.4490557354243,
+              "frequencyMax": 2073.322925798311,
+              "predictedFrequency": 2002.6361432472422,
+              "cents": 39.2003160302431,
+              "velocityAtPrediction": 27.494244702027952,
+              "nominalVelocityAtTarget": 26.8786881027453
+            },
+            {
+              "index": 14,
+              "name": "C-nat",
+              "frequency": 2066.273341938481,
+              "frequencyMin": 2012.030772500261,
+              "frequencyMax": 2140.1171078945977,
+              "predictedFrequency": 2066.273341938481,
+              "cents": -18.357436293060143,
+              "velocityAtPrediction": 28.208358639269704,
+              "nominalVelocityAtTarget": 28.509062258055117
+            },
+            {
+              "index": 15,
+              "name": "C#",
+              "frequency": 2225.2980787247616,
+              "frequencyMin": 2124.2574399616956,
+              "frequencyMax": 2309.9325435089168,
+              "predictedFrequency": 2225.2980787247616,
+              "cents": 17.827894690357912,
+              "velocityAtPrediction": 30.245661249143485,
+              "nominalVelocityAtTarget": 29.935795810058032
+            },
+            {
+              "index": 16,
+              "name": "D",
+              "frequency": 2373.763118144541,
+              "frequencyMin": 2303.0415856302325,
+              "frequencyMax": 2461.632320873091,
+              "predictedFrequency": 2373.763118144541,
+              "cents": 17.934023216947107,
+              "velocityAtPrediction": 32.100627676872314,
+              "nominalVelocityAtTarget": 31.769810568674743
+            }
+          ]
+        },
+        "5": {
+          "blowingLevel": 5,
+          "internals": {
+            "BottomFraction": 0.25,
+            "TopFraction": 0.95,
+            "fLow": 599.8813387861782,
+            "fHigh": 2303.0415856302325,
+            "slope": 0.010157621371379967,
+            "intercept": 4.415824749877108
+          },
+          "fingerings": [
+            {
+              "index": 0,
+              "name": "D",
+              "frequency": 593.3853306986215,
+              "frequencyMin": 557.8151661257407,
+              "frequencyMax": 599.8813387861782,
+              "predictedFrequency": 593.3853306986215,
+              "cents": 17.75751753471893,
+              "velocityAtPrediction": 10.488735102462341,
+              "nominalVelocityAtTarget": 10.381700509929704
+            },
+            {
+              "index": 1,
+              "name": "E",
+              "frequency": 668.7597893961511,
+              "frequencyMin": 625.7725205183681,
+              "frequencyMax": 678.609437504854,
+              "predictedFrequency": 668.7597893961511,
+              "cents": 20.860302064555672,
+              "velocityAtPrediction": 11.26236329563805,
+              "nominalVelocityAtTarget": 11.127473071016421
+            },
+            {
+              "index": 2,
+              "name": "F#",
+              "frequency": 747.0648041678726,
+              "frequencyMin": 695.5676822679305,
+              "frequencyMax": 760.6350563437654,
+              "predictedFrequency": 747.0648041678726,
+              "cents": 30.16665882584425,
+              "velocityAtPrediction": 12.081845971998463,
+              "nominalVelocityAtTarget": 11.873144055889423
+            },
+            {
+              "index": 3,
+              "name": "G",
+              "frequency": 800.6267351182255,
+              "frequencyMin": 742.6552612106206,
+              "frequencyMax": 816.5868034234658,
+              "predictedFrequency": 800.6267351182255,
+              "cents": 38.31989288946798,
+              "velocityAtPrediction": 12.647119537713207,
+              "nominalVelocityAtTarget": 12.37025804580476
+            },
+            {
+              "index": 4,
+              "name": "A",
+              "frequency": 888.0793698399403,
+              "frequencyMin": 819.6531381003758,
+              "frequencyMax": 908.9125646669526,
+              "predictedFrequency": 888.0793698399403,
+              "cents": 13.875571375054088,
+              "velocityAtPrediction": 13.472133120186962,
+              "nominalVelocityAtTarget": 13.364587601849145
+            },
+            {
+              "index": 5,
+              "name": "B",
+              "frequency": 1017.9198224961505,
+              "frequencyMin": 931.7865202139448,
+              "frequencyMax": 1045.38314353776,
+              "predictedFrequency": 1017.9198224961505,
+              "cents": 67.7040160867221,
+              "velocityAtPrediction": 14.93158139729879,
+              "nominalVelocityAtTarget": 14.35891715789353
+            },
+            {
+              "index": 6,
+              "name": "C-nat",
+              "frequency": 1091.556480500261,
+              "frequencyMin": 999.3482434985114,
+              "frequencyMax": 1122.5075020972492,
+              "predictedFrequency": 1091.556480500261,
+              "cents": 76.95226473929223,
+              "velocityAtPrediction": 15.704150436783168,
+              "nominalVelocityAtTarget": 15.02139722373493
+            },
+            {
+              "index": 7,
+              "name": "C#",
+              "frequency": 1138.9327545155013,
+              "frequencyMin": 1035.867059550441,
+              "frequencyMax": 1173.6179827834344,
+              "predictedFrequency": 1138.9327545155013,
+              "cents": 58.32726495903492,
+              "velocityAtPrediction": 16.135981212306508,
+              "nominalVelocityAtTarget": 15.601397404040728
+            },
+            {
+              "index": 8,
+              "name": "D",
+              "frequency": 1180.9231024566016,
+              "frequencyMin": 1128.4361076569496,
+              "frequencyMax": 1220.0642300753927,
+              "predictedFrequency": 1180.9231024566016,
+              "cents": 9.147194995827244,
+              "velocityAtPrediction": 16.434587810666493,
+              "nominalVelocityAtTarget": 16.347982574837154
+            },
+            {
+              "index": 9,
+              "name": "E",
+              "frequency": 1313.462117236131,
+              "frequencyMin": 1266.4264368239506,
+              "frequencyMax": 1357.382946239876,
+              "predictedFrequency": 1313.462117236131,
+              "cents": -10.562200796245499,
+              "velocityAtPrediction": 17.73061680132032,
+              "nominalVelocityAtTarget": 17.839121392155736
+            },
+            {
+              "index": 10,
+              "name": "F#",
+              "frequency": 1466.9053414227592,
+              "frequencyMin": 1412.0629009694262,
+              "frequencyMax": 1520.7798121788614,
+              "predictedFrequency": 1466.9053414227592,
+              "cents": -1.6451868381204904,
+              "velocityAtPrediction": 19.31189944314692,
+              "nominalVelocityAtTarget": 19.330260209474314
+            },
+            {
+              "index": 11,
+              "name": "G",
+              "frequency": 1572.4241079727522,
+              "frequencyMin": 1511.028916562133,
+              "frequencyMax": 1631.996616918922,
+              "predictedFrequency": 1572.4241079727522,
+              "cents": 6.8663219307589145,
+              "velocityAtPrediction": 20.40546204372437,
+              "nominalVelocityAtTarget": 20.32469134173241
+            },
+            {
+              "index": 12,
+              "name": "A",
+              "frequency": 1736.9386081918715,
+              "frequencyMin": 1670.4789194327911,
+              "frequencyMax": 1809.8473254756525,
+              "predictedFrequency": 1736.9386081918715,
+              "cents": -24.80059335210086,
+              "velocityAtPrediction": 21.996182034469975,
+              "nominalVelocityAtTarget": 22.313553606248608
+            },
+            {
+              "index": 13,
+              "name": "B",
+              "frequency": 1977.274700389834,
+              "frequencyMin": 1907.4490557354243,
+              "frequencyMax": 2073.322925798311,
+              "predictedFrequency": 1977.274700389834,
+              "cents": 17.135908332096516,
+              "velocityAtPrediction": 24.54415775858281,
+              "nominalVelocityAtTarget": 24.302415870764804
+            },
+            {
+              "index": 14,
+              "name": "C-nat",
+              "frequency": 2035.2025360239268,
+              "frequencyMin": 2012.030772500261,
+              "frequencyMax": 2140.1171078945977,
+              "predictedFrequency": 2035.2025360239268,
+              "cents": -44.58792880777689,
+              "velocityAtPrediction": 24.97636403060911,
+              "nominalVelocityAtTarget": 25.627985459729892
+            },
+            {
+              "index": 15,
+              "name": "C#",
+              "frequency": 2192.11284625982,
+              "frequencyMin": 2124.2574399616956,
+              "frequencyMax": 2309.9325435089168,
+              "predictedFrequency": 2192.11284625982,
+              "cents": -8.183941723479148,
+              "velocityAtPrediction": 26.661651687591114,
+              "nominalVelocityAtTarget": 26.787985820341483
+            },
+            {
+              "index": 16,
+              "name": "D",
+              "frequency": 2329.052004758327,
+              "frequencyMin": 2303.0415856302325,
+              "frequencyMax": 2461.632320873091,
+              "predictedFrequency": 2329.052004758327,
+              "cents": -14.985720454067195,
+              "velocityAtPrediction": 28.035394343026116,
+              "nominalVelocityAtTarget": 28.279124637660065
+            }
+          ]
+        },
+        "10": {
+          "blowingLevel": 10,
+          "internals": {
+            "BottomFraction": 0.05,
+            "TopFraction": 0.99,
+            "fLow": 599.8813387861782,
+            "fHigh": 2303.0415856302325,
+            "slope": 0.008928855372622587,
+            "intercept": 6.343686165090196
+          },
+          "fingerings": [
+            {
+              "index": 0,
+              "name": "D",
+              "frequency": 599.2027482249886,
+              "frequencyMin": 557.8151661257407,
+              "frequencyMax": 599.8813387861782,
+              "predictedFrequency": 599.2027482249886,
+              "cents": 34.6474921362843,
+              "velocityAtPrediction": 11.822117079152711,
+              "nominalVelocityAtTarget": 11.58787079109262
+            },
+            {
+              "index": 1,
+              "name": "E",
+              "frequency": 674.4348979609231,
+              "frequencyMin": 625.7725205183681,
+              "frequencyMax": 678.609437504854,
+              "predictedFrequency": 674.4348979609231,
+              "cents": 35.48960299214632,
+              "velocityAtPrediction": 12.497002888853425,
+              "nominalVelocityAtTarget": 12.243427352550569
+            },
+            {
+              "index": 2,
+              "name": "F#",
+              "frequency": 752.69038315144,
+              "frequencyMin": 695.5676822679305,
+              "frequencyMax": 760.6350563437654,
+              "predictedFrequency": 752.69038315144,
+              "cents": 43.15443128574593,
+              "velocityAtPrediction": 13.22446601844797,
+              "nominalVelocityAtTarget": 12.898894625454794
+            },
+            {
+              "index": 3,
+              "name": "G",
+              "frequency": 806.109563376512,
+              "frequencyMin": 742.6552612106206,
+              "frequencyMax": 816.5868034234658,
+              "predictedFrequency": 806.109563376512,
+              "cents": 50.135267719105514,
+              "velocityAtPrediction": 13.727716262325549,
+              "nominalVelocityAtTarget": 13.335872807390944
+            },
+            {
+              "index": 4,
+              "name": "A",
+              "frequency": 893.1894994875005,
+              "frequencyMin": 819.6531381003758,
+              "frequencyMax": 908.9125646669526,
+              "predictedFrequency": 893.1894994875005,
+              "cents": 23.808776702499518,
+              "velocityAtPrediction": 14.406690227992122,
+              "nominalVelocityAtTarget": 14.209918459816969
+            },
+            {
+              "index": 5,
+              "name": "B",
+              "frequency": 1022.837779794637,
+              "frequencyMin": 931.7865202139448,
+              "frequencyMax": 1045.38314353776,
+              "predictedFrequency": 1022.837779794637,
+              "cents": 76.04812476415222,
+              "velocityAtPrediction": 15.761327602023352,
+              "nominalVelocityAtTarget": 15.083964112242993
+            },
+            {
+              "index": 6,
+              "name": "C-nat",
+              "frequency": 1096.0487024962222,
+              "frequencyMin": 999.3482434985114,
+              "frequencyMax": 1122.5075020972492,
+              "predictedFrequency": 1096.0487024962222,
+              "cents": 84.06241301226612,
+              "velocityAtPrediction": 16.445773620808037,
+              "nominalVelocityAtTarget": 15.666304059645437
+            },
+            {
+              "index": 7,
+              "name": "C#",
+              "frequency": 1143.114693606934,
+              "frequencyMin": 1035.867059550441,
+              "frequencyMax": 1173.6179827834344,
+              "predictedFrequency": 1143.114693606934,
+              "cents": 64.67237707012322,
+              "velocityAtPrediction": 16.791850040649802,
+              "nominalVelocityAtTarget": 16.17614170142219
+            },
+            {
+              "index": 8,
+              "name": "D",
+              "frequency": 1184.9198262587913,
+              "frequencyMin": 1128.4361076569496,
+              "frequencyMax": 1220.0642300753927,
+              "predictedFrequency": 1184.9198262587913,
+              "cents": 14.996502090019122,
+              "velocityAtPrediction": 16.978853647013327,
+              "nominalVelocityAtTarget": 16.83241257130995
+            },
+            {
+              "index": 9,
+              "name": "E",
+              "frequency": 1315.8329031788064,
+              "frequencyMin": 1266.4264368239506,
+              "frequencyMax": 1357.382946239876,
+              "predictedFrequency": 1315.8329031788064,
+              "cents": -7.44015748998359,
+              "velocityAtPrediction": 18.065363702487424,
+              "nominalVelocityAtTarget": 18.143168540010944
+            },
+            {
+              "index": 10,
+              "name": "F#",
+              "frequency": 1467.9626930001618,
+              "frequencyMin": 1412.0629009694262,
+              "frequencyMax": 1520.7798121788614,
+              "predictedFrequency": 1467.9626930001618,
+              "cents": -0.39775553261580227,
+              "velocityAtPrediction": 19.449455432289465,
+              "nominalVelocityAtTarget": 19.45392450871194
+            },
+            {
+              "index": 11,
+              "name": "G",
+              "frequency": 1572.4537952403778,
+              "frequencyMin": 1511.028916562133,
+              "frequencyMax": 1631.996616918922,
+              "predictedFrequency": 1572.4537952403778,
+              "cents": 6.899007211472805,
+              "velocityAtPrediction": 20.409228854280865,
+              "nominalVelocityAtTarget": 20.328059449691693
+            },
+            {
+              "index": 12,
+              "name": "A",
+              "frequency": 1734.6592053982927,
+              "frequencyMin": 1670.4789194327911,
+              "frequencyMax": 1809.8473254756525,
+              "predictedFrequency": 1734.6592053982927,
+              "cents": -27.07400202830553,
+              "velocityAtPrediction": 21.733772926429904,
+              "nominalVelocityAtTarget": 22.076329331651195
+            },
+            {
+              "index": 13,
+              "name": "B",
+              "frequency": 1971.7382145540496,
+              "frequencyMin": 1907.4490557354243,
+              "frequencyMax": 2073.322925798311,
+              "predictedFrequency": 1971.7382145540496,
+              "cents": 12.281551419346586,
+              "velocityAtPrediction": 23.994214279195365,
+              "nominalVelocityAtTarget": 23.824599213610696
+            },
+            {
+              "index": 14,
+              "name": "C-nat",
+              "frequency": 2026.1069369328577,
+              "frequencyMin": 2012.030772500261,
+              "frequencyMax": 2140.1171078945977,
+              "predictedFrequency": 2026.1069369328577,
+              "cents": -52.34239188169104,
+              "velocityAtPrediction": 24.24557640153229,
+              "nominalVelocityAtTarget": 24.989814839737946
+            },
+            {
+              "index": 15,
+              "name": "C#",
+              "frequency": 2182.0387623302963,
+              "frequencyMin": 2124.2574399616956,
+              "frequencyMax": 2309.9325435089168,
+              "predictedFrequency": 2182.0387623302963,
+              "cents": -16.15834659512889,
+              "velocityAtPrediction": 25.76786180954388,
+              "nominalVelocityAtTarget": 26.009490123291442
+            },
+            {
+              "index": 16,
+              "name": "D",
+              "frequency": 2306.5579947939314,
+              "frequencyMin": 2303.0415856302325,
+              "frequencyMax": 2461.632320873091,
+              "predictedFrequency": 2306.5579947939314,
+              "cents": -31.78726398614807,
+              "velocityAtPrediction": 26.823195013522163,
+              "nominalVelocityAtTarget": 27.320246091992438
+            }
+          ]
+        }
+      },
+      "simple": {
+        "fingerings": [
+          {
+            "index": 0,
+            "name": "D",
+            "frequency": 599.8813387861782,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 599.8813387861782,
+            "cents": 36.60698642538404
+          },
+          {
+            "index": 1,
+            "name": "E",
+            "frequency": 678.609437504854,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 678.609437504854,
+            "cents": 46.17236887057536
+          },
+          {
+            "index": 2,
+            "name": "F#",
+            "frequency": 760.6350563437654,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 760.6350563437654,
+            "cents": 61.33190288438916
+          },
+          {
+            "index": 3,
+            "name": "G",
+            "frequency": 816.5868034234658,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 816.5868034234658,
+            "cents": 72.49164583773474
+          },
+          {
+            "index": 4,
+            "name": "A",
+            "frequency": 908.9125646669526,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 908.9125646669526,
+            "cents": 54.01904843361203
+          },
+          {
+            "index": 5,
+            "name": "B",
+            "frequency": 1045.38314353776,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 1045.38314353776,
+            "cents": 113.79346138752233
+          },
+          {
+            "index": 6,
+            "name": "C-nat",
+            "frequency": 1122.5075020972492,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 1122.5075020972492,
+            "cents": 125.35823105684393
+          },
+          {
+            "index": 7,
+            "name": "C#",
+            "frequency": 1173.6179827834344,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 1173.6179827834344,
+            "cents": 110.26364036263782
+          },
+          {
+            "index": 8,
+            "name": "D",
+            "frequency": 1220.0642300753927,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 1220.0642300753927,
+            "cents": 65.59768576214435
+          },
+          {
+            "index": 9,
+            "name": "E",
+            "frequency": 1357.382946239876,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 1357.382946239876,
+            "cents": 46.381641330544646
+          },
+          {
+            "index": 10,
+            "name": "F#",
+            "frequency": 1520.7798121788614,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 1520.7798121788614,
+            "cents": 60.79742304797406
+          },
+          {
+            "index": 11,
+            "name": "G",
+            "frequency": 1631.996616918922,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 1631.996616918922,
+            "cents": 71.24353625238884
+          },
+          {
+            "index": 12,
+            "name": "A",
+            "frequency": 1809.8473254756525,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 1809.8473254756525,
+            "cents": 46.384890929148156
+          },
+          {
+            "index": 13,
+            "name": "B",
+            "frequency": 2073.322925798311,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 2073.322925798311,
+            "cents": 99.25373332823314
+          },
+          {
+            "index": 14,
+            "name": "C-nat",
+            "frequency": 2140.1171078945977,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 2140.1171078945977,
+            "cents": 42.432915280127936
+          },
+          {
+            "index": 15,
+            "name": "C#",
+            "frequency": 2309.9325435089168,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 2309.9325435089168,
+            "cents": 82.45044285651629
+          },
+          {
+            "index": 16,
+            "name": "D",
+            "frequency": 2461.632320873091,
+            "frequencyMin": null,
+            "frequencyMax": null,
+            "predictedFrequency": 2461.632320873091,
+            "cents": 80.86120494988086
+          }
+        ]
+      },
+      "evaluators": {
+        "centDeviation_linearV0": [
+          7.315778091461718,
+          14.014950670112828,
+          26.182106106597345,
+          36.07391487954416,
+          14.638218259465527,
+          71.14156075210619,
+          81.89231439503524,
+          64.68083943903471,
+          17.966952168363566,
+          0.04634168136170309,
+          11.646856876872567,
+          21.446768092629608,
+          -7.039603260815917,
+          39.2003160302431,
+          -18.357436293060143,
+          17.827894690357912,
+          17.934023216947107
+        ],
+        "centDeviation_linearV5": [
+          17.75751753471893,
+          20.860302064555672,
+          30.16665882584425,
+          38.31989288946798,
+          13.875571375054088,
+          67.7040160867221,
+          76.95226473929223,
+          58.32726495903492,
+          9.147194995827244,
+          -10.562200796245499,
+          -1.6451868381204904,
+          6.8663219307589145,
+          -24.80059335210086,
+          17.135908332096516,
+          -44.58792880777689,
+          -8.183941723479148,
+          -14.985720454067195
+        ],
+        "centDeviation_linearV10": [
+          34.6474921362843,
+          35.48960299214632,
+          43.15443128574593,
+          50.135267719105514,
+          23.808776702499518,
+          76.04812476415222,
+          84.06241301226612,
+          64.67237707012322,
+          14.996502090019122,
+          -7.44015748998359,
+          -0.39775553261580227,
+          6.899007211472805,
+          -27.07400202830553,
+          12.281551419346586,
+          -52.34239188169104,
+          -16.15834659512889,
+          -31.78726398614807
+        ],
+        "centDeviation_simple": [
+          36.60698642538404,
+          46.17236887057536,
+          61.33190288438916,
+          72.49164583773474,
+          54.01904843361203,
+          113.79346138752233,
+          125.35823105684393,
+          110.26364036263782,
+          65.59768576214435,
+          46.381641330544646,
+          60.79742304797406,
+          71.24353625238884,
+          46.384890929148156,
+          99.25373332823314,
+          42.432915280127936,
+          82.45044285651629,
+          80.86120494988086
+        ],
+        "fmax_linearV5": [
+          -0.342417750324434,
+          -3.5439029247830263,
+          -0.830426314304932,
+          -2.9935083725999343,
+          1.7390634937262572,
+          -1.021259968633822,
+          -28.288445530918636,
+          -10.855299264112249,
+          -2.7446219188481558,
+          -5.878692714056976,
+          -11.595596261451961,
+          -12.68667884586661,
+          -13.485275364045394,
+          -31.997996391121326,
+          -15.208199806304602,
+          -23.868425175610497,
+          -20.53167635397146
+        ],
+        "fmin_linearV5": [
+          -6.767601167007166,
+          -11.65622586657319,
+          -10.996822686613367,
+          -5.457305997613713,
+          20.50993113741591,
+          -15.193556507934932,
+          16.270772724755567,
+          -6.893598171508437,
+          -16.131614362341242,
+          8.807452358278216,
+          -21.852949765740117,
+          -55.21771135671363,
+          -55.60150218871623,
+          -29.294551709200977,
+          -6.843507272707502,
+          -17.62974999390312,
+          -20.147391617527077
+        ],
+        "fminmax_linearV5": [
+          6.90481167067377,
+          18.352535751147332,
+          11.487551306377508,
+          13.15901465843112,
+          21.657487033931815,
+          15.73314050456409,
+          114.31761217744473,
+          43.965009377517475,
+          19.51297449324531,
+          25.110070996798193,
+          51.272576061687595,
+          74.99483161981158,
+          77.46721546530436,
+          131.3016341428486,
+          61.2165259825101,
+          97.08777271452362,
+          84.56188935600773
+        ]
+      }
+    }
+  },
+  "airComparison": {
+    "description": "LinearVInstrumentTuner, blowing level 5: Note.cents(blown, ambient) per fingering.",
+    "fingerings": [
+      {
+        "index": 0,
+        "name": "D",
+        "blownFrequency": 597.3321003077506,
+        "ambientFrequency": 593.3853306986215,
+        "centsAmbientMinusBlown": -11.476790003338303
+      },
+      {
+        "index": 1,
+        "name": "E",
+        "blownFrequency": 673.1931016270664,
+        "ambientFrequency": 668.7597893961511,
+        "centsAmbientMinusBlown": -11.438745812506374
+      },
+      {
+        "index": 2,
+        "name": "F#",
+        "blownFrequency": 752.0111539909456,
+        "ambientFrequency": 747.0648041678726,
+        "centsAmbientMinusBlown": -11.424798407426108
+      },
+      {
+        "index": 3,
+        "name": "G",
+        "blownFrequency": 805.9252280414436,
+        "ambientFrequency": 800.6267351182255,
+        "centsAmbientMinusBlown": -11.41944341226798
+      },
+      {
+        "index": 4,
+        "name": "A",
+        "blownFrequency": 893.9616927146823,
+        "ambientFrequency": 888.0793698399403,
+        "centsAmbientMinusBlown": -11.429270457673743
+      },
+      {
+        "index": 5,
+        "name": "B",
+        "blownFrequency": 1024.6921196418168,
+        "ambientFrequency": 1017.9198224961505,
+        "centsAmbientMinusBlown": -11.47988428740277
+      },
+      {
+        "index": 6,
+        "name": "C-nat",
+        "blownFrequency": 1098.8578871112682,
+        "ambientFrequency": 1091.556480500261,
+        "centsAmbientMinusBlown": -11.541643202364709
+      },
+      {
+        "index": 7,
+        "name": "C#",
+        "blownFrequency": 1146.541507457284,
+        "ambientFrequency": 1138.9327545155013,
+        "centsAmbientMinusBlown": -11.527218703683683
+      },
+      {
+        "index": 8,
+        "name": "D",
+        "blownFrequency": 1188.739182426572,
+        "ambientFrequency": 1180.9231024566016,
+        "centsAmbientMinusBlown": -11.420625573779496
+      },
+      {
+        "index": 9,
+        "name": "E",
+        "blownFrequency": 1322.1397069112147,
+        "ambientFrequency": 1313.462117236131,
+        "centsAmbientMinusBlown": -11.400047500423018
+      },
+      {
+        "index": 10,
+        "name": "F#",
+        "blownFrequency": 1476.6442981965804,
+        "ambientFrequency": 1466.9053414227592,
+        "centsAmbientMinusBlown": -11.455879571050797
+      },
+      {
+        "index": 11,
+        "name": "G",
+        "blownFrequency": 1582.8840790657046,
+        "ambientFrequency": 1572.4241079727522,
+        "centsAmbientMinusBlown": -11.478260360208202
+      },
+      {
+        "index": 12,
+        "name": "A",
+        "blownFrequency": 1748.579695413161,
+        "ambientFrequency": 1736.9386081918715,
+        "centsAmbientMinusBlown": -11.564146129756177
+      },
+      {
+        "index": 13,
+        "name": "B",
+        "blownFrequency": 1990.716090735175,
+        "ambientFrequency": 1977.274700389834,
+        "centsAmbientMinusBlown": -11.72899982159584
+      },
+      {
+        "index": 14,
+        "name": "C-nat",
+        "blownFrequency": 2049.159968525494,
+        "ambientFrequency": 2035.2025360239268,
+        "centsAmbientMinusBlown": -11.832287862543751
+      },
+      {
+        "index": 15,
+        "name": "C#",
+        "blownFrequency": 2207.173608420643,
+        "ambientFrequency": 2192.11284625982,
+        "centsAmbientMinusBlown": -11.85365235418315
+      },
+      {
+        "index": 16,
+        "name": "D",
+        "blownFrequency": 2344.9394040447037,
+        "ambientFrequency": 2329.052004758327,
+        "centsAmbientMinusBlown": -11.769346633448942
+      }
+    ]
+  }
+}

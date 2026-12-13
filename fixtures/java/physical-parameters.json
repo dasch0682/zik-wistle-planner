@@ -1,0 +1,575 @@
+{
+  "header": {
+    "generator": "tools/java-fixtures (zik.fixtures.MakeFixtures), scripts/make-fixtures.sh",
+    "license": "GPL-3.0-or-later",
+    "java": {
+      "version": "1.8.0_514",
+      "vmName": "OpenJDK 64-Bit Server VM",
+      "vmVersion": "25.514-b01"
+    },
+    "widesigner": {
+      "repository": "https://github.com/edwardkort/WWIDesigner",
+      "commit": "786ca5b35443cb3c1a14c6f4117b87345aa94d64",
+      "build": "javac 8 from WWIDesigner/src/main, packages gui, view and wizard excluded; XMLUnit constant stubbed at compile time (tools/java-fixtures/stubs)"
+    },
+    "commonsMath3Version": "3.6.1",
+    "brentSolverDefaults": {
+      "source": "new BrentSolver() as in PlayingRange l. 269 (commons-math3 defaults)",
+      "absoluteAccuracy": 1.0E-6,
+      "relativeAccuracy": 1.0E-14,
+      "functionValueAccuracy": 1.0E-15
+    },
+    "air": [
+      {
+        "id": "blown",
+        "description": "WhistleStudyModel constructor values (WhistleStudyModel.java l. 150-151) and Java tests",
+        "temperature": 27.0,
+        "pressure": 98.4,
+        "relativeHumidity": 100.0,
+        "xCO2": 0.04
+      },
+      {
+        "id": "ambient",
+        "description": "OptimizationPreferences defaults applied by the GUI (OptimizationPreferences.java l. 56-59)",
+        "temperature": 20.0,
+        "pressure": 101.325,
+        "relativeHumidity": 45.0,
+        "xCO2": 3.9E-4
+      }
+    ],
+    "units": {
+      "temperature": "degree Celsius",
+      "pressure": "kPa",
+      "relativeHumidity": "percent of saturation",
+      "xCO2": "mol/mol",
+      "xv": "mol/mol (molar fraction of water vapour)",
+      "speedOfSound": "m/s",
+      "rho": "kg/m^3",
+      "eta": "kg/(m.s)",
+      "specificHeat": "J/(kg.K)",
+      "gamma": "dimensionless",
+      "kappa": "W/(m.K)",
+      "prandtl": "dimensionless",
+      "alphaConstant": "m^0.5 (sqrt(eta/(2 rho c)) * (1 + (gamma-1)/sqrt(Pr)), PhysicalParameters l. 201-202)",
+      "epsilonConstant": "m.s^-0.5 (sqrt(eta/rho)/(2 sqrt(pi)) * (1 + (gamma-1)/sqrt(Pr)), PhysicalParameters l. 198-200)",
+      "waveNumber1": "rad/m per Hz (2 pi / c)",
+      "frequency, frequencyMin, frequencyMax, f, fLow, fHigh": "Hz",
+      "waveNumber": "rad/m",
+      "cents": "cents (1200 per octave), Note.cents(target, predicted)",
+      "errorVector": "cents (evaluator output; 1200 or 400 are evaluator fallback values)",
+      "length, position, diameter, radius, height, borePosition, boreDiameter, airstreamLength, window*, windway*": "m (instrument converted to metres by Instrument.convertToMetres)",
+      "Z, windowZ, Z0": "kg/(m^4.s) (acoustic impedance, complex {re, im})",
+      "gain": "dimensionless (loop gain, DefaultInstrumentCalculator.calcGain)",
+      "gainFactor": "as stored in Mouthpiece.getGainFactor",
+      "reflectance": "dimensionless (complex)",
+      "transferMatrix": "[[pp, pu], [up, uu]] complex; pp, uu dimensionless, pu kg/(m^4.s), up m^4.s/kg",
+      "stateVector": "{p, u} complex, as stored (arbitrary scale); Z = p/u",
+      "slope": "m/s per Hz (LinearVInstrumentTuner velocity line)",
+      "intercept": "m/s",
+      "velocity": "m/s"
+    }
+  },
+  "description": "PhysicalParameters for each air set: public getters, all private double fields (read by reflection, sorted by name, Java field names) and derived values at sample frequencies and radii.",
+  "sets": [
+    {
+      "air": {
+        "id": "blown",
+        "description": "WhistleStudyModel constructor values (WhistleStudyModel.java l. 150-151) and Java tests",
+        "temperature": 27.0,
+        "pressure": 98.4,
+        "relativeHumidity": 100.0,
+        "xCO2": 0.04
+      },
+      "getters": {
+        "temperature": 27.0,
+        "pressure": 98.4,
+        "xCO2": 0.04,
+        "xv": 0.0364088475030309,
+        "speedOfSound": 346.0732757253157,
+        "rho": 1.1449137627154147,
+        "eta": 1.8162891217019454E-5,
+        "specificHeat": 1014.3889363904048,
+        "gamma": 1.3935219215451256,
+        "kappa": 0.02584326776376903,
+        "alphaConstant": 2.2195286103354457E-4
+      },
+      "privateFields": {
+        "mAlphaConstant": 2.2195286103354457E-4,
+        "mEpsilonConstant": 0.0016472322834839652,
+        "mEta": 1.8162891217019454E-5,
+        "mGamma": 1.3935219215451256,
+        "mHumidity": 100.0,
+        "mKappa": 0.02584326776376903,
+        "mPrandtl": 0.7129220682082955,
+        "mPressure": 98.4,
+        "mRho": 1.1449137627154147,
+        "mSpecificHeat": 1014.3889363904048,
+        "mSpeedOfSound": 346.0732757253157,
+        "mTemperature": 27.0,
+        "mWaveNumber1": 0.01815565011199148,
+        "m_xCO2": 0.04,
+        "m_xv": 0.0364088475030309
+      },
+      "samples": [
+        {
+          "f": 293.66,
+          "radius": 0.005,
+          "waveNumber": 5.331588211887419,
+          "frequencyFromWaveNumber": 293.66,
+          "Z0": 5044881.370386046,
+          "epsilon": 0.019224827147554288,
+          "epsilonFromF": 0.019224827147554288,
+          "complexWaveNumber": {
+            "re": 0.1024988617954737,
+            "im": 5.434087073682893
+          }
+        },
+        {
+          "f": 293.66,
+          "radius": 0.00595,
+          "waveNumber": 5.331588211887419,
+          "frequencyFromWaveNumber": 293.66,
+          "Z0": 3562517.739132863,
+          "epsilon": 0.016155316930717888,
+          "epsilonFromF": 0.016155316930717888,
+          "complexWaveNumber": {
+            "re": 0.08613349730712076,
+            "im": 5.41772170919454
+          }
+        },
+        {
+          "f": 293.66,
+          "radius": 0.006,
+          "waveNumber": 5.331588211887419,
+          "frequencyFromWaveNumber": 293.66,
+          "Z0": 3503389.840545866,
+          "epsilon": 0.016020689289628576,
+          "epsilonFromF": 0.016020689289628572,
+          "complexWaveNumber": {
+            "re": 0.08541571816289474,
+            "im": 5.417003930050313
+          }
+        },
+        {
+          "f": 293.66,
+          "radius": 0.011,
+          "waveNumber": 5.331588211887419,
+          "frequencyFromWaveNumber": 293.66,
+          "Z0": 1042330.8616500101,
+          "epsilon": 0.00873855779434286,
+          "epsilonFromF": 0.00873855779434286,
+          "complexWaveNumber": {
+            "re": 0.04659039172521532,
+            "im": 5.378178603612634
+          }
+        },
+        {
+          "f": 587.33,
+          "radius": 0.005,
+          "waveNumber": 10.663357980275958,
+          "frequencyFromWaveNumber": 587.33,
+          "Z0": 5044881.370386046,
+          "epsilon": 0.013593889915530214,
+          "epsilonFromF": 0.013593889915530212,
+          "complexWaveNumber": {
+            "re": 0.14495651451376199,
+            "im": 10.80831449478972
+          }
+        },
+        {
+          "f": 587.33,
+          "radius": 0.00595,
+          "waveNumber": 10.663357980275958,
+          "frequencyFromWaveNumber": 587.33,
+          "Z0": 3562517.739132863,
+          "epsilon": 0.011423436903806901,
+          "epsilonFromF": 0.0114234369038069,
+          "complexWaveNumber": {
+            "re": 0.12181219707038822,
+            "im": 10.785170177346346
+          }
+        },
+        {
+          "f": 587.33,
+          "radius": 0.006,
+          "waveNumber": 10.663357980275958,
+          "frequencyFromWaveNumber": 587.33,
+          "Z0": 3503389.840545866,
+          "epsilon": 0.011328241596275178,
+          "epsilonFromF": 0.011328241596275178,
+          "complexWaveNumber": {
+            "re": 0.12079709542813498,
+            "im": 10.784155075704092
+          }
+        },
+        {
+          "f": 587.33,
+          "radius": 0.011,
+          "waveNumber": 10.663357980275958,
+          "frequencyFromWaveNumber": 587.33,
+          "Z0": 1042330.8616500101,
+          "epsilon": 0.0061790408706955515,
+          "epsilonFromF": 0.006179040870695551,
+          "complexWaveNumber": {
+            "re": 0.06588932477898272,
+            "im": 10.72924730505494
+          }
+        },
+        {
+          "f": 1000.0,
+          "radius": 0.005,
+          "waveNumber": 18.15565011199148,
+          "frequencyFromWaveNumber": 1000.0,
+          "Z0": 5044881.370386046,
+          "epsilon": 0.01041801170233898,
+          "epsilonFromF": 0.01041801170233898,
+          "complexWaveNumber": {
+            "re": 0.1891457753302993,
+            "im": 18.34479588732178
+          }
+        },
+        {
+          "f": 1000.0,
+          "radius": 0.00595,
+          "waveNumber": 18.15565011199148,
+          "frequencyFromWaveNumber": 1000.0,
+          "Z0": 3562517.739132863,
+          "epsilon": 0.008754631682637798,
+          "epsilonFromF": 0.0087546316826378,
+          "complexWaveNumber": {
+            "re": 0.15894602968932714,
+            "im": 18.31459614168081
+          }
+        },
+        {
+          "f": 1000.0,
+          "radius": 0.006,
+          "waveNumber": 18.15565011199148,
+          "frequencyFromWaveNumber": 1000.0,
+          "Z0": 3503389.840545866,
+          "epsilon": 0.008681676418615817,
+          "epsilonFromF": 0.008681676418615817,
+          "complexWaveNumber": {
+            "re": 0.1576214794419161,
+            "im": 18.313271591433395
+          }
+        },
+        {
+          "f": 1000.0,
+          "radius": 0.011,
+          "waveNumber": 18.15565011199148,
+          "frequencyFromWaveNumber": 1000.0,
+          "Z0": 1042330.8616500101,
+          "epsilon": 0.004735459864699537,
+          "epsilonFromF": 0.004735459864699537,
+          "complexWaveNumber": {
+            "re": 0.08597535242286333,
+            "im": 18.241625464414344
+          }
+        },
+        {
+          "f": 2349.32,
+          "radius": 0.005,
+          "waveNumber": 42.65343192110383,
+          "frequencyFromWaveNumber": 2349.32,
+          "Z0": 5044881.370386046,
+          "epsilon": 0.006796944957765107,
+          "epsilonFromF": 0.006796944957765106,
+          "complexWaveNumber": {
+            "re": 0.28991302902752397,
+            "im": 42.943344950131355
+          }
+        },
+        {
+          "f": 2349.32,
+          "radius": 0.00595,
+          "waveNumber": 42.65343192110383,
+          "frequencyFromWaveNumber": 2349.32,
+          "Z0": 3562517.739132863,
+          "epsilon": 0.005711718451903451,
+          "epsilonFromF": 0.00571171845190345,
+          "complexWaveNumber": {
+            "re": 0.24362439414077644,
+            "im": 42.897056315244605
+          }
+        },
+        {
+          "f": 2349.32,
+          "radius": 0.006,
+          "waveNumber": 42.65343192110383,
+          "frequencyFromWaveNumber": 2349.32,
+          "Z0": 3503389.840545866,
+          "epsilon": 0.005664120798137589,
+          "epsilonFromF": 0.005664120798137589,
+          "complexWaveNumber": {
+            "re": 0.24159419085626996,
+            "im": 42.8950261119601
+          }
+        },
+        {
+          "f": 2349.32,
+          "radius": 0.011,
+          "waveNumber": 42.65343192110383,
+          "frequencyFromWaveNumber": 2349.32,
+          "Z0": 1042330.8616500101,
+          "epsilon": 0.0030895204353477757,
+          "epsilonFromF": 0.0030895204353477753,
+          "complexWaveNumber": {
+            "re": 0.13177864955796545,
+            "im": 42.785210570661796
+          }
+        }
+      ]
+    },
+    {
+      "air": {
+        "id": "ambient",
+        "description": "OptimizationPreferences defaults applied by the GUI (OptimizationPreferences.java l. 56-59)",
+        "temperature": 20.0,
+        "pressure": 101.325,
+        "relativeHumidity": 45.0,
+        "xCO2": 3.9E-4
+      },
+      "getters": {
+        "temperature": 20.0,
+        "pressure": 101.325,
+        "xCO2": 3.9E-4,
+        "xv": 0.01043040611721133,
+        "speedOfSound": 343.78664325917316,
+        "rho": 1.1998362156998046,
+        "eta": 1.809734419892756E-5,
+        "specificHeat": 1009.4865414127261,
+        "gamma": 1.3995336763433877,
+        "kappa": 0.025515156077816906,
+        "alphaConstant": 2.1804380872401545E-4
+      },
+      "privateFields": {
+        "mAlphaConstant": 2.1804380872401545E-4,
+        "mEpsilonConstant": 0.001612866142128732,
+        "mEta": 1.809734419892756E-5,
+        "mGamma": 1.3995336763433877,
+        "mHumidity": 45.0,
+        "mKappa": 0.025515156077816906,
+        "mPrandtl": 0.7160068058534939,
+        "mPressure": 101.325,
+        "mRho": 1.1998362156998046,
+        "mSpecificHeat": 1009.4865414127261,
+        "mSpeedOfSound": 343.78664325917316,
+        "mTemperature": 20.0,
+        "mWaveNumber1": 0.01827640901814452,
+        "m_xCO2": 3.9E-4,
+        "m_xv": 0.01043040611721133
+      },
+      "samples": [
+        {
+          "f": 293.66,
+          "radius": 0.005,
+          "waveNumber": 5.367050272268321,
+          "frequencyFromWaveNumber": 293.66,
+          "Z0": 5251956.068650582,
+          "epsilon": 0.01882374034643514,
+          "epsilonFromF": 0.01882374034643514,
+          "complexWaveNumber": {
+            "re": 0.1010279607514429,
+            "im": 5.468078233019764
+          }
+        },
+        {
+          "f": 293.66,
+          "radius": 0.00595,
+          "waveNumber": 5.367050272268321,
+          "frequencyFromWaveNumber": 293.66,
+          "Z0": 3708746.6059251344,
+          "epsilon": 0.01581826919868499,
+          "epsilonFromF": 0.01581826919868499,
+          "complexWaveNumber": {
+            "re": 0.08489744600961588,
+            "im": 5.451947718277936
+          }
+        },
+        {
+          "f": 293.66,
+          "radius": 0.006,
+          "waveNumber": 5.367050272268321,
+          "frequencyFromWaveNumber": 293.66,
+          "Z0": 3647191.7143406826,
+          "epsilon": 0.01568645028869595,
+          "epsilonFromF": 0.01568645028869595,
+          "complexWaveNumber": {
+            "re": 0.08418996729286908,
+            "im": 5.45124023956119
+          }
+        },
+        {
+          "f": 293.66,
+          "radius": 0.011,
+          "waveNumber": 5.367050272268321,
+          "frequencyFromWaveNumber": 293.66,
+          "Z0": 1085114.8902170628,
+          "epsilon": 0.008556245612015973,
+          "epsilonFromF": 0.008556245612015973,
+          "complexWaveNumber": {
+            "re": 0.045921800341564956,
+            "im": 5.412972072609886
+          }
+        },
+        {
+          "f": 587.33,
+          "radius": 0.005,
+          "waveNumber": 10.734283308626821,
+          "frequencyFromWaveNumber": 587.33,
+          "Z0": 5251956.068650582,
+          "epsilon": 0.013310281133035671,
+          "epsilonFromF": 0.013310281133035671,
+          "complexWaveNumber": {
+            "re": 0.14287632859947533,
+            "im": 10.877159637226297
+          }
+        },
+        {
+          "f": 587.33,
+          "radius": 0.00595,
+          "waveNumber": 10.734283308626821,
+          "frequencyFromWaveNumber": 587.33,
+          "Z0": 3708746.6059251344,
+          "epsilon": 0.011185110195828294,
+          "epsilonFromF": 0.011185110195828294,
+          "complexWaveNumber": {
+            "re": 0.12006414168023134,
+            "im": 10.854347450307053
+          }
+        },
+        {
+          "f": 587.33,
+          "radius": 0.006,
+          "waveNumber": 10.734283308626821,
+          "frequencyFromWaveNumber": 587.33,
+          "Z0": 3647191.7143406826,
+          "epsilon": 0.011091900944196393,
+          "epsilonFromF": 0.011091900944196393,
+          "complexWaveNumber": {
+            "re": 0.11906360716622941,
+            "im": 10.85334691579305
+          }
+        },
+        {
+          "f": 587.33,
+          "radius": 0.011,
+          "waveNumber": 10.734283308626821,
+          "frequencyFromWaveNumber": 587.33,
+          "Z0": 1085114.8902170628,
+          "epsilon": 0.006050127787743488,
+          "epsilonFromF": 0.0060501277877434865,
+          "complexWaveNumber": {
+            "re": 0.06494378572703424,
+            "im": 10.799227094353856
+          }
+        },
+        {
+          "f": 1000.0,
+          "radius": 0.005,
+          "waveNumber": 18.27640901814452,
+          "frequencyFromWaveNumber": 999.9999999999999,
+          "Z0": 5251956.068650582,
+          "epsilon": 0.010200661140191296,
+          "epsilonFromF": 0.010200661140191296,
+          "complexWaveNumber": {
+            "re": 0.18643145525362856,
+            "im": 18.46284047339815
+          }
+        },
+        {
+          "f": 1000.0,
+          "radius": 0.00595,
+          "waveNumber": 18.27640901814452,
+          "frequencyFromWaveNumber": 999.9999999999999,
+          "Z0": 3708746.6059251344,
+          "epsilon": 0.008571984151421257,
+          "epsilonFromF": 0.008571984151421257,
+          "complexWaveNumber": {
+            "re": 0.1566650884484274,
+            "im": 18.433074106592947
+          }
+        },
+        {
+          "f": 1000.0,
+          "radius": 0.006,
+          "waveNumber": 18.27640901814452,
+          "frequencyFromWaveNumber": 999.9999999999999,
+          "Z0": 3647191.7143406826,
+          "epsilon": 0.008500550950159414,
+          "epsilonFromF": 0.008500550950159414,
+          "complexWaveNumber": {
+            "re": 0.15535954604469046,
+            "im": 18.43176856418921
+          }
+        },
+        {
+          "f": 1000.0,
+          "radius": 0.011,
+          "waveNumber": 18.27640901814452,
+          "frequencyFromWaveNumber": 999.9999999999999,
+          "Z0": 1085114.8902170628,
+          "epsilon": 0.004636664154632408,
+          "epsilonFromF": 0.004636664154632407,
+          "complexWaveNumber": {
+            "re": 0.08474157056983118,
+            "im": 18.361150588714352
+          }
+        },
+        {
+          "f": 2349.32,
+          "radius": 0.005,
+          "waveNumber": 42.937133234507286,
+          "frequencyFromWaveNumber": 2349.32,
+          "Z0": 5251956.068650582,
+          "epsilon": 0.006655140566517836,
+          "epsilonFromF": 0.006655140566517836,
+          "complexWaveNumber": {
+            "re": 0.28575265719895065,
+            "im": 43.222885891706234
+          }
+        },
+        {
+          "f": 2349.32,
+          "radius": 0.00595,
+          "waveNumber": 42.937133234507286,
+          "frequencyFromWaveNumber": 2349.32,
+          "Z0": 3708746.6059251344,
+          "epsilon": 0.005592555097914147,
+          "epsilonFromF": 0.005592555097914147,
+          "complexWaveNumber": {
+            "re": 0.24012828336046269,
+            "im": 43.17726151786775
+          }
+        },
+        {
+          "f": 2349.32,
+          "radius": 0.006,
+          "waveNumber": 42.937133234507286,
+          "frequencyFromWaveNumber": 2349.32,
+          "Z0": 3647191.7143406826,
+          "epsilon": 0.0055459504720981965,
+          "epsilonFromF": 0.0055459504720981965,
+          "complexWaveNumber": {
+            "re": 0.23812721433245881,
+            "im": 43.175260448839744
+          }
+        },
+        {
+          "f": 2349.32,
+          "radius": 0.011,
+          "waveNumber": 42.937133234507286,
+          "frequencyFromWaveNumber": 2349.32,
+          "Z0": 1085114.8902170628,
+          "epsilon": 0.003025063893871744,
+          "epsilonFromF": 0.0030250638938717433,
+          "complexWaveNumber": {
+            "re": 0.12988757145406848,
+            "im": 43.067020805961356
+          }
+        }
+      ]
+    }
+  ]
+}

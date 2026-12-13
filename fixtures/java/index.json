@@ -1,0 +1,237 @@
+{
+  "header": {
+    "generator": "tools/java-fixtures (zik.fixtures.MakeFixtures), scripts/make-fixtures.sh",
+    "license": "GPL-3.0-or-later",
+    "java": {
+      "version": "1.8.0_514",
+      "vmName": "OpenJDK 64-Bit Server VM",
+      "vmVersion": "25.514-b01"
+    },
+    "widesigner": {
+      "repository": "https://github.com/edwardkort/WWIDesigner",
+      "commit": "786ca5b35443cb3c1a14c6f4117b87345aa94d64",
+      "build": "javac 8 from WWIDesigner/src/main, packages gui, view and wizard excluded; XMLUnit constant stubbed at compile time (tools/java-fixtures/stubs)"
+    },
+    "commonsMath3Version": "3.6.1",
+    "brentSolverDefaults": {
+      "source": "new BrentSolver() as in PlayingRange l. 269 (commons-math3 defaults)",
+      "absoluteAccuracy": 1.0E-6,
+      "relativeAccuracy": 1.0E-14,
+      "functionValueAccuracy": 1.0E-15
+    },
+    "air": [
+      {
+        "id": "blown",
+        "description": "WhistleStudyModel constructor values (WhistleStudyModel.java l. 150-151) and Java tests",
+        "temperature": 27.0,
+        "pressure": 98.4,
+        "relativeHumidity": 100.0,
+        "xCO2": 0.04
+      },
+      {
+        "id": "ambient",
+        "description": "OptimizationPreferences defaults applied by the GUI (OptimizationPreferences.java l. 56-59)",
+        "temperature": 20.0,
+        "pressure": 101.325,
+        "relativeHumidity": 45.0,
+        "xCO2": 3.9E-4
+      }
+    ],
+    "units": {
+      "temperature": "degree Celsius",
+      "pressure": "kPa",
+      "relativeHumidity": "percent of saturation",
+      "xCO2": "mol/mol",
+      "xv": "mol/mol (molar fraction of water vapour)",
+      "speedOfSound": "m/s",
+      "rho": "kg/m^3",
+      "eta": "kg/(m.s)",
+      "specificHeat": "J/(kg.K)",
+      "gamma": "dimensionless",
+      "kappa": "W/(m.K)",
+      "prandtl": "dimensionless",
+      "alphaConstant": "m^0.5 (sqrt(eta/(2 rho c)) * (1 + (gamma-1)/sqrt(Pr)), PhysicalParameters l. 201-202)",
+      "epsilonConstant": "m.s^-0.5 (sqrt(eta/rho)/(2 sqrt(pi)) * (1 + (gamma-1)/sqrt(Pr)), PhysicalParameters l. 198-200)",
+      "waveNumber1": "rad/m per Hz (2 pi / c)",
+      "frequency, frequencyMin, frequencyMax, f, fLow, fHigh": "Hz",
+      "waveNumber": "rad/m",
+      "cents": "cents (1200 per octave), Note.cents(target, predicted)",
+      "errorVector": "cents (evaluator output; 1200 or 400 are evaluator fallback values)",
+      "length, position, diameter, radius, height, borePosition, boreDiameter, airstreamLength, window*, windway*": "m (instrument converted to metres by Instrument.convertToMetres)",
+      "Z, windowZ, Z0": "kg/(m^4.s) (acoustic impedance, complex {re, im})",
+      "gain": "dimensionless (loop gain, DefaultInstrumentCalculator.calcGain)",
+      "gainFactor": "as stored in Mouthpiece.getGainFactor",
+      "reflectance": "dimensionless (complex)",
+      "transferMatrix": "[[pp, pu], [up, uu]] complex; pp, uu dimensionless, pu kg/(m^4.s), up m^4.s/kg",
+      "stateVector": "{p, u} complex, as stored (arbitrary scale); Z = p/u",
+      "slope": "m/s per Hz (LinearVInstrumentTuner velocity line)",
+      "intercept": "m/s",
+      "velocity": "m/s"
+    }
+  },
+  "cases": [
+    {
+      "id": "samplepvc",
+      "note": "Sample PVC high D whistle with its tuning (measured fmin/fmax).",
+      "instrument": "fixtures/inputs/SamplePVC-Whistle.xml",
+      "tuning": "fixtures/inputs/SamplePVC-tuning.xml",
+      "tuningFixture": "fixtures/java/tuning/samplepvc.json",
+      "bricksFixture": "fixtures/java/bricks/samplepvc.json"
+    },
+    {
+      "id": "feadog",
+      "note": "Feadog Mk1 high D whistle with its tuning (measured fmin/fmax).",
+      "instrument": "fixtures/inputs/FeadogMk1.xml",
+      "tuning": "fixtures/inputs/FeadogMk1-tuning.xml",
+      "tuningFixture": "fixtures/java/tuning/feadog.json",
+      "bricksFixture": "fixtures/java/bricks/feadog.json"
+    },
+    {
+      "id": "optimized-d",
+      "note": "Pair used by WhistleOptimizationTest; some notes have fmin/fmax.",
+      "instrument": "fixtures/inputs/Optimized-D-Whistle.xml",
+      "tuning": "fixtures/inputs/Optimized-D-tuning.xml",
+      "tuningFixture": "fixtures/java/tuning/optimized-d.json",
+      "bricksFixture": "fixtures/java/bricks/optimized-d.json"
+    },
+    {
+      "id": "samplepvc-d5just",
+      "note": "Sample PVC whistle against the D5 just-intonation tuning (no fmin/fmax).",
+      "instrument": "fixtures/inputs/SamplePVC-Whistle.xml",
+      "tuning": "fixtures/inputs/D5-Just.xml",
+      "tuningFixture": "fixtures/java/tuning/samplepvc-d5just.json",
+      "bricksFixture": "fixtures/java/bricks/samplepvc-d5just.json"
+    },
+    {
+      "id": "samplepvc-d4just",
+      "note": "Edge case: high D whistle against low D (D4) targets, one octave below its range.",
+      "instrument": "fixtures/inputs/SamplePVC-Whistle.xml",
+      "tuning": "fixtures/inputs/D4-Just.xml",
+      "tuningFixture": "fixtures/java/tuning/samplepvc-d4just.json",
+      "bricksFixture": "fixtures/java/bricks/samplepvc-d4just.json"
+    }
+  ],
+  "optimizationAndCalibration": [
+    {
+      "kind": "optimization",
+      "case": "optimized-d",
+      "objectiveFunction": "HolePositionObjectiveFunction",
+      "file": "fixtures/java/optimization/optimized-d-HolePositionObjectiveFunction.json"
+    },
+    {
+      "kind": "optimization",
+      "case": "optimized-d",
+      "objectiveFunction": "HoleSizeObjectiveFunction",
+      "file": "fixtures/java/optimization/optimized-d-HoleSizeObjectiveFunction.json"
+    },
+    {
+      "kind": "optimization",
+      "case": "optimized-d",
+      "objectiveFunction": "HoleObjectiveFunction",
+      "file": "fixtures/java/optimization/optimized-d-HoleObjectiveFunction.json"
+    },
+    {
+      "kind": "calibration",
+      "case": "optimized-d",
+      "objectiveFunction": "WhistleCalibrationObjectiveFunction",
+      "file": "fixtures/java/calibration/optimized-d-WhistleCalibrationObjectiveFunction.json"
+    },
+    {
+      "kind": "calibration",
+      "case": "optimized-d",
+      "objectiveFunction": "WindowHeightObjectiveFunction",
+      "file": "fixtures/java/calibration/optimized-d-WindowHeightObjectiveFunction.json"
+    },
+    {
+      "kind": "calibration",
+      "case": "optimized-d",
+      "objectiveFunction": "BetaObjectiveFunction",
+      "file": "fixtures/java/calibration/optimized-d-BetaObjectiveFunction.json"
+    },
+    {
+      "kind": "optimization",
+      "case": "samplepvc",
+      "objectiveFunction": "HolePositionObjectiveFunction",
+      "file": "fixtures/java/optimization/samplepvc-HolePositionObjectiveFunction.json"
+    },
+    {
+      "kind": "optimization",
+      "case": "samplepvc",
+      "objectiveFunction": "HoleSizeObjectiveFunction",
+      "file": "fixtures/java/optimization/samplepvc-HoleSizeObjectiveFunction.json"
+    },
+    {
+      "kind": "optimization",
+      "case": "samplepvc",
+      "objectiveFunction": "HoleObjectiveFunction",
+      "file": "fixtures/java/optimization/samplepvc-HoleObjectiveFunction.json"
+    },
+    {
+      "kind": "calibration",
+      "case": "samplepvc",
+      "objectiveFunction": "WhistleCalibrationObjectiveFunction",
+      "file": "fixtures/java/calibration/samplepvc-WhistleCalibrationObjectiveFunction.json"
+    },
+    {
+      "kind": "calibration",
+      "case": "samplepvc",
+      "objectiveFunction": "WindowHeightObjectiveFunction",
+      "file": "fixtures/java/calibration/samplepvc-WindowHeightObjectiveFunction.json"
+    },
+    {
+      "kind": "calibration",
+      "case": "samplepvc",
+      "objectiveFunction": "BetaObjectiveFunction",
+      "file": "fixtures/java/calibration/samplepvc-BetaObjectiveFunction.json"
+    },
+    {
+      "kind": "optimization",
+      "case": "index-shift",
+      "objectiveFunction": "HoleObjectiveFunction",
+      "file": "fixtures/java/optimization/index-shift.json"
+    },
+    {
+      "kind": "optimization",
+      "case": "WhistleOptimizationTest",
+      "objectiveFunction": "HoleObjectiveFunction, HoleSizeObjectiveFunction, GlobalHolePositionObjectiveFunction",
+      "file": "fixtures/java/optimization/whistle-optimization-test.json"
+    },
+    {
+      "kind": "calibration",
+      "case": "WhistleOptimizationTest",
+      "objectiveFunction": "WhistleCalibrationObjectiveFunction",
+      "file": "fixtures/java/calibration/whistle-optimization-test-calibration.json"
+    }
+  ],
+  "files": [
+    "fixtures/java/physical-parameters.json",
+    "fixtures/java/bricks/tube.json",
+    "fixtures/java/tuning/samplepvc.json",
+    "fixtures/java/bricks/samplepvc.json",
+    "fixtures/java/tuning/feadog.json",
+    "fixtures/java/bricks/feadog.json",
+    "fixtures/java/tuning/optimized-d.json",
+    "fixtures/java/bricks/optimized-d.json",
+    "fixtures/java/tuning/samplepvc-d5just.json",
+    "fixtures/java/bricks/samplepvc-d5just.json",
+    "fixtures/java/tuning/samplepvc-d4just.json",
+    "fixtures/java/bricks/samplepvc-d4just.json",
+    "fixtures/java/optimization/optimized-d-HolePositionObjectiveFunction.json",
+    "fixtures/java/optimization/optimized-d-HoleSizeObjectiveFunction.json",
+    "fixtures/java/optimization/optimized-d-HoleObjectiveFunction.json",
+    "fixtures/java/calibration/optimized-d-WhistleCalibrationObjectiveFunction.json",
+    "fixtures/java/calibration/optimized-d-WindowHeightObjectiveFunction.json",
+    "fixtures/java/calibration/optimized-d-BetaObjectiveFunction.json",
+    "fixtures/java/optimization/samplepvc-HolePositionObjectiveFunction.json",
+    "fixtures/java/optimization/samplepvc-HoleSizeObjectiveFunction.json",
+    "fixtures/java/optimization/samplepvc-HoleObjectiveFunction.json",
+    "fixtures/java/calibration/samplepvc-WhistleCalibrationObjectiveFunction.json",
+    "fixtures/java/calibration/samplepvc-WindowHeightObjectiveFunction.json",
+    "fixtures/java/calibration/samplepvc-BetaObjectiveFunction.json",
+    "fixtures/java/optimization/constraints-files.json",
+    "fixtures/java/optimization/index-shift-tuning.xml",
+    "fixtures/java/optimization/index-shift.json",
+    "fixtures/java/optimization/whistle-optimization-test.json",
+    "fixtures/java/calibration/whistle-optimization-test-calibration.json"
+  ]
+}

@@ -9,3 +9,5 @@ Le moteur de calcul sera une réécriture de la partie whistle de [WIDesigner](h
 Licence : GPL 3 ou ultérieure. Voir `LICENSE` et `NOTICE`.
 
 Pour démarrer : lire `docs/plan.md`.
+
+Outils, données et cotes publiques : `docs/ressources.md`.
