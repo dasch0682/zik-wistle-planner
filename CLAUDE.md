@@ -25,4 +25,4 @@ Suivre `docs/plan.md`. La session principale coordonne et ne lit pas le Java ell
 Une tâche = une classe ou une planche, un critère de réussite, une liste de fichiers.
 Deux agents en parallèle au plus, sur des fichiers distincts. Pas d'équipe d'agents.
 Si le porteur échoue deux fois sur une tâche, la confier à un agent en opus.
-Demander avant de publier l'application ou de rendre le dépôt public.
+Le dépôt est public : ne committer aucune donnée personnelle. Demander avant de publier l'application.
