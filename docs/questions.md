@@ -182,6 +182,8 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 
 **Pour trancher.** Compiler le programme en phase 2.
 
+**Décision du 13/12/2026.** Option 1 retenue : programme Java autonome, sans l'interface.
+
 **Mise à jour du 13/12/2026 (inventaire, rien exécuté).**
 - JDK installé le 13/12/2026 : OpenJDK 1.8.0_514 (`java` et `javac`), la version de développement de WIDesigner.
 - Le dépôt contient toutes les bibliothèques d'exécution : `releases/2/lib-2.6/` (commons-math3 3.6.1, JAXB, Dozer, slf4j, et les jars JIDE).
@@ -305,6 +307,8 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 **Recommandation.** Option 2 par prudence : le whistle PVC et `Optimized-D-Whistle.xml` suffisent pour les fixtures.
 
 **Pour trancher.** Votre choix.
+
+**Décision du 13/12/2026.** Option 1 retenue : les exemples utiles sont copiés dans `fixtures/`, Feadog compris. Chaque fichier copié cite sa source (dépôt WWIDesigner, commit 786ca5b, chemin d'origine) et la licence GPL v3 du dépôt.
 
 ### C4. Notice MIT de DIRECT
 
