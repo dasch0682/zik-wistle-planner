@@ -1,33 +1,31 @@
 # Passation
 
-État au 13/12/2026. À lire en premier dans une nouvelle session, avec `CLAUDE.md`.
+État au 14/12/2026. À lire en premier dans une nouvelle session, avec `CLAUDE.md`.
 
 ## Où en est le projet
-- Phases 0, 1 et 2 faites (`docs/plan.md`). Phase 1 validée par l'utilisateur.
-- Branche de travail : `phase-2-reference` (part de `phase-1-analyse`). Rien n'est poussé ni fusionné dans `main`.
-- Java de référence : `reference/WWIDesigner`, commit 786ca5b (clone superficiel, ignoré par git). JDK 8 installé (OpenJDK 1.8.0_514).
-- Aucun code TypeScript pour l'instant.
+- Phases 0, 1, 2 faites. Phase 3 faite et validée le 14/12/2026.
+- Branche de travail : `phase-3-tranche` (part de `phase-2-reference`). Phase 3 commitée. Rien n'est poussé ni fusionné dans `main`.
+- Moteur : chaîne de l'accord prédit portée (`docs/analyse-java.md` §10, étapes 1 à 15 et 17 à 22). Identique au Java à 1e-12 sur les fixtures. Relu (Opus) : aucun écart de portage.
+- Interface : une page (cotes, accord prédit, planche « corps et trous »), français et anglais.
+- Java de référence : `reference/WWIDesigner`, commit 786ca5b. Source commons-math3 3.6.1 : `reference/commons-math3-3.6.1-sources/`.
+- Node 26.15.0 (`nvm use`). Dernières versions des outils à chaque fois que possible.
 
 ## Décisions prises
-- Modèle physique nécessaire : on porte WIDesigner. Le guide de Gonzato ne contient pas de modèle ; ses plans RÉ et DO low servent de contrôle (`docs/plan.md`, cas d'essai).
-- B1 : données de référence produites par un programme Java autonome (`tools/java-fixtures`, `scripts/make-fixtures.sh`).
-- C3 : les exemples XML de WIDesigner sont copiés dans `fixtures/inputs/`, Feadog compris, avec leur source.
-- C1 : Commons Math est sous Apache 2.0 (vérifié dans le jar). Reste à lire l'annexe « derivative works » avant de porter BOBYQA ou Brent.
+- B1, C3 : voir `docs/questions.md`. Commons Math : Apache 2.0, mentions dans `NOTICE` et `licenses/`.
+- Choix des modèles d'agents : selon la difficulté (Opus pour solveurs, formules, relecture).
 
-## Fichiers à lire selon la tâche
-- Formules et unités : `docs/modele.md`. Carte du code et ordre de portage : `docs/analyse-java.md` §10.
-- Données de référence : `docs/fixtures.md`, `fixtures/java/index.json`.
-- Questions ouvertes : `docs/questions.md`. Ressources externes : `docs/ressources.md`.
+## Fichiers à lire
+- Conventions : `docs/portage.md`. Formules : `docs/modele.md`. Contrôle Gonzato : `docs/controle-gonzato.md`.
 
-## Prochaine étape : phase 3, tranche verticale
-Une flûte, l'accord prédit, une planche. **Arrêt pour validation à la fin.**
-1. Créer le projet TypeScript + Svelte (moteur séparé de l'interface, tests, intégration continue). Vérifier la licence de chaque dépendance.
-2. Porter la chaîne minimale de l'accord prédit, une classe par tâche, dans l'ordre de `docs/analyse-java.md` §10, chaque classe testée contre `fixtures/java/`.
-3. Contrôler l'accord prédit sur les plans RÉ et DO de Gonzato.
-4. Une première planche cotée (agent `schemas`).
+## Questions à poser à l'utilisateur
+- Valeurs absentes des plans de Gonzato (paroi, fenêtre, canal, bouchon, beta) : mesures ou valeurs provisoires.
+- A2 (air ; provisoire : soufflé), A6 (niveau de souffle ; provisoire : 5 non réglable), A1 (reproduit tel quel pour l'instant ; à trancher avant l'optimisation).
 
-## Décisions à demander à l'utilisateur pendant la phase 3
-- A1 : reproduire ou corriger le décalage d'index (une fixture du cas fautif existe : `fixtures/java/optimization/index-shift.json`).
-- A2 : air par défaut (souffle 27 °C ou ambiant 20 °C ; écart mesuré : 11,4 cents).
-- A6 : exposer le niveau de souffle.
-- Gonzato : ses plans ne donnent pas toutes les grandeurs du modèle (hauteur du canal d'air, beta, etc.). Ne pas les inventer : demander comment les fixer (calibration, valeurs d'un exemple, mesure).
+## Reste à faire (issu de la relecture)
+- Phase 4 : ajouter des fixtures Java pour les branches non couvertes (sans headspace, biseau hors 0, trou sur un point de perce, deux trous au même endroit, marche de perce, `openEnd` faux, cm / pouces / pieds).
+- Phase 4 : `setInstrument` convertit l'instrument de l'appelant en mètres, sur place : ne jamais lui passer un objet partagé.
+- Phase 5 : lecteur XML (étape 16). `checkValidity` n'est pas porté : la validation est dans `src/engine/design/design.ts`.
+- Phase 6 : livrer `LICENSE`, `NOTICE` et `licenses/` avec `dist`.
+
+## Prochaine étape
+Phase 4 (accord, optimisation, calibration), étapes 23 à 33 de `docs/analyse-java.md` §10.

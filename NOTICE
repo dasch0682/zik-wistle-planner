@@ -9,7 +9,38 @@ version. It is distributed WITHOUT ANY WARRANTY. See the LICENSE file.
 The calculation engine is intended to be a TypeScript rewrite of parts of
 WIDesigner (https://github.com/edwardkort/WWIDesigner), by Edward Kort and its
 other authors, licensed under the GNU GPL version 3 or later (some legacy files
-under version 2 or later). No WIDesigner code is included yet.
+under version 2 or later). The ported files are under src/engine; each one names its Java source.
 
 Every ported file must keep the original copyright notice and state that it
 was modified, with the date.
+
+----------------------------------------------------------------------------
+
+The following files are derived from Apache Commons Math 3.6.1, licensed under
+the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+They were rewritten in TypeScript on 2026-12-13.
+- src/engine/math/Complex.ts: org/apache/commons/math3/complex/Complex.java.
+- src/engine/math/BrentSolver.ts: org/apache/commons/math3/analysis/solvers/
+  BrentSolver.java, with parts of AbstractUnivariateSolver.java,
+  BaseAbstractUnivariateSolver.java, UnivariateSolverUtils.java,
+  util/IntegerSequence.java, util/Precision.java and the exceptions used.
+- src/engine/math/BrentOptimizer.ts: org/apache/commons/math3/optim/univariate/
+  BrentOptimizer.java, SearchInterval.java, UnivariatePointValuePair.java, with
+  parts of UnivariateOptimizer.java, optim/BaseOptimizer.java,
+  optim/nonlinear/scalar/GoalType.java, util/Incrementor.java,
+  util/Precision.java and the exceptions used. Upstream, BrentOptimizer is
+  documented as partly based on the Python code of SciPy (module optimize.py
+  v0.5, Copyright 2001, 2002 Enthought, Inc.; 2003-2013 SciPy Developers,
+  BSD license); that license is reproduced at the end of
+  licenses/commons-math3-LICENSE.txt.
+The NOTICE file of Commons Math follows.
+
+Apache Commons Math
+Copyright 2001-2016 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+This product includes software developed for Orekit by
+CS Systèmes d'Information (http://www.c-s.fr/)
+Copyright 2010-2012 CS Systèmes d'Information
