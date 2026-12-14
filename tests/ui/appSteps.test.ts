@@ -3,6 +3,7 @@
 // Modified 2026-12-14: the key list is in the advanced section (U8).
 // Modified 2026-12-14: table of dimensions, four plates folded (U11).
 // Modified 2026-12-14: folded plates last in the source; printed workshop sheet (U12).
+// Modified 2026-12-14: key in step 1, optimization in step 2 (U16).
 import { render } from 'svelte/server';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { MESSAGES, type Lang } from '../../src/ui/i18n.ts';
@@ -55,19 +56,36 @@ describe.each(['fr', 'en'] as Lang[])('page in %s', (lang) => {
     }
   });
 
-  it('folds optimization, calibration, XML and air into the advanced section', () => {
+  it('folds calibration, XML and air into the advanced section', () => {
     expect(advanced).toMatch(/^<details class="advanced[^>]*>/);
     expect(advanced.slice(0, advanced.indexOf('>'))).not.toContain('open');
-    for (const text of [t.optimizeTitle, t.calibrateTitle, t.xmlImportTuning, t.airBlown]) {
+    for (const text of [t.calibrateTitle, t.xmlImportTuning, t.airBlown]) {
       expect(advanced).toContain(text);
       expect(main).not.toContain(text);
     }
   });
 
-  it('offers the plan in step 1 and the key list in the advanced section only', () => {
-    expect(main).toContain(t.plans.D);
-    expect(main).not.toContain(t.keyLabel);
-    expect(advanced).toContain(t.keyLabel);
+  it('offers the key then the optional plan in step 1, outside the advanced section', () => {
+    const step1 = main.slice(0, main.indexOf(`>2. ${t.stepTuningTitle}</h2>`));
+    const at = [t.keyLabel, t.keyNote, t.planLabel, t.plans.D, t.planHelp, t.dimensions].map((text) => step1.indexOf(text));
+    expect(at.every((x) => x >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    expect(step1).toContain('href="#optimize"');
+    expect(advanced).not.toContain(t.keyLabel);
+  });
+
+  it('offers the hole optimization in step 2', () => {
+    const step2 = main.slice(
+      main.indexOf(`>2. ${t.stepTuningTitle}</h2>`),
+      main.indexOf(`>3. ${t.stepMakeTitle}</h2>`),
+    );
+    expect(step2).toContain('id="optimize"');
+    expect(step2).toContain(t.optimizeTitle);
+    expect(advanced).not.toContain(t.optimizeTitle);
+  });
+
+  it('does not say the plan key is off for the starting plan', () => {
+    expect(main).not.toContain('class="off-plan');
   });
 
   it('keeps saving and opening a project outside the advanced section', () => {

@@ -3,6 +3,7 @@
 <!-- Modified 2026-12-14: table of dimensions; four plates folded on screen (phase 7, U11). -->
 <!-- Modified 2026-12-14: printed workshop sheet; folded plates moved last (phase 7, U12). -->
 <!-- Modified 2026-12-14: confirmation before a key, temperament or plan change loses input (phase 7 review). -->
+<!-- Modified 2026-12-14: design is the main path, key in step 1 and optimization in step 2 (phase 7, U16). -->
 <script lang="ts">
   import type { Issue } from '../engine/design/design.ts';
   import { DesignError, predictTuning, type PredictedNote } from '../engine/design/predictTuning.ts';
@@ -110,6 +111,10 @@
   const sheetSource = $derived(
     t.sheetSource(plan === null ? null : t.plans[plan], plan !== null && dimensionsEdited(whistle)),
   );
+  /** Untouched dimensions of a plan, with the target of another key. */
+  const offPlan = $derived(
+    plan !== null && keyMidi !== PLANS[plan].midi && !dimensionsEdited(whistle) ? plan : null,
+  );
   const issueText = (issue: Issue): string =>
     `${t.issues[issue.code]}${issue.hole ? ` (${t.hole} ${issue.hole})` : ''}`;
   const sheetErrors = $derived(result.failed ? [t.calculationFailed] : result.issues.map(issueText));
@@ -145,8 +150,12 @@
   }
 
   /** What a change would erase. */
-  function losses(change: Change): { dimensions: boolean; tuning: boolean; measures: boolean } {
+  function losses(change: Change): { dimensions: boolean; tuning: boolean; measures: boolean; key: string | null } {
+    // A key other than the one the plan brought was chosen by the user: a plan would replace it.
+    const chosenKey =
+      change.kind === 'plan' && keyMidi !== PLANS[change.id].midi && (plan === null || keyMidi !== PLANS[plan].midi);
     return {
+      key: chosenKey ? keyText(keyMidi) : null,
       dimensions: change.kind === 'plan' && dimensionsEdited(whistle),
       tuning: tuningEdited(tuning, keyMidi, temperament),
       measures: nextTuning(change).lost,
@@ -161,7 +170,7 @@
     const lost = losses(change);
     const reset = change.kind === 'plan' && change.reset;
     opener = from;
-    if (lost.tuning || lost.measures || (!reset && lost.dimensions)) pending = change;
+    if (lost.tuning || lost.measures || lost.key !== null || (!reset && lost.dimensions)) pending = change;
     else apply(change);
   }
 
@@ -345,7 +354,7 @@
         aria-describedby="confirm-text"
         onkeydown={(e) => e.key === 'Escape' && answer(null)}
       >
-        <p id="confirm-text">{t.changeConfirm(changeAction(asked), lost.dimensions, lost.tuning, lost.measures)}</p>
+        <p id="confirm-text">{t.changeConfirm(changeAction(asked), lost.dimensions, lost.tuning, lost.measures, lost.key)}</p>
         <button type="button" onclick={() => answer(asked)}>{t.changeAccept[kind]}</button>
         <button type="button" onclick={() => answer(null)} {@attach focus}>{t.planCancel}</button>
       </div>
@@ -394,6 +403,27 @@
     <h2>1. {t.stepPlanTitle}</h2>
     <div class="settings">
       <label class="inline">
+        {t.keyLabel}
+        <select
+          value={keyMidi}
+          onchange={(e) => {
+            const [midi, select] = chosen(e, String(keyMidi));
+            request({ kind: 'key', midi: Number(midi) }, select);
+          }}
+        >
+          {#each KEYS as key (key.midi)}
+            <option value={key.midi}>{keyText(key.midi)}</option>
+          {/each}
+        </select>
+      </label>
+    </div>
+    {@render confirmation('key')}
+    <p>{t.keyNote} <a href="#optimize">{t.keyOptimizeLink}</a></p>
+    {#if offPlan !== null}
+      <p class="off-plan" role="status">{t.keyOffPlan(t.plans[offPlan], keyText(PLANS[offPlan].midi))}</p>
+    {/if}
+    <div class="settings">
+      <label class="inline">
         {t.planLabel}
         <select
           value={plan ?? ''}
@@ -416,6 +446,7 @@
       >
     </div>
     {#if plan === null}<p>{t.planNoneNote}</p>{/if}
+    <p class="muted">{t.planHelp}</p>
     {@render confirmation('plan')}
     <h3>{t.dimensions}</h3>
     <p>{t.provisionalWarning}</p>
@@ -491,6 +522,9 @@
       <p class="error" role="alert">{t.issues[issue.code]}</p>
     {/each}
     <TuningTable bind:tuning notes={result.notes} {valid} holeCount={whistle.holes.length} {t} />
+    <div class="optimize" id="optimize">
+      <OptimizePanel {whistle} {tuning} {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} bind:mode={optMode} bind:bounds={optBounds} {loadToken} profile={optProfile} />
+    </div>
   </section>
 
   <div class="step-make">
@@ -564,26 +598,6 @@
     <span class="sign sign-result">{t.signResult}</span>
     <span class="sign sign-file">{t.signFile}</span>
   </summary>
-  <div class="key">
-    <label class="inline">
-      {t.keyLabel}
-      <select
-        value={keyMidi}
-        onchange={(e) => {
-          const [midi, select] = chosen(e, String(keyMidi));
-          request({ kind: 'key', midi: Number(midi) }, select);
-        }}
-      >
-        {#each KEYS as key (key.midi)}
-          <option value={key.midi}>{keyText(key.midi)}</option>
-        {/each}
-      </select>
-    </label>
-    {@render confirmation('key')}
-  </div>
-  <div class="optimize">
-    <OptimizePanel {whistle} {tuning} {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} bind:mode={optMode} bind:bounds={optBounds} {loadToken} profile={optProfile} />
-  </div>
   <div class="calibrate">
     <CalibratePanel {whistle} bind:tuning {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} />
   </div>
@@ -747,8 +761,13 @@
     padding: 0 0.75rem 0.5rem;
     border-left: 4px solid var(--alert);
   }
-  .key {
-    margin: 0.5rem 0;
+  a {
+    color: inherit;
+  }
+  /* Information, not an alert: the alert colour is kept for points that need a fix. */
+  .off-plan {
+    padding-left: 0.75rem;
+    border-left: 4px solid var(--ink);
   }
   .other {
     grid-column: 1 / -1;
@@ -833,9 +852,9 @@
     }
   }
   /* Both panels carry the same notes: the second copy is dropped when the first one is shown. */
-  :global(.optimize:has(.stop-note) ~ .calibrate .stop-note),
-  :global(.optimize:has(.invalid-note) ~ .calibrate .invalid-note),
-  :global(.optimize:has(.norm-note) ~ .calibrate .norm-note) {
+  :global(main:has(.optimize .stop-note) ~ .advanced .calibrate .stop-note),
+  :global(main:has(.optimize .invalid-note) ~ .advanced .calibrate .invalid-note),
+  :global(main:has(.optimize .norm-note) ~ .advanced .calibrate .norm-note) {
     display: none;
   }
   .error {

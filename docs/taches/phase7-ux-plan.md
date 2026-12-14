@@ -46,7 +46,7 @@ D1 à D5 validées le 14/12/2026, telles que proposées ci-dessous. D3 : princip
 | U11 | Planches selon D4 | moyen | schemas (sonnet) | `App.svelte`, `plate/*` | Plus aucune cote de trou ou de fenêtre dessinée deux fois à l'écran | fait |
 | U12 | Impression « fiche atelier » : tableau des cotes, étapes, alerte Ø ext. ; ni champs, ni tableau d'accord, ni panneaux | moyen | schemas (sonnet) | `App.svelte` (CSS print), nouveau composant éventuel | PDF de 1 à 2 pages relu par la session principale | fait (PDF relu ; papier réel non vérifié) |
 | U13 | Gabarit : en-tête complet en page 1 seulement, pages suivantes « 100 % · règle 100 mm · page n/3 » ; repère de raccord unique ; une vignette à l'écran | moyen | schemas (sonnet) | `plate/TemplatePlate.svelte`, `plate/templateLayout.ts`, tests | Échelle 1:1 inchangée (règle de 100 mm mesurée dans le PDF) ; tests du layout verts | fait (PDF Chromium relu ; papier réel non vérifié) |
-| U16 | Parcours centré sur la conception (D6) | moyen | schemas (sonnet) | `App.svelte`, `i18n.ts`, `OptimizePanel.svelte`, tests | Tonalité et optimisation visibles sans ouvrir « Avancé » ; un plan reste facultatif ; aucune saisie perdue en silence | après U14 |
+| U16 | Parcours centré sur la conception (D6) | moyen | schemas (sonnet) | `App.svelte`, `i18n.ts`, `OptimizePanel.svelte`, tests | Tonalité et optimisation visibles sans ouvrir « Avancé » ; un plan reste facultatif ; aucune saisie perdue en silence | fait (tonalité éloignée : voir « À réviser ») |
 | U14 | Relecture finale : licence, mentions d'auteur, FR et EN complets, rien de perdu | élevé | relecteur (opus) | — | Aucun écart bloquant | fait (`phase7-relecture.md`, `phase7-corrections.md`) |
 | U15 | Pousser, PR vers `main` (publication à la fusion) | faible | session principale | — | CI verte ; accord de l'utilisateur | accord requis |
 
@@ -67,3 +67,5 @@ Ordre prévu : U3 et U13 en parallèle (fichiers distincts), puis U1, U2, U6, U5
 - U12 : les mentions `print-only` des planches repliées ne servent plus. Si un navigateur n'envoie pas `afterprint`, Ctrl+P resterait sur le gabarit après une impression du gabarit.
 - U14, C4 : les planches repliées et le tableau d'accord ne s'impriment plus ; à faire valider par l'utilisateur.
 - U14, restent : M2, M3, M6 à M10 ; l'import XML d'un accord et « Ouvrir un projet » remplacent sans confirmation.
+- U16 : choisir une tonalité éloignée ne donne pas de point de départ à la bonne échelle ; l'optimisation depuis le plan RÉ laisse des écarts inutilisables (SOL3 : -122 à +387 cents ; RÉ5 : -158 à +211, `phase7-u16.md`). À décider.
+- U16 : la liste française des tonalités montre deux « SOL », distingués par les Hz seulement.

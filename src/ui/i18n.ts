@@ -69,7 +69,8 @@ export interface Messages {
   changeTitle: Record<'plan' | 'key' | 'temperament', string>;
   changeAccept: Record<'plan' | 'key' | 'temperament', string>;
   changeAction: Record<'plan' | 'key' | 'temperament', (target: string) => string>;
-  changeConfirm: (action: string, dimensions: boolean, tuning: boolean, measures: boolean) => string;
+  /** `key` is the chosen key a plan would replace, or null. */
+  changeConfirm: (action: string, dimensions: boolean, tuning: boolean, measures: boolean, key: string | null) => string;
   /** A label followed by its text, with the colon of the language. */
   captioned: (label: string, text: string) => string;
   planCancel: string;
@@ -82,6 +83,12 @@ export interface Messages {
   temperaments: Record<Temperament, string>;
   tuningSource: (key: string, temperament: string) => string;
   keyChangeNote: string;
+  /** A key sets the target only: said next to the key, with a link to the optimization. */
+  keyNote: string;
+  keyOptimizeLink: string;
+  /** The dimensions are still those of a plan made for another key. */
+  keyOffPlan: (plan: string, planKey: string) => string;
+  planHelp: string;
   airNote: (temperature: string, pressure: string, humidity: string, co2: string, level: string) => string;
   holeToggle: (note: number, hole: number, open: boolean) => string;
   targetHelp: string;
@@ -296,7 +303,7 @@ export interface Messages {
 const fr: Messages = {
   locale: 'fr-FR',
   title: 'Planificateur de whistle',
-  subtitle: 'Low whistles en RÉ et en DO, plans publiés par Guido Gonzato (« The Low-Tech Whistle »)',
+  subtitle: 'Concevoir un whistle à six trous : tonalité, tube, trous, puis cotes et gabarit à imprimer.',
   footerLicence: 'Logiciel libre sous licence GNU GPL version 3 ou ultérieure, sans aucune garantie. Calcul, rapports et doigtés portés de WIDesigner.',
   footerSource: 'Code source',
   footerLicenceText: 'Texte de la licence',
@@ -342,7 +349,7 @@ const fr: Messages = {
   provisionalWarning: 'Les hypothèses sont provisoires : ni mesurées ni sourcées. L’accord prédit en dépend.',
   outerMismatch: 'Diamètre extérieur différent de diamètre intérieur + 2 × paroi.',
   tuning: 'Accord visé et accord prédit',
-  planLabel: 'Plan',
+  planLabel: 'Plan de départ (facultatif)',
   plans: { D: 'RÉ grave (Gonzato, p. 14)', C: 'DO grave (Gonzato, p. 15)' },
   planNone: 'Aucun plan',
   planNoneNote: 'Aucun plan n’est associé à ces cotes. En choisir un remplace les cotes et l’accord visé.',
@@ -353,8 +360,8 @@ const fr: Messages = {
     key: (name) => `Passer à la tonalité ${name}`,
     temperament: (name) => `Passer au tempérament ${name}`,
   },
-  changeConfirm: (action, dimensions, tuning, measures) => {
-    const replaced = [dimensions && 'les cotes modifiées', tuning && 'l’accord visé modifié'].filter(Boolean).join(' et ');
+  changeConfirm: (action, dimensions, tuning, measures, key) => {
+    const replaced = [dimensions && 'les cotes modifiées', key && `la tonalité choisie (${key})`, tuning && 'l’accord visé modifié'].filter(Boolean).join(' et ');
     const effects = [replaced && `remplace ${replaced}`, measures && 'efface des fréquences mesurées']
       .filter(Boolean)
       .join(', et ');
@@ -370,7 +377,11 @@ const fr: Messages = {
   temperaments: { just: 'juste', equal: 'égal' },
   tuningSource: (key, temp) =>
     `Accord visé : gamme diatonique sur ${key}, tempérament ${temp}, doigtés de whistle à 6 trous, diapason LA 440 Hz.`,
-  keyChangeNote: 'La tonalité suit le plan ; en choisir une autre se fait dans « Avancé ». Changer la tonalité ou le tempérament remplace l’accord visé ; une confirmation est demandée si des modifications ou des mesures seraient perdues.',
+  keyNote: 'La tonalité fixe l’accord visé. Elle ne recalcule pas les cotes : ni les trous ni la longueur ne changent.',
+  keyOptimizeLink: 'Adapter les cotes : optimisation des trous (étape 2)',
+  keyOffPlan: (plan, planKey) => `Les cotes sont encore celles du plan ${plan}, prévu pour ${planKey}.`,
+  planHelp: 'Plans publiés par Guido Gonzato (« The Low-Tech Whistle »), en RÉ et en DO graves. En charger un remplace les cotes, la tonalité et l’accord visé.',
+  keyChangeNote: 'Changer la tonalité ou le tempérament remplace l’accord visé ; une confirmation est demandée si des modifications ou des mesures seraient perdues.',
   airNote: (t, p, h, c, level) =>
     `Air : ${t} °C, ${p} kPa, humidité ${h} %, CO2 ${c} ppm. Niveau de souffle ${level}. Réglables dans les réglages avancés.`,
   holeToggle: (note, hole, open) => `Note ${note}, trou ${hole} : ${open ? 'ouvert' : 'fermé'}`,
@@ -380,11 +391,11 @@ const fr: Messages = {
   addNote: 'Ajouter une note',
   removeNote: 'Supprimer la note',
   advancedTitle: 'Air et souffle',
-  stepPlanTitle: 'Plan et tube',
-  stepTuningTitle: 'Accord (facultatif)',
+  stepPlanTitle: 'Tonalité et tube',
+  stepTuningTitle: 'Accord et trous',
   stepMakeTitle: 'Fabriquer et imprimer',
   advancedSection: 'Avancé',
-  advancedContents: 'Tonalité, optimisation, calibration, XML, air et souffle',
+  advancedContents: 'Calibration, XML, air et souffle',
   signRunning: 'calcul en cours',
   signError: 'erreur',
   signConfirm: 'confirmation attendue',
@@ -488,12 +499,12 @@ const fr: Messages = {
   weightHelp: 'Poids : importance de la note dans l’optimisation. Vide = 1, 0 ou négatif = note ignorée.',
   optimizeTitle: 'Optimisation des trous',
   optimizeIntro:
-    'Cherche les cotes des trous qui rapprochent l’accord prédit de l’accord visé (bornes en mm).',
+    'Cherche les cotes des trous qui rapprochent l’accord prédit de l’accord visé (bornes en mm). Il part des cotes affichées : si elles sont loin de la tonalité choisie, le résultat peut être mauvais. Vérifiez les écarts et la longueur avant d’appliquer.',
   optimizeMode: 'Que faire varier',
   optimizeModes: {
-    size: 'Taille des trous',
+    size: 'Taille des trous (longueur inchangée)',
     position: 'Position des trous et longueur',
-    both: 'Taille et position',
+    both: 'Taille, position des trous et longueur',
   },
   boundsTitle: 'Bornes (mm)',
   boundsHelp: 'Bornes pré-remplies : profil « low whistle ». Modifiables.',
@@ -644,7 +655,7 @@ const fr: Messages = {
 const en: Messages = {
   locale: 'en-GB',
   title: 'Whistle planner',
-  subtitle: 'Low D and low C whistles, plans published by Guido Gonzato (“The Low-Tech Whistle”)',
+  subtitle: 'Design a six-hole whistle: key, tube, holes, then dimensions and a template to print.',
   footerLicence: 'Free software under the GNU GPL version 3 or later, with no warranty. Calculation, ratios and fingerings ported from WIDesigner.',
   footerSource: 'Source code',
   footerLicenceText: 'Licence text',
@@ -690,7 +701,7 @@ const en: Messages = {
   provisionalWarning: 'Assumptions are provisional: neither measured nor sourced. The predicted tuning depends on them.',
   outerMismatch: 'Outer diameter differs from inner diameter + 2 × wall.',
   tuning: 'Target and predicted tuning',
-  planLabel: 'Plan',
+  planLabel: 'Starting plan (optional)',
   plans: { D: 'Low D (Gonzato, p. 14)', C: 'Low C (Gonzato, p. 15)' },
   planNone: 'No plan',
   planNoneNote: 'No plan goes with these dimensions. Choosing one replaces the dimensions and the target tuning.',
@@ -701,8 +712,8 @@ const en: Messages = {
     key: (name) => `Changing the key to ${name}`,
     temperament: (name) => `Changing to ${name} temperament`,
   },
-  changeConfirm: (action, dimensions, tuning, measures) => {
-    const replaced = [dimensions && 'the edited dimensions', tuning && 'the edited target tuning'].filter(Boolean).join(' and ');
+  changeConfirm: (action, dimensions, tuning, measures, key) => {
+    const replaced = [dimensions && 'the edited dimensions', key && `the chosen key (${key})`, tuning && 'the edited target tuning'].filter(Boolean).join(' and ');
     const effects = [replaced && `replaces ${replaced}`, measures && 'clears measured frequencies']
       .filter(Boolean)
       .join(', and ');
@@ -717,7 +728,11 @@ const en: Messages = {
   temperaments: { just: 'just', equal: 'equal' },
   tuningSource: (key, temp) =>
     `Target: diatonic scale on ${key}, ${temp} temperament, 6-hole whistle fingerings, A = 440 Hz.`,
-  keyChangeNote: 'The key follows the plan; choose another one under “Advanced”. Changing the key or the temperament replaces the target tuning; you are asked first if edits or measures would be lost.',
+  keyNote: 'The key sets the target tuning. It does not recalculate the dimensions: neither the holes nor the length change.',
+  keyOptimizeLink: 'Adapt the dimensions: hole optimization (step 2)',
+  keyOffPlan: (plan, planKey) => `The dimensions are still those of the plan ${plan}, made for ${planKey}.`,
+  planHelp: 'Plans published by Guido Gonzato (“The Low-Tech Whistle”), for low D and low C. Loading one replaces the dimensions, the key and the target tuning.',
+  keyChangeNote: 'Changing the key or the temperament replaces the target tuning; you are asked first if edits or measures would be lost.',
   airNote: (t, p, h, c, level) =>
     `Air: ${t} °C, ${p} kPa, humidity ${h} %, CO2 ${c} ppm. Blowing level ${level}. Adjustable in the advanced settings.`,
   holeToggle: (note, hole, open) => `Note ${note}, hole ${hole}: ${open ? 'open' : 'closed'}`,
@@ -727,11 +742,11 @@ const en: Messages = {
   addNote: 'Add a note',
   removeNote: 'Remove the note',
   advancedTitle: 'Air and blowing',
-  stepPlanTitle: 'Plan and tube',
-  stepTuningTitle: 'Tuning (optional)',
+  stepPlanTitle: 'Key and tube',
+  stepTuningTitle: 'Tuning and holes',
   stepMakeTitle: 'Make and print',
   advancedSection: 'Advanced',
-  advancedContents: 'Key, optimization, calibration, XML, air and blowing',
+  advancedContents: 'Calibration, XML, air and blowing',
   signRunning: 'calculation running',
   signError: 'error',
   signConfirm: 'confirmation needed',
@@ -833,12 +848,12 @@ const en: Messages = {
   weightHelp: 'Weight: importance of the note in the optimization. Empty = 1, 0 or negative = note ignored.',
   optimizeTitle: 'Hole optimization',
   optimizeIntro:
-    'Searches the hole dimensions that bring the predicted tuning closer to the target (bounds in mm).',
+    'Searches the hole dimensions that bring the predicted tuning closer to the target (bounds in mm). It starts from the dimensions shown: if they are far from the chosen key, the result can be poor. Check the deviations and the length before applying.',
   optimizeMode: 'What to vary',
   optimizeModes: {
-    size: 'Hole size',
+    size: 'Hole size (length unchanged)',
     position: 'Hole position and length',
-    both: 'Size and position',
+    both: 'Hole size, position and length',
   },
   boundsTitle: 'Bounds (mm)',
   boundsHelp: 'Pre-filled with the "low whistle" profile. Editable.',
