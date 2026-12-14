@@ -37,6 +37,9 @@ export interface Messages {
   footerLicenceText: string;
   reset: string;
   print: string;
+  /** Title and origin of the dimensions on the printed workshop sheet. */
+  sheetTitle: string;
+  sheetSource: (plan: string | null, edited: boolean) => string;
   dimensions: string;
   holes: string;
   hole: string;
@@ -293,6 +296,13 @@ const fr: Messages = {
   footerLicenceText: 'Texte de la licence',
   reset: 'Réinitialiser les cotes',
   print: 'Imprimer la fiche atelier',
+  sheetTitle: 'Fiche atelier',
+  sheetSource: (plan, edited) =>
+    plan === null
+      ? 'Cotes sans plan publié de départ.'
+      : edited
+        ? `Plan de départ : ${plan}. Cotes modifiées depuis.`
+        : `Plan : ${plan}.`,
   dimensions: 'Cotes (mm)',
   holes: 'Trous, mesurés depuis le biseau',
   hole: 'Trou',
@@ -621,6 +631,13 @@ const en: Messages = {
   footerLicenceText: 'Licence text',
   reset: 'Reset dimensions',
   print: 'Print the workshop sheet',
+  sheetTitle: 'Workshop sheet',
+  sheetSource: (plan, edited) =>
+    plan === null
+      ? 'Dimensions with no published plan behind them.'
+      : edited
+        ? `Starting plan: ${plan}. Dimensions edited since.`
+        : `Plan: ${plan}.`,
   dimensions: 'Dimensions (mm)',
   holes: 'Holes, measured from the blade',
   hole: 'Hole',

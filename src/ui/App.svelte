@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Modified 2026-12-14: the plan sets the key and is saved in the project (phase 7, U8). -->
 <!-- Modified 2026-12-14: table of dimensions; four plates folded on screen (phase 7, U11). -->
+<!-- Modified 2026-12-14: printed workshop sheet; folded plates moved last (phase 7, U12). -->
 <script lang="ts">
   import type { Issue } from '../engine/design/design.ts';
   import { DesignError, predictTuning, type PredictedNote } from '../engine/design/predictTuning.ts';
@@ -39,6 +40,7 @@
   import type { WhistleBoundProfile } from '../engine/optimization/whistleDefaults.ts';
   import TuningTable, { type EditableNote } from './TuningTable.svelte';
   import WindowPlate from './plate/WindowPlate.svelte';
+  import WorkshopSheet from './WorkshopSheet.svelte';
 
   const TEMPERAMENTS: readonly Temperament[] = ['just', 'equal'];
   const PPM = 1e-6;
@@ -96,6 +98,13 @@
   const dimensionIssues = $derived(result.issues.filter((i) => DIMENSION_ISSUES.includes(i.code)));
   const tuningIssues = $derived(result.issues.filter((i) => !DIMENSION_ISSUES.includes(i.code)));
   const misplaced = $derived(dimensionIssues.flatMap((i) => (i.hole === undefined ? [] : [i.hole])));
+
+  const sheetSource = $derived(
+    t.sheetSource(plan === null ? null : t.plans[plan], plan !== null && dimensionsEdited(whistle)),
+  );
+  const issueText = (issue: Issue): string =>
+    `${t.issues[issue.code]}${issue.hole ? ` (${t.hole} ${issue.hole})` : ''}`;
+  const sheetErrors = $derived(result.failed ? [t.calculationFailed] : result.issues.map(issueText));
 
   function groupOf(issue: Issue): Group {
     if (issue.hole !== undefined) return 'holes';
@@ -239,7 +248,7 @@
     resumable = null;
   }
 
-  /** Plates repeating dimensions of the steps plate: folded on screen, always printed. */
+  /** Plates repeating dimensions of the steps plate: folded on screen, not printed. */
   const otherPlates = $derived([
     { id: 'overview' as const, title: t.overviewTitle, note: t.overviewNote, Plate: OverviewPlate },
     { id: 'mouth' as const, title: t.mouthTitle, note: t.mouthNote, Plate: MouthPlate },
@@ -247,6 +256,13 @@
     { id: 'body' as const, title: t.plateTitle, note: t.plateNote, Plate: BodyPlate },
   ]);
   let openPlates = $state({ overview: false, mouth: false, window: false, body: false });
+
+  /** Prints the workshop sheet, the default print. The attribute may be left by a browser that
+      never sent "afterprint". */
+  function printSheet(): void {
+    delete document.documentElement.dataset.print;
+    window.print();
+  }
 
   /** Prints only the template pages: the page is told through an attribute on <html>. */
   function printTemplate(): void {
@@ -275,9 +291,7 @@
 
 {#snippet errors(group: Group)}
   {#each dimensionIssues.filter((i) => groupOf(i) === group) as issue, i (i)}
-    <p class="error" role="alert">
-      {t.issues[issue.code]}{issue.hole ? ` (${t.hole} ${issue.hole})` : ''}
-    </p>
+    <p class="error" role="alert">{issueText(issue)}</p>
   {/each}
 {/snippet}
 
@@ -313,8 +327,8 @@
 
 <main>
   <section>
-    <h2 class="screen-only">1. {t.stepPlanTitle}</h2>
-    <div class="settings screen-only">
+    <h2>1. {t.stepPlanTitle}</h2>
+    <div class="settings">
       <label class="inline">
         {t.planLabel}
         <select value={pending?.id ?? plan ?? ''} onchange={(e) => requestPlan(e.currentTarget.value as PlanId)}>
@@ -328,17 +342,16 @@
         >{t.reset}</button
       >
     </div>
-    {#if plan === null}<p class="screen-only">{t.planNoneNote}</p>{/if}
+    {#if plan === null}<p>{t.planNoneNote}</p>{/if}
     {#if pending !== null}
       {@const asked = pending}
-      <div class="confirm screen-only" role="alertdialog" aria-label={t.planLoad}>
+      <div class="confirm" role="alertdialog" aria-label={t.planLoad}>
         <p>{t.planConfirm(t.plans[asked.id], asked.dimensions, asked.tuning)}</p>
         <button type="button" onclick={() => loadPlan(asked.id)}>{t.planLoad}</button>
         <button type="button" onclick={() => (pending = null)}>{t.planCancel}</button>
       </div>
     {/if}
-    <h3 class="screen-only">{t.dimensions}</h3>
-    <h2 class="print-only">{t.dimensions}</h2>
+    <h3>{t.dimensions}</h3>
     <p>{t.provisionalWarning}</p>
     {#key version}
       <div class="tube">
@@ -350,10 +363,9 @@
       {#if outerMismatch}<p class="warning">{t.outerMismatch}</p>{/if}
       {@render errors('body')}
 
-      <h4 class="print-only">{t.mouthDimensions}</h4>
       <button
         type="button"
-        class="fold screen-only"
+        class="fold"
         aria-expanded={mouthOpen}
         aria-controls="mouth-fields"
         onclick={() => (mouthOpen = !mouthOpen)}
@@ -379,9 +391,8 @@
   </section>
 
   <section>
-    <h2 class="screen-only">2. {t.stepTuningTitle}</h2>
-    <h3 class="screen-only">{t.tuning}</h3>
-    <h2 class="print-only">{t.tuning}</h2>
+    <h2>2. {t.stepTuningTitle}</h2>
+    <h3>{t.tuning}</h3>
     <div class="settings">
       <label class="inline">
         {t.temperamentLabel}
@@ -409,12 +420,12 @@
     <TuningTable bind:tuning notes={result.notes} {valid} holeCount={whistle.holes.length} {t} />
   </section>
 
-  <div class="step-make screen-only">
+  <div class="step-make">
     <h2>3. {t.stepMakeTitle}</h2>
-    <button type="button" onclick={() => window.print()}>{t.print}</button>
+    <button type="button" onclick={printSheet}>{t.print}</button>
   </div>
 
-  <!-- Notes common to all plates: once on screen. Each printed plate carries its own copy. -->
+  <!-- Notes common to all plates: once on screen. -->
   <div class="plate-notes">
     <p>{t.diagramNote}</p>
     {#if legend}<p class="muted">{legend}</p>{/if}
@@ -425,10 +436,27 @@
     {/if}
   </div>
 
+  <section>
+    <h2>{t.stepsTitle}</h2>
+    <p>{t.stepsNote}</p>
+    {#if valid}
+      <StepsPlate {whistle} {t} />
+      <DimensionTable {whistle} {t} />
+    {/if}
+  </section>
+
+  <section class="template-section">
+    <h2>{t.templateTitle}</h2>
+    <p>{t.templateNote}</p>
+    {#if valid}
+      <button type="button" onclick={printTemplate}>{t.printTemplate}</button>
+      <TemplatePlate {whistle} {t} />
+    {/if}
+  </section>
+
   {#each otherPlates as { id, title, note, Plate } (id)}
-    <section class="plate other">
-      <h2 class="print-only">{title}</h2>
-      <h3 class="screen-only">
+    <section class="other">
+      <h3>
         <button
           type="button"
           class="fold"
@@ -441,32 +469,13 @@
         </button>
       </h3>
       <div id="plate-{id}" class:folded={!openPlates[id]}>
-        <p>{note} <span class="print-only">{t.diagramNote}</span></p>
+        <p>{note}</p>
         {#if valid}
           <Plate {whistle} {t} />
         {/if}
       </div>
     </section>
   {/each}
-
-  <section class="plate">
-    <h2>{t.stepsTitle}</h2>
-    <p>{t.stepsNote} <span class="print-only">{t.diagramNote}</span></p>
-    {#if valid}
-      <StepsPlate {whistle} {t} />
-      <!-- Screen only: the printed workshop sheet is a separate task (U12). -->
-      <div class="screen-only"><DimensionTable {whistle} {t} /></div>
-    {/if}
-  </section>
-
-  <section class="template-section">
-    <h2>{t.templateTitle}</h2>
-    <p>{t.templateNote}</p>
-    {#if valid}
-      <button type="button" onclick={printTemplate}>{t.printTemplate}</button>
-      <TemplatePlate {whistle} {t} />
-    {/if}
-  </section>
 </main>
 
 <!-- Folding keeps the panels mounted: workers, results and messages survive. The summary shows
@@ -481,7 +490,7 @@
     <span class="sign sign-result">{t.signResult}</span>
     <span class="sign sign-file">{t.signFile}</span>
   </summary>
-  <div class="key screen-only">
+  <div class="key">
     <label class="inline">
       {t.keyLabel}
       <select bind:value={keyMidi} onchange={regenerate}>
@@ -514,12 +523,18 @@
   <AirSettings bind:air bind:blowingLevel {t} />
 </details>
 
+<WorkshopSheet {whistle} source={sheetSource} errors={sheetErrors} {outerMismatch} {t} />
+
 <footer>
   <p>
     {t.footerLicence}
-    <a href={SOURCE_URL}>{t.footerSource}</a> ·
-    <a href="./LICENSE">{t.footerLicenceText}</a> ·
-    <a href="https://github.com/edwardkort/WWIDesigner">WIDesigner</a>
+    <span class="screen-only">
+      <a href={SOURCE_URL}>{t.footerSource}</a> ·
+      <a href="./LICENSE">{t.footerLicenceText}</a> ·
+      <a href="https://github.com/edwardkort/WWIDesigner">WIDesigner</a>
+    </span>
+    <!-- On paper a link is useless: the address is written out. -->
+    <span class="print-only">{t.footerSource} : {SOURCE_URL}</span>
   </p>
 </footer>
 
@@ -664,15 +679,9 @@
   .other .fold {
     margin: 0;
   }
-  @media screen {
-    /* Last on screen; the source order is kept for the ordinary print. */
-    .other {
-      order: 1;
-    }
-    /* The folded titles read as one list. */
-    .other + .other {
-      margin-top: -1rem;
-    }
+  /* The folded titles read as one list. */
+  .other + .other {
+    margin-top: -1rem;
   }
   .plate-notes {
     grid-column: 1 / -1;
@@ -765,33 +774,28 @@
       padding: 0;
       font-size: 10pt;
     }
-    nav,
-    .plate-notes,
-    .resume,
-    .screen-only,
-    .project,
-    .advanced {
+    /* The default print is the workshop sheet: the page itself is left out. */
+    header,
+    main,
+    .advanced,
+    .screen-only {
       display: none;
     }
-    main {
-      display: block;
+    footer {
+      margin-top: 0.75rem;
+      font-size: 8pt;
     }
-    .plate {
-      break-before: page;
+    footer p {
+      margin: 0.25rem 0;
     }
-    .plate h2 {
-      margin-top: 0;
-    }
-    /* The ordinary print leaves the template out; the template print leaves everything else out. */
-    .template-section {
-      display: none;
-    }
-    :global(html[data-print='template']) header,
+    /* The template print leaves everything else out. */
     :global(html[data-print='template']) footer,
-    :global(html[data-print='template']) main > section:not(.template-section),
+    :global(html[data-print='template'] .workshop),
+    :global(html[data-print='template']) main > :not(.template-section),
     :global(html[data-print='template']) .template-section > :not(:global(.sheets)) {
       display: none;
     }
+    :global(html[data-print='template']) main,
     :global(html[data-print='template']) .template-section {
       display: block;
     }

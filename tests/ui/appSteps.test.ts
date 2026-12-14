@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Modified 2026-12-14: the key list is in the advanced section (U8).
 // Modified 2026-12-14: table of dimensions, four plates folded (U11).
+// Modified 2026-12-14: folded plates last in the source; printed workshop sheet (U12).
 import { render } from 'svelte/server';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { MESSAGES, type Lang } from '../../src/ui/i18n.ts';
@@ -21,7 +22,7 @@ describe.each(['fr', 'en'] as Lang[])('page in %s', (lang) => {
     const from = body.indexOf('<details class="advanced');
     header = body.slice(0, body.indexOf('<main'));
     main = body.slice(body.indexOf('<main'), from);
-    advanced = body.slice(from, body.indexOf('<footer'));
+    advanced = body.slice(from, body.indexOf('<div class="workshop'));
   });
 
   it('titles the three steps in order', () => {
@@ -77,8 +78,10 @@ describe.each(['fr', 'en'] as Lang[])('page in %s', (lang) => {
   });
 
   it('draws the steps plate and the template, with the other four plates folded', () => {
-    const at = [t.overviewTitle, t.mouthTitle, t.windowTitle, t.plateTitle, t.stepsTitle, t.tableTitle, t.templateTitle].map(
-      (title) => main.indexOf(`>${title}<`),
+    // Text nodes only: a folded title follows the arrow of its button.
+    const text = main.replace(/<!--.*?-->/gs, '').replace(/<[^>]*>/g, '|').replace(/\s*\|[|\s]*/g, '|');
+    const at = [t.stepsTitle, t.tableTitle, t.templateTitle, t.overviewTitle, t.mouthTitle, t.windowTitle, t.plateTitle].map(
+      (title) => text.indexOf(`|${title}|`),
     );
     expect(at.every((x) => x >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
