@@ -65,4 +65,4 @@ Découpage et état : `docs/taches/phase5-plan.md`. Faites : tâche 1 (XML, `doc
 - Tâches 2, 3, 4 faites et commitées. Suivante : tâche 5 (vérifications hors Chromium).
 
 ## Prochaine étape
-Phase 6 : tâches 1 à 6 faites. Restent les tâches 7 (push, CI, fusion dans `main`) et 8 (publication), sur accord de l'utilisateur.
+Phase 6 : tâches 1 à 6 faites. Tâche 7 : branche `phase-3-tranche` poussée le 14/12/2026, première CI verte (run 49322521215, 47 s). Restent la fusion dans `main` et la tâche 8 (publication), sur accord de l'utilisateur. `gh` est installé et connecté.
