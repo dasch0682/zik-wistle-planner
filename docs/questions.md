@@ -430,3 +430,28 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 2. Drapeau dans un `SharedArrayBuffer` lu par `shouldCancel`. Garde le meilleur point courant. Exige les en-têtes COOP/COEP chez l'hébergeur.
 
 **Recommandation.** Option 1 pour la v1. Valeur provisoire appliquée (14/12/2026).
+
+### E2. Import d'un XML WIDesigner à perce conique
+
+**Contexte.** Le modèle de l'application n'a qu'un diamètre de perce. Des exemples WIDesigner (SamplePVC-Whistle, Optimized-D-Whistle) ont une tête conique.
+
+**Ce que dit le code.** `src/engine/design/whistleXml.ts` : sans option, erreur `boreNotCylindrical` ; avec `simplifyBore`, le diamètre du pied est gardé pour toute la perce (code `boreTaper`).
+
+**Options.**
+1. Refuser l'import.
+2. Simplifier au diamètre du pied, sur demande de l'utilisateur, avec un avertissement. Change le calcul acoustique.
+3. Ajouter un profil de perce au modèle. Effort important.
+
+**Recommandation.** Option 2 pour la v1. Valeur provisoire appliquée (14/12/2026), avertissement à afficher.
+
+### E3. Garder les champs XML non modélisés dans le projet ?
+
+**Contexte.** À l'import XML, certains champs n'ont pas d'équivalent (nom des trous, `fippleFactor`, points de perce intermédiaires, `openEnd`…). Voir aussi D4.
+
+**Ce que dit le code.** L'import les liste dans `lost` et ne les réécrit pas (`src/engine/design/whistleXml.ts`).
+
+**Options.**
+1. Les perdre, avec une liste affichée à l'import.
+2. Les garder dans un bloc « extras » du projet et les réécrire à l'export.
+
+**Recommandation.** Option 1 pour la v1. Valeur provisoire appliquée (14/12/2026). Option 2 si l'aller-retour avec WIDesigner devient un besoin.

@@ -14,6 +14,7 @@ Date : 14/12/2026. Source du périmètre : `docs/plan.md` (périmètre, schémas
 | 7a | Façade moteur : optimisation et calibration | porteur | `src/engine/design/{optimize,calibrate,study}.ts` | 12 fixtures via la façade | faite (`phase5-facade-moteur.md`), sondée (WhistleStudyModel l. 404-452) |
 | 7 | Optimisation des trous, bornes réglables | — | `src/ui/` | Profil de bornes `lowWhistle` (A3 décidé) | à faire |
 | 8 | Calibration depuis des mesures | — | `src/ui/` | Fenêtre, beta, combinée | à faire |
+| 9a | Moteur : projet JSON, conversion XML WIDesigner | porteur | `src/engine/design/{project,whistleXml}.ts` | Allers-retours sans perte | faite (`phase5-projet.md`), sondée ; questions E2, E3 |
 | 9 | Enregistrer, exporter, importer (JSON, XML WIDesigner) | — | `src/ui/` | Utilise la tâche 1 | à faire |
 | 10 | Relecture de la phase | relecteur | — | Aucun écart bloquant | à faire |
 
