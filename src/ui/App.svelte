@@ -21,6 +21,8 @@
   import TemplatePlate from './plate/TemplatePlate.svelte';
   import CalibratePanel from './CalibratePanel.svelte';
   import OptimizePanel from './OptimizePanel.svelte';
+  import ProjectFiles from './ProjectFiles.svelte';
+  import { defaultHoleBounds, type HoleOptimizerMode } from '../engine/design/optimize.ts';
   import TuningTable, { type EditableNote } from './TuningTable.svelte';
   import WindowPlate from './plate/WindowPlate.svelte';
 
@@ -40,6 +42,11 @@
   let tuning = $state<EditableNote[]>(generate(PLANS.D.midi, 'just'));
   let air = $state<Air>({ ...PROVISIONAL_AIR });
   let blowingLevel = $state(BLOWING_LEVEL);
+  let projectName = $state('whistle');
+  let optMode = $state<HoleOptimizerMode>('both');
+  let optBounds = $state(defaultHoleBounds('both', PLANS.D.make().holes.length));
+  // Changes when a project or file was loaded (the optimization bound fields are re-created).
+  let loadToken = $state(0);
   // Re-creates the fields on reset, so that they show the plan values again.
   let version = $state(0);
 
@@ -172,10 +179,28 @@
     <TuningTable bind:tuning notes={result.notes} {valid} holeCount={whistle.holes.length} {t} />
     <AirSettings bind:air bind:blowingLevel {t} />
     <div class="optimize">
-      <OptimizePanel {whistle} {tuning} {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} />
+      <OptimizePanel {whistle} {tuning} {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} bind:mode={optMode} bind:bounds={optBounds} {loadToken} />
     </div>
     <div class="calibrate">
       <CalibratePanel {whistle} {tuning} {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} />
+    </div>
+    <div class="files">
+      <ProjectFiles
+        bind:name={projectName}
+        bind:whistle
+        bind:keyMidi
+        bind:temperament
+        bind:tuning
+        bind:air
+        bind:blowingLevel
+        bind:optMode
+        bind:optBounds
+        {t}
+        onloaded={() => {
+          version += 1;
+          loadToken += 1;
+        }}
+      />
     </div>
   </section>
 

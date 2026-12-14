@@ -19,6 +19,9 @@
     valid,
     t,
     onchange,
+    mode = $bindable('both'),
+    bounds = $bindable({ lowerBound: [], upperBound: [] }),
+    loadToken = 0,
   }: {
     whistle: WhistleDimensions;
     tuning: EditableNote[];
@@ -28,6 +31,11 @@
     t: Messages;
     /** Called after the dimensions were replaced, so that the fields show the new values. */
     onchange: () => void;
+    /** Mode and bounds live in the page so that the project file can save and restore them. */
+    mode?: HoleOptimizerMode;
+    bounds?: WhistleBounds;
+    /** Changes when a project was loaded: the bound fields are re-created. */
+    loadToken?: number;
   } = $props();
 
   const MODES: readonly HoleOptimizerMode[] = ['size', 'position', 'both'];
@@ -39,9 +47,7 @@
     holes: { position: Dim; diameter: Dim }[];
   }
 
-  let mode = $state<HoleOptimizerMode>('both');
   const holeCount = $derived(whistle.holes.length);
-  let bounds = $state<WhistleBounds>({ lowerBound: [], upperBound: [] });
   let boundsVersion = $state(0);
   let status = $state<State>('idle');
   let progress = $state<Progress | null>(null);
@@ -54,12 +60,21 @@
 
   /** Resets the bounds to the profile when the mode or the number of holes changes. */
   $effect(() => {
-    bounds = defaultHoleBounds(mode, holeCount);
+    const n = expectedCount(mode, holeCount);
+    // Bounds of the right shape (for example just loaded from a project) are kept.
+    if (bounds.lowerBound.length !== n || bounds.upperBound.length !== n) {
+      bounds = defaultHoleBounds(mode, holeCount);
+      untrack(() => (boundsVersion += 1));
+    }
+  });
+  $effect(() => {
+    void loadToken;
     untrack(() => (boundsVersion += 1));
   });
 
   /** Number of bounds the mode needs (size: n, position: n + 1, both: 2n + 1). */
-  const expected = $derived(mode === 'size' ? holeCount : mode === 'position' ? holeCount + 1 : 2 * holeCount + 1);
+  const expectedCount = (m: HoleOptimizerMode, n: number): number => (m === 'size' ? n : m === 'position' ? n + 1 : 2 * n + 1);
+  const expected = $derived(expectedCount(mode, holeCount));
   const boundsOk = $derived(
     bounds.lowerBound.length === expected &&
       bounds.upperBound.length === expected &&

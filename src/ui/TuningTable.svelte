@@ -5,6 +5,9 @@
     name: string;
     frequency: number | null;
     openHole: boolean[];
+    /** Target range, Hz (from a project or a Tuning file; not edited here). */
+    frequencyMin?: number | null;
+    frequencyMax?: number | null;
     /** Optimization weight; null = unset (the engine takes 1). */
     optimizationWeight?: number | null;
   }

@@ -1,6 +1,8 @@
 // Home-made dictionary, French and English.
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import type { ProjectErrorCode } from '../engine/design/project.ts';
+import type { LostCode, WhistleXmlErrorCode } from '../engine/design/whistleXml.ts';
 import type { IssueCode } from '../engine/design/design.ts';
 import type { Temperament } from '../engine/design/targetTuning.ts';
 import type { Caveat, DimensionKey, Origin } from '../engine/design/whistle.ts';
@@ -190,6 +192,36 @@ export interface Messages {
   calibrateStale: string;
   calibrateRounding: string;
   calibrateOrigin: string;
+  filesTitle: string;
+  filesIntro: string;
+  projectName: string;
+  projectSave: string;
+  projectOpen: string;
+  projectSaved: (file: string) => string;
+  projectOpened: (file: string) => string;
+  projectBoundsIgnored: string;
+  xmlTitle: string;
+  xmlIntro: string;
+  xmlExportInstrument: string;
+  xmlExportTuning: string;
+  xmlImportInstrument: string;
+  xmlImportTuning: string;
+  xmlExported: (file: string) => string;
+  xmlImportedInstrument: (file: string) => string;
+  xmlImportedTuning: (file: string, notes: string) => string;
+  xmlTuningHoles: (tuningHoles: string, holes: string) => string;
+  xmlReplaces: string;
+  lostTitle: string;
+  lostItems: Record<LostCode, string>;
+  taperTitle: string;
+  taperText: string;
+  taperConfirm: string;
+  taperCancel: string;
+  projectErrors: Record<ProjectErrorCode, string>;
+  xmlErrors: Record<WhistleXmlErrorCode, string>;
+  fileReadFailed: string;
+  fileUnknownError: string;
+  errorAt: (path: string) => string;
 }
 
 const fr: Messages = {
@@ -411,7 +443,70 @@ const fr: Messages = {
   calibrateRounding: 'Appliqué : hauteur de fenêtre arrondie à 0,01 mm, beta à 0,001 (choix de l’interface).',
   calibrateOrigin:
     'Le moteur n’a pas d’origine « mesure » : les valeurs calibrées sont marquées « calcul » (elles sont déduites de vos mesures).',
+  filesTitle: 'Fichiers',
+  filesIntro:
+    'Le projet JSON garde tout : cotes et origines, tonalité, tempérament, accord et poids, air, souffle, mode et bornes d’optimisation. Le XML est celui de WIDesigner.',
+  projectName: 'Nom du projet',
+  projectSave: 'Enregistrer le projet (JSON)',
+  projectOpen: 'Ouvrir un projet (JSON)',
+  projectSaved: (file) => `Projet enregistré : ${file}.`,
+  projectOpened: (file) => `Projet ouvert : ${file}.`,
+  projectBoundsIgnored: 'Les bornes du fichier ne correspondent pas au mode ou au nombre de trous : bornes par défaut remises.',
+  xmlTitle: 'XML WIDesigner',
+  xmlIntro:
+    'L’export écrit deux fichiers (instrument et accord). Le modèle n’a pas d’alésage conique, de nom de trou ni de fippleFactor : ces champs ne sont pas réécrits.',
+  xmlExportInstrument: 'Exporter l’instrument (XML)',
+  xmlExportTuning: 'Exporter l’accord (XML)',
+  xmlImportInstrument: 'Importer un instrument (XML)',
+  xmlImportTuning: 'Importer un accord (XML)',
+  xmlExported: (file) => `Fichier écrit : ${file}.`,
+  xmlImportedInstrument: (file) => `Instrument importé : ${file}. Les cotes importées sont marquées « saisie ».`,
+  xmlImportedTuning: (file, notes) => `Accord importé : ${file} (${notes} notes).`,
+  xmlTuningHoles: (a, b) =>
+    `L’accord importé a ${a} trous, l’instrument en a ${b} : le calcul signale l’écart tant qu’ils diffèrent.`,
+  xmlReplaces: 'L’import remplace les cotes ou l’accord en cours.',
+  lostTitle: 'Champs du fichier que le modèle ne garde pas (perdus à l’import) :',
+  lostItems: {
+    fippleFactor: 'fippleFactor (facteur du biseau)',
+    holeName: 'nom des trous',
+    holeInnerCurvatureRadius: 'rayon de courbure intérieur des trous',
+    borePointName: 'nom des points d’alésage',
+    intermediateBorePoints: 'points d’alésage intermédiaires',
+    boreTaper: 'conicité de l’alésage (le diamètre du pied est gardé partout)',
+    openEnd: 'indication d’extrémité ouverte des doigtés',
+  },
+  taperTitle: 'Alésage non cylindrique',
+  taperText:
+    'Ce fichier a un alésage dont le diamètre change (tête conique). Le modèle n’a qu’un diamètre. Simplifier garde le diamètre du pied pour tout l’alésage : le calcul acoustique CHANGE, les notes prédites ne seront pas celles de WIDesigner pour cet instrument.',
+  taperConfirm: 'Simplifier et importer',
+  taperCancel: 'Annuler',
+  projectErrors: {
+    notJson: 'Ce fichier n’est pas du JSON.',
+    notProject: 'Ce fichier n’est pas un projet de ce planificateur.',
+    versionMissing: 'Le fichier n’indique pas sa version.',
+    versionUnsupported: 'Version de projet non prise en charge',
+    fieldMissing: 'Champ manquant',
+    fieldType: 'Type de champ incorrect',
+    fieldValue: 'Valeur non permise',
+  },
+  xmlErrors: {
+    xml: 'Ce fichier n’est pas un XML WIDesigner valide',
+    noMouthpiece: 'L’instrument n’a pas d’embouchure (mouthpiece).',
+    missingField: 'Élément manquant dans l’instrument',
+    mouthpiecePosition: 'L’embouchure doit être à la position 0.',
+    noHoles: 'L’instrument n’a aucun trou : l’épaisseur de paroi vient de la hauteur des trous.',
+    holeHeights: 'Les trous ont des hauteurs différentes : le modèle n’a qu’une épaisseur de paroi.',
+    boreStart: 'Le premier point d’alésage est dans la fenêtre.',
+    boreNotCylindrical: 'L’alésage n’est pas cylindrique.',
+    noteName: 'Une note de l’accord n’a pas de nom.',
+    noNotes: 'L’accord ne contient aucune note.',
+    fingeringLength: 'Un doigté n’a pas autant d’entrées que de trous',
+  },
+  fileReadFailed: 'Lecture du fichier impossible.',
+  fileUnknownError: 'Erreur inattendue : le fichier n’a pas été chargé.',
+  errorAt: (path) => `(à : ${path})`,
 };
+
 
 const en: Messages = {
   locale: 'en-GB',
@@ -629,7 +724,70 @@ const en: Messages = {
   calibrateRounding: 'Applied: window height rounded to 0.01 mm, beta to 0.001 (interface choice).',
   calibrateOrigin:
     'The engine has no "measured" origin: calibrated values are marked "computed" (they are derived from your measurements).',
+  filesTitle: 'Files',
+  filesIntro:
+    'The JSON project keeps everything: dimensions and origins, key, temperament, tuning and weights, air, blowing level, optimization mode and bounds. The XML is the WIDesigner format.',
+  projectName: 'Project name',
+  projectSave: 'Save project (JSON)',
+  projectOpen: 'Open project (JSON)',
+  projectSaved: (file) => `Project saved: ${file}.`,
+  projectOpened: (file) => `Project opened: ${file}.`,
+  projectBoundsIgnored: 'The bounds in the file do not match the mode or the number of holes: default bounds restored.',
+  xmlTitle: 'WIDesigner XML',
+  xmlIntro:
+    'Export writes two files (instrument and tuning). The model has no tapered bore, hole names or fippleFactor: these fields are not written back.',
+  xmlExportInstrument: 'Export instrument (XML)',
+  xmlExportTuning: 'Export tuning (XML)',
+  xmlImportInstrument: 'Import instrument (XML)',
+  xmlImportTuning: 'Import tuning (XML)',
+  xmlExported: (file) => `File written: ${file}.`,
+  xmlImportedInstrument: (file) => `Instrument imported: ${file}. Imported dimensions are marked "entered".`,
+  xmlImportedTuning: (file, notes) => `Tuning imported: ${file} (${notes} notes).`,
+  xmlTuningHoles: (a, b) =>
+    `The imported tuning has ${a} holes, the instrument has ${b}: the calculation reports the mismatch until they agree.`,
+  xmlReplaces: 'Importing replaces the current dimensions or tuning.',
+  lostTitle: 'Fields in the file that the model does not keep (lost on import):',
+  lostItems: {
+    fippleFactor: 'fippleFactor',
+    holeName: 'hole names',
+    holeInnerCurvatureRadius: 'hole inner curvature radius',
+    borePointName: 'bore point names',
+    intermediateBorePoints: 'intermediate bore points',
+    boreTaper: 'bore taper (the foot diameter is kept all along)',
+    openEnd: 'open-end flag of the fingerings',
+  },
+  taperTitle: 'Non-cylindrical bore',
+  taperText:
+    'This file has a bore whose diameter changes (tapered head). The model has a single diameter. Simplifying keeps the foot diameter for the whole bore: the acoustic calculation CHANGES, and the predicted notes will not match WIDesigner for this instrument.',
+  taperConfirm: 'Simplify and import',
+  taperCancel: 'Cancel',
+  projectErrors: {
+    notJson: 'This file is not JSON.',
+    notProject: 'This file is not a project of this planner.',
+    versionMissing: 'The file does not state its version.',
+    versionUnsupported: 'Unsupported project version',
+    fieldMissing: 'Missing field',
+    fieldType: 'Wrong field type',
+    fieldValue: 'Value not allowed',
+  },
+  xmlErrors: {
+    xml: 'This file is not valid WIDesigner XML',
+    noMouthpiece: 'The instrument has no mouthpiece.',
+    missingField: 'Missing element in the instrument',
+    mouthpiecePosition: 'The mouthpiece must be at position 0.',
+    noHoles: 'The instrument has no holes: the wall thickness comes from the hole height.',
+    holeHeights: 'The holes have different heights: the model has a single wall thickness.',
+    boreStart: 'The first bore point is inside the window.',
+    boreNotCylindrical: 'The bore is not cylindrical.',
+    noteName: 'A note of the tuning has no name.',
+    noNotes: 'The tuning has no notes.',
+    fingeringLength: 'A fingering does not have as many entries as holes',
+  },
+  fileReadFailed: 'The file could not be read.',
+  fileUnknownError: 'Unexpected error: the file was not loaded.',
+  errorAt: (path) => `(at: ${path})`,
 };
+
 
 export const MESSAGES: Record<Lang, Messages> = { fr, en };
 

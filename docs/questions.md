@@ -490,3 +490,13 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 2. Ajouter une origine `calibration` (calculée depuis des mesures), distincte sur les planches.
 
 **Recommandation.** Option 2 à terme : le schéma doit montrer l'origine « mesure » (`.claude/agents/schemas.md`). Valeur provisoire appliquée : option 1 (14/12/2026).
+
+### E7. Garder le projet courant dans le navigateur (localStorage) ?
+
+**Contexte.** Le projet s'enregistre en fichier JSON. Un rechargement de page perd les modifications non enregistrées.
+
+**Ce que dit le code.** Non fait (`docs/taches/phase5-fichiers.md`) : un enregistrement automatique au démarrage écraserait le projet gardé.
+
+**Options.** 1. Rien (fichier JSON seulement). 2. Sauvegarde automatique et bouton « Reprendre le dernier projet » au démarrage.
+
+**Recommandation.** Option 2, après la v1. Valeur provisoire appliquée : option 1 (14/12/2026).
