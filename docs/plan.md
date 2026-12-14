@@ -20,7 +20,8 @@ Vue d'ensemble, bec en coupe, fenêtre et canal d'air, corps et trous, découpes
 - [x] 3. Tranche verticale : une flûte, l'accord prédit, une planche. **Arrêt pour validation.**
 - [x] 4. Moteur : accord, optimisation, calibration. **Arrêt pour validation.**
 - [ ] 5. Interface et planches.
-- [ ] 6. Relecture, README, publication. **Accord requis avant.**
+- [x] 6. Relecture, README, publication. **Accord requis avant.**
+- [ ] 7. Lisibilité de l'interface et des impressions (`docs/taches/phase7-ux-plan.md`). **Arrêt pour décisions D1 à D5.**
 
 La tolérance entre Java et TypeScript se fixe à partir des premiers écarts mesurés.
 

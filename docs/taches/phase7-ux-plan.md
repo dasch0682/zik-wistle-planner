@@ -1,0 +1,46 @@
+# Phase 7 : lisibilité de l'interface et des impressions
+
+Date : 14/12/2026. Branche : `ux-lisibilite` (part de `main`, 5172dd9). Origine : retour « la page est confuse » et analyse de la session principale (résumé ci-dessous). Une tâche = un livrable, un critère, des fichiers. Niveaux et modèles : `CLAUDE.md`, section Orchestration.
+
+Principe : retirer d'abord, modifier ensuite, ajouter en dernier. Le moteur (`src/engine/`) ne change pas.
+
+## Règles d'orchestration propres à cette phase
+- `src/ui/i18n.ts` est touché par presque toutes les tâches : deux agents ne tournent en parallèle que si l'un des deux ne touche pas `i18n.ts` ni `App.svelte`.
+- L'agent n'a pas le navigateur : il rend `npm run check` et `npm test` verts, et écrit son détail dans `docs/taches/phase7-uN.md`. La session principale vérifie au navigateur (serveur `dev`, port 5173), par lecture de page d'abord, capture réduite seulement pour un changement visuel.
+- Impression : la session principale produit un PDF avec le Chromium sans interface de Playwright (`~/.cache/ms-playwright/chromium_headless_shell-*`, option `--print-to-pdf`) et le relit. Le papier réel reste à l'utilisateur.
+- Chaque tâche validée : commit sur `ux-lisibilite`, ligne d'état ici, `docs/passation.md` à jour. Rien n'est poussé sans accord.
+
+## Décisions à prendre par l'utilisateur
+- D1 (U7) : parcours en trois étapes « Plan et tube », « Accord (facultatif) », « Fabriquer et imprimer », avec une section « Avancé » repliée (optimisation, calibration, XML, air et souffle).
+- D2 (U8) : le plan fixe la tonalité ; la liste des 20 tonalités passe en avancé.
+- D3 (U10) : seuil d'écart (en cents) au-delà duquel une note est signalée. Aucune valeur n'est proposée sans source.
+- D4 (U11) : planches gardées. Proposition : « découpes et perçage par étape » enrichie d'un tableau des cotes, plus le gabarit. Retirer ou replier « vue d'ensemble », « bec en coupe », « fenêtre et canal d'air », « corps et trous ».
+- D5 (U4) : marques d'origine. Proposition : ne marquer que H (hypothèse) et M (calibration) ; retirer P, S, C des champs et des planches.
+
+## Éléments ajoutés par l'utilisateur
+(à compléter)
+
+## Tâches
+
+| # | Tâche | Niveau | Agent (modèle) | Fichiers | Critère | État |
+|---|---|---|---|---|---|---|
+| U1 | Une seule note par sujet : « Schéma, pas un gabarit 1:1 » (5×), « Interprétation… » (3×), « Hauteur de fenêtre … non dessiné » (3×), « Arrêter interrompt… » (2×), légende sous chaque planche | moyen | schemas (sonnet) | `src/ui/App.svelte`, `src/ui/plate/*.svelte`, `OptimizePanel.svelte`, `CalibratePanel.svelte`, `i18n.ts` | Chaque phrase n'apparaît qu'une fois dans le texte de la page (FR et EN) | à faire |
+| U2 | Couleur d'alerte réservée aux points qui exigent une action (Ø ext. à mesurer, erreurs) ; air, ordre des trous, hauteur de fenêtre en texte neutre | faible | schemas (sonnet, effort bas) | `App.svelte`, `AirSettings.svelte`, `plate/StepsPlate.svelte` | Liste des éléments `.warning` restants, chacun justifié | à faire, après U1 |
+| U3 | Jargon retiré ou déplacé : « décision E1 », fippleFactor et alésage conique, mentions WIDesigner dans le corps (gardées au pied de page), « Beta (sans unité) » expliqué en une ligne | faible | porteur (sonnet, effort bas) | `i18n.ts`, `ProjectFiles.svelte`, `TuningTable.svelte` | Aucun identifiant interne visible ; crédits WIDesigner toujours présents (licence) | à faire |
+| U4 | Marques d'origine selon D5 | moyen | schemas (sonnet) | `DimField.svelte`, `plate/*Layout.ts`, `plate/*.svelte`, `i18n.ts` | Champs et planches conformes à D5 ; tests des layouts à jour | attend D5 |
+| U5 | Notation des notes cohérente avec la langue (pas « D », « C-nat » sous un en-tête « RÉ ») | moyen | schemas (sonnet) | `TuningTable.svelte`, `i18n.ts` | Une seule notation par langue dans l'en-tête, le tableau et l'export (l'XML garde les noms WIDesigner) | à faire |
+| U6 | Libellés : « Revenir au plan » → « Réinitialiser les cotes » ; un seul bouton « Imprimer le gabarit » ; « Imprimer » renommé selon U12 | faible | porteur (sonnet, effort bas) | `App.svelte`, `i18n.ts` | Aucun bouton en double | à faire |
+| U7 | Parcours en étapes et section « Avancé » repliée (D1) | moyen | schemas (sonnet) | `App.svelte`, `i18n.ts` | Au chargement : seules les étapes 1 à 3 visibles, avancé replié ; rien de perdu fonctionnellement | attend D1 |
+| U8 | Plan et tonalité (D2) ; le plan entre dans le projet JSON (limite notée en passation) | moyen | porteur (sonnet) | `App.svelte`, `src/engine/design/project.ts`, `tests/` | Aller-retour JSON ; ancien format lu | attend D2 |
+| U9 | Bloc « Mesurez votre tube » (Ø int., Ø ext.) en tête ; fenêtre et bec repliés ; trous en tableau (n°, position, Ø) | moyen | schemas (sonnet) | `App.svelte`, `DimField.svelte`, nouveau `HoleTable.svelte`, `i18n.ts` | 6 lignes de trous au lieu de 12 ; saisie et sauvegarde automatique inchangées | à faire, après U7 |
+| U10 | Tableau d'accord : Note, Doigté, Écart par défaut ; cible, poids, suppression en avancé ; doigtés visiblement cliquables ; repère d'écart selon D3 | moyen | schemas (sonnet) | `TuningTable.svelte`, `i18n.ts` | Optimisation inchangée (mêmes poids) ; repère conforme à D3 | attend D3 |
+| U11 | Planches selon D4 | moyen | schemas (sonnet) | `App.svelte`, `plate/*` | Plus aucune cote de trou ou de fenêtre dessinée deux fois à l'écran | attend D4 |
+| U12 | Impression « fiche atelier » : tableau des cotes, étapes, alerte Ø ext. ; ni champs, ni tableau d'accord, ni panneaux | moyen | schemas (sonnet) | `App.svelte` (CSS print), nouveau composant éventuel | PDF de 1 à 2 pages relu par la session principale | après U11 |
+| U13 | Gabarit : en-tête complet en page 1 seulement, pages suivantes « 100 % · règle 100 mm · page n/3 » ; repère de raccord unique ; une vignette à l'écran | moyen | schemas (sonnet) | `plate/TemplatePlate.svelte`, `plate/templateLayout.ts`, tests | Échelle 1:1 inchangée (règle de 100 mm mesurée dans le PDF) ; tests du layout verts | à faire |
+| U14 | Relecture finale : licence, mentions d'auteur, FR et EN complets, rien de perdu | élevé | relecteur (opus) | — | Aucun écart bloquant | après U1 à U13 |
+| U15 | Pousser, PR vers `main` (publication à la fusion) | faible | session principale | — | CI verte ; accord de l'utilisateur | accord requis |
+
+Ordre prévu : U3 et U13 en parallèle (fichiers distincts), puis U1, U2, U6, U5 ; puis, décisions prises, U4, U7, U9, U8, U10, U11, U12 ; U14, U15.
+
+## À réviser
+- Non vérifié par l'analyse : affichage mobile, rendu de l'optimisation terminée.

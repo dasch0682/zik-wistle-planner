@@ -72,3 +72,9 @@ Phase 6 : tâches 1 à 6 faites. Tâche 7 : branche `phase-3-tranche` poussée l
 - Vérifié au navigateur (Chromium, serveur de dev) : reprise après rechargement, marque M après calibration, mobile sombre. Non vérifié : Firefox, Safari, impression.
 - Limite : le sélecteur « Plan » n'est pas dans le projet ; après reprise ou ouverture il ne suit pas (« Revenir au plan » charge le plan affiché).
 - Livré par pull request depuis la branche `apres-publication`, fusion demandée par l'utilisateur (un push dans `main` republie l'application).
+
+## Phase 7 : lisibilité (en cours, 14/12/2026)
+- Plan, tickets U1 à U15, décisions D1 à D5 : `docs/taches/phase7-ux-plan.md`. Branche `ux-lisibilite` (depuis `main` 5172dd9).
+- Arrêt actuel : l'utilisateur valide le plan, tranche D1 à D5 et ajoute ses propres éléments.
+- Suite : session d'orchestration neuve ; commencer par U3 et U13, puis U1, U2, U6, U5.
+- Serveur local : configuration `dev` de `.claude/launch.json` (http://localhost:5173).
