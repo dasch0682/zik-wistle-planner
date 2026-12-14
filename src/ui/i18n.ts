@@ -10,10 +10,20 @@ import type { Caveat, DimensionKey, Origin } from '../engine/design/whistle.ts';
 
 const SOLFEGE: Record<string, string> = { C: 'DO', D: 'RÉ', E: 'MI', F: 'FA', G: 'SOL', A: 'LA', B: 'SI' };
 
-/** "Bb3" -> "SI♭" ; the octave is left to the frequency, French octave numbers vary. */
-function frenchKey(label: string): string {
-  const match = /^([A-G])(#|b)?/.exec(label)!;
-  return `${SOLFEGE[match[1]!]}${match[2] === '#' ? '♯' : match[2] === 'b' ? '♭' : ''}`;
+const ACCIDENTALS: Record<string, string> = { '': '', '#': '♯', '##': '♯♯', b: '♭', bb: '♭♭', '-nat': '♮' };
+
+/** A whole WIDesigner note name: letter, accidental, optional octave ("C-nat", "Bb", "F#5"). */
+const NOTE_NAME = /^([A-G])(##|bb|#|b|-nat)?(\d?)$/;
+
+/**
+ * Note name as shown in a language; the data keep the WIDesigner name. Anything else
+ * ("high D", "E5 open", a name typed by the user) is shown as it is.
+ */
+function displayNote(name: string, lang: Lang): string {
+  const match = NOTE_NAME.exec(name);
+  if (match === null) return name;
+  const [, letter, accidental, octave] = match;
+  return `${lang === 'fr' ? SOLFEGE[letter!] : letter}${ACCIDENTALS[accidental ?? '']}${octave}`;
 }
 
 export type Lang = 'fr' | 'en';
@@ -46,6 +56,8 @@ export interface Messages {
   planLabel: string;
   plans: Record<PlanId, string>;
   keyLabel: string;
+  /** Display form of a WIDesigner note name; unrecognized names are returned unchanged. */
+  noteName: (name: string) => string;
   /** Key from its scientific label ("D4", "Bb3") and its frequency. */
   keyName: (label: string, frequency: string) => string;
   temperamentLabel: string;
@@ -282,7 +294,9 @@ const fr: Messages = {
   planLabel: 'Plan',
   plans: { D: 'RÉ grave (Gonzato, p. 14)', C: 'DO grave (Gonzato, p. 15)' },
   keyLabel: 'Tonalité (note la plus grave)',
-  keyName: (label, f) => `${frenchKey(label)} · ${f} Hz`,
+  noteName: (name) => displayNote(name, 'fr'),
+  // No octave number in the French key list: French octave numbering differs.
+  keyName: (label, f) => `${displayNote(label.replace(/\d+$/, ''), 'fr')} · ${f} Hz`,
   temperamentLabel: 'Tempérament',
   temperaments: { just: 'juste', equal: 'égal' },
   tuningSource: (key, temp) =>
@@ -581,7 +595,8 @@ const en: Messages = {
   planLabel: 'Plan',
   plans: { D: 'Low D (Gonzato, p. 14)', C: 'Low C (Gonzato, p. 15)' },
   keyLabel: 'Key (lowest note)',
-  keyName: (label, f) => `${label} · ${f} Hz`,
+  noteName: (name) => displayNote(name, 'en'),
+  keyName: (label, f) => `${displayNote(label, 'en')} · ${f} Hz`,
   temperamentLabel: 'Temperament',
   temperaments: { just: 'just', equal: 'equal' },
   tuningSource: (key, temp) =>

@@ -30,7 +30,7 @@ Aucun au 14/12/2026. À ajouter ici s'ils arrivent en cours de phase.
 | U2 | Couleur d'alerte réservée aux points qui exigent une action (Ø ext. à mesurer, erreurs) ; air, ordre des trous, hauteur de fenêtre en texte neutre | faible | schemas (sonnet, effort bas) | `App.svelte`, `AirSettings.svelte`, `plate/StepsPlate.svelte` | Liste des éléments `.warning` restants, chacun justifié | fait |
 | U3 | Jargon retiré ou déplacé : « décision E1 », fippleFactor et alésage conique, mentions WIDesigner dans le corps (gardées au pied de page), « Beta (sans unité) » expliqué en une ligne | faible | porteur (sonnet, effort bas) | `i18n.ts`, `ProjectFiles.svelte`, `TuningTable.svelte` | Aucun identifiant interne visible ; crédits WIDesigner toujours présents (licence) | fait |
 | U4 | Marques d'origine selon D5 | moyen | schemas (sonnet) | `DimField.svelte`, `plate/*Layout.ts`, `plate/*.svelte`, `i18n.ts` | Champs et planches conformes à D5 ; tests des layouts à jour | à faire (D5 validée) |
-| U5 | Notation des notes cohérente avec la langue (pas « D », « C-nat » sous un en-tête « RÉ ») | moyen | schemas (sonnet) | `TuningTable.svelte`, `i18n.ts` | Une seule notation par langue dans l'en-tête, le tableau et l'export (l'XML garde les noms WIDesigner) | à faire |
+| U5 | Notation des notes cohérente avec la langue (pas « D », « C-nat » sous un en-tête « RÉ ») | moyen | schemas (sonnet) | `TuningTable.svelte`, `i18n.ts` | Une seule notation par langue dans l'en-tête, le tableau et l'export (l'XML garde les noms WIDesigner) | fait |
 | U6 | Libellés : « Revenir au plan » → « Réinitialiser les cotes » ; un seul bouton « Imprimer le gabarit » ; « Imprimer » renommé selon U12 | faible | porteur (sonnet, effort bas) | `App.svelte`, `i18n.ts` | Aucun bouton en double | fait |
 | U7 | Parcours en étapes et section « Avancé » repliée (D1) | moyen | schemas (sonnet) | `App.svelte`, `i18n.ts` | Au chargement : seules les étapes 1 à 3 visibles, avancé replié ; rien de perdu fonctionnellement | à faire (D1 validée) |
 | U8 | Plan et tonalité (D2) ; le plan entre dans le projet JSON (limite notée en passation) | moyen | porteur (sonnet) | `App.svelte`, `src/engine/design/project.ts`, `tests/` | Aller-retour JSON ; ancien format lu | à faire (D2 validée) |
@@ -49,3 +49,5 @@ Ordre prévu : U3 et U13 en parallèle (fichiers distincts), puis U1, U2, U6, U5
 - U13 : le chiffre de graduation 420 est rogné en bas de la page 2 du gabarit (antérieur à U13).
 - U13 : la ligne des pages 2 et 3 réutilise « vérifier : 100 mm » au lieu de « règle 100 mm ».
 - U1 : pour U12, les titres « fenêtre » et « étapes » s'impriment sur une page sans leur dessin ; la page des étapes dessinées n'a pas la mention 1:1.
+- U5 : pour U10, à 420 px les colonnes poids et suppression du tableau d'accord sont hors écran (défilement horizontal).
+- U5 : un nom de note saisi ou composé (« low D », « RÉ ») n'est pas converti.

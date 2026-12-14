@@ -45,6 +45,15 @@
     return event.currentTarget.value.trim() === '' ? null : event.currentTarget.valueAsNumber;
   }
 
+  /**
+   * The field shows the display form; what the user types is stored as typed. Written back
+   * here because the display form may not change (stored "C#", shown "C♯", "C#" typed again).
+   */
+  function nameChanged(note: EditableNote, event: Event & { currentTarget: HTMLInputElement }): void {
+    note.name = event.currentTarget.value;
+    event.currentTarget.value = t.noteName(note.name);
+  }
+
   let weightRounded = $state(false);
 
   /** Weight input: integer only (Java Integer, Tuning.xsd); a fractional entry is rounded and flagged. */
@@ -82,7 +91,13 @@
         n !== undefined && n.target !== null && (n.frequencyMin === null || n.frequencyMax === null)}
       <tr class:silent={noRange}>
         <th scope="row">
-          <input class="name" type="text" bind:value={note.name} aria-label="{t.note} {i + 1}" />
+          <input
+            class="name"
+            type="text"
+            value={t.noteName(note.name)}
+            aria-label="{t.note} {i + 1}"
+            onchange={(e) => nameChanged(note, e)}
+          />
         </th>
         <td class="fingering">
           {#each note.openHole as open, h (h)}

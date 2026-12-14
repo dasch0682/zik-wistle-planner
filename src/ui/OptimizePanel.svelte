@@ -331,7 +331,7 @@
       <tbody>
         {#each result.after as n, i (i)}
           <tr>
-            <th scope="row">{n.name}</th>
+            <th scope="row">{t.noteName(n.name)}</th>
             <td>{n.target === null ? '–' : num(n.target, 1)}</td>
             <td>{signed(result.before[i]?.cents ?? null)}</td>
             <td>{signed(n.cents)}</td>

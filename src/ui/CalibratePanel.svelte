@@ -209,7 +209,7 @@
       <tbody>
         {#each tuning as note, i (i)}
           <tr>
-            <th scope="row">{note.name}</th>
+            <th scope="row">{t.noteName(note.name)}</th>
             <td>{note.frequency === null ? '–' : num(note.frequency, 1)}</td>
             {#each ['fmin', 'fmax'] as const as side (side)}
               <td class:off={side === 'fmin' ? !usesMin : !usesMax}>
@@ -221,7 +221,7 @@
                     inputmode="decimal"
                     value={measures[i][side] ?? ''}
                     oninput={(e) => setMeasure(i, side, e)}
-                    aria-label="{note.name} · {side === 'fmin' ? t.measuredMin : t.measuredMax}"
+                    aria-label="{t.noteName(note.name)} · {side === 'fmin' ? t.measuredMin : t.measuredMax}"
                     disabled={status === 'running' || (side === 'fmin' ? !usesMin : !usesMax)}
                   />
                 {/if}
@@ -301,7 +301,7 @@
       <tbody>
         {#each result.after as n, i (i)}
           <tr>
-            <th scope="row">{n.name}</th>
+            <th scope="row">{t.noteName(n.name)}</th>
             {#if usesMin}
               <td>{hz(isNum(measures[i]?.fmin ?? null) ? (measures[i]?.fmin ?? null) : null)}</td>
               <td>{hz(result.before[i]?.frequencyMin ?? null)}</td>
