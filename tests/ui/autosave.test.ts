@@ -11,6 +11,7 @@ import { AUTOSAVE_KEY, createAutosave, readAutosave, writeAutosave } from '../..
 function sample(name = 'whistle'): Project {
   return {
     name,
+    plan: 'D',
     whistle: gonzatoLowD(),
     key: { midi: 62 },
     temperament: 'just',

@@ -1,4 +1,5 @@
 <!-- Project file (JSON) and WIDesigner XML: save, open, export, import. SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Modified 2026-12-14: an instrument import is reported to the page (phase 7, U8). -->
 <script lang="ts">
   import type { TargetNote } from '../engine/design/design.ts';
   import { parseProject, ProjectError, serializeProject, type Project } from '../engine/design/project.ts';
@@ -33,8 +34,11 @@
     /** Replaces the state by an opened project; true when its bounds did not fit. */
     onopen: (project: Project) => boolean;
     t: Messages;
-    /** Called after an XML import replaced the state, so that the fields are re-created. */
-    onloaded: () => void;
+    /**
+     * Called after an XML import replaced the state, so that the fields are re-created;
+     * `instrument` is true when the dimensions were replaced.
+     */
+    onloaded: (instrument?: boolean) => void;
   } = $props();
 
   interface Notice {
@@ -155,7 +159,7 @@
       whistle = imported.whistle;
       if (imported.name !== '') name = imported.name;
       pendingTaper = null;
-      onloaded();
+      onloaded(true);
       notice = { kind: 'ok', text: t.xmlImportedInstrument(file), lost: imported.lost };
     } catch (e) {
       if (e instanceof WhistleXmlError && e.code === 'boreNotCylindrical' && !simplifyBore) {

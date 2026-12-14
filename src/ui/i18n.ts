@@ -1,7 +1,7 @@
 // Home-made dictionary, French and English.
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import type { ProjectErrorCode } from '../engine/design/project.ts';
+import type { PlanId, ProjectErrorCode } from '../engine/design/project.ts';
 import type { LostCode, WhistleXmlErrorCode } from '../engine/design/whistleXml.ts';
 import type { RunErrorCode } from '../engine/design/study.ts';
 import type { IssueCode } from '../engine/design/design.ts';
@@ -27,9 +27,6 @@ function displayNote(name: string, lang: Lang): string {
 }
 
 export type Lang = 'fr' | 'en';
-
-/** Published plans offered as starting points. */
-export type PlanId = 'D' | 'C';
 
 export interface Messages {
   locale: string;
@@ -63,6 +60,12 @@ export interface Messages {
   tuning: string;
   planLabel: string;
   plans: Record<PlanId, string>;
+  planNone: string;
+  planNoneNote: string;
+  /** Question before a plan replaces edited input. */
+  planConfirm: (plan: string, dimensions: boolean, tuning: boolean) => string;
+  planLoad: string;
+  planCancel: string;
   keyLabel: string;
   /** Display form of a WIDesigner note name; unrecognized names are returned unchanged. */
   noteName: (name: string) => string;
@@ -317,6 +320,12 @@ const fr: Messages = {
   tuning: 'Accord visé et accord prédit',
   planLabel: 'Plan',
   plans: { D: 'RÉ grave (Gonzato, p. 14)', C: 'DO grave (Gonzato, p. 15)' },
+  planNone: 'Aucun plan',
+  planNoneNote: 'Aucun plan n’est associé à ces cotes. En choisir un remplace les cotes et l’accord visé.',
+  planConfirm: (plan, dimensions, tuning) =>
+    `Charger « ${plan} » remplace ${dimensions && tuning ? 'les cotes et l’accord visé modifiés' : dimensions ? 'les cotes modifiées' : 'l’accord visé modifié'}. Pour les garder, annulez puis enregistrez le projet.`,
+  planLoad: 'Charger le plan',
+  planCancel: 'Annuler',
   keyLabel: 'Tonalité (note la plus grave)',
   noteName: (name) => displayNote(name, 'fr'),
   // No octave number in the French key list: French octave numbering differs.
@@ -325,7 +334,7 @@ const fr: Messages = {
   temperaments: { just: 'juste', equal: 'égal' },
   tuningSource: (key, temp) =>
     `Accord visé : gamme diatonique sur ${key}, tempérament ${temp}, doigtés de whistle à 6 trous, diapason LA 440 Hz.`,
-  keyChangeNote: 'Changer la tonalité ou le tempérament remplace l’accord visé, modifications comprises.',
+  keyChangeNote: 'La tonalité suit le plan ; en choisir une autre se fait dans « Avancé ». Changer la tonalité ou le tempérament remplace l’accord visé, modifications comprises.',
   airNote: (t, p, h, c, level) =>
     `Air : ${t} °C, ${p} kPa, humidité ${h} %, CO2 ${c} ppm. Niveau de souffle ${level}. Réglables dans les réglages avancés.`,
   holeToggle: (note, hole, open) => `Note ${note}, trou ${hole} : ${open ? 'ouvert' : 'fermé'}`,
@@ -337,7 +346,7 @@ const fr: Messages = {
   stepTuningTitle: 'Accord (facultatif)',
   stepMakeTitle: 'Fabriquer et imprimer',
   advancedSection: 'Avancé',
-  advancedContents: 'Optimisation, calibration, XML, air et souffle',
+  advancedContents: 'Tonalité, optimisation, calibration, XML, air et souffle',
   signRunning: 'calcul en cours',
   signError: 'erreur',
   signConfirm: 'confirmation attendue',
@@ -523,7 +532,7 @@ const fr: Messages = {
     'Les valeurs calibrées sont marquées « M » (calibration) : elles sont calculées depuis vos fréquences mesurées.',
   filesTitle: 'Fichiers',
   filesIntro:
-    'Le projet JSON garde tout : cotes et origines, tonalité, tempérament, accord et poids, air, souffle, mode et bornes d’optimisation. Le XML est celui de WIDesigner.',
+    'Le projet JSON garde tout : cotes et origines, plan, tonalité, tempérament, accord et poids, air, souffle, mode et bornes d’optimisation. Le XML est celui de WIDesigner.',
   projectName: 'Nom du projet',
   projectSave: 'Enregistrer le projet (JSON)',
   projectOpen: 'Ouvrir un projet (JSON)',
@@ -633,6 +642,12 @@ const en: Messages = {
   tuning: 'Target and predicted tuning',
   planLabel: 'Plan',
   plans: { D: 'Low D (Gonzato, p. 14)', C: 'Low C (Gonzato, p. 15)' },
+  planNone: 'No plan',
+  planNoneNote: 'No plan goes with these dimensions. Choosing one replaces the dimensions and the target tuning.',
+  planConfirm: (plan, dimensions, tuning) =>
+    `Loading “${plan}” replaces the edited ${dimensions && tuning ? 'dimensions and target tuning' : dimensions ? 'dimensions' : 'target tuning'}. To keep them, cancel, then save the project.`,
+  planLoad: 'Load the plan',
+  planCancel: 'Cancel',
   keyLabel: 'Key (lowest note)',
   noteName: (name) => displayNote(name, 'en'),
   keyName: (label, f) => `${displayNote(label, 'en')} · ${f} Hz`,
@@ -640,7 +655,7 @@ const en: Messages = {
   temperaments: { just: 'just', equal: 'equal' },
   tuningSource: (key, temp) =>
     `Target: diatonic scale on ${key}, ${temp} temperament, 6-hole whistle fingerings, A = 440 Hz.`,
-  keyChangeNote: 'Changing the key or the temperament replaces the target tuning, edits included.',
+  keyChangeNote: 'The key follows the plan; choose another one under “Advanced”. Changing the key or the temperament replaces the target tuning, edits included.',
   airNote: (t, p, h, c, level) =>
     `Air: ${t} °C, ${p} kPa, humidity ${h} %, CO2 ${c} ppm. Blowing level ${level}. Adjustable in the advanced settings.`,
   holeToggle: (note, hole, open) => `Note ${note}, hole ${hole}: ${open ? 'open' : 'closed'}`,
@@ -652,7 +667,7 @@ const en: Messages = {
   stepTuningTitle: 'Tuning (optional)',
   stepMakeTitle: 'Make and print',
   advancedSection: 'Advanced',
-  advancedContents: 'Optimization, calibration, XML, air and blowing',
+  advancedContents: 'Key, optimization, calibration, XML, air and blowing',
   signRunning: 'calculation running',
   signError: 'error',
   signConfirm: 'confirmation needed',
@@ -835,7 +850,7 @@ const en: Messages = {
     'Calibrated values are marked "M" (calibration): they are computed from your measured frequencies.',
   filesTitle: 'Files',
   filesIntro:
-    'The JSON project keeps everything: dimensions and origins, key, temperament, tuning and weights, air, blowing level, optimization mode and bounds. The XML is the WIDesigner format.',
+    'The JSON project keeps everything: dimensions and origins, plan, key, temperament, tuning and weights, air, blowing level, optimization mode and bounds. The XML is the WIDesigner format.',
   projectName: 'Project name',
   projectSave: 'Save project (JSON)',
   projectOpen: 'Open project (JSON)',

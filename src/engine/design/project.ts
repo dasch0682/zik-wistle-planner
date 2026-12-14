@@ -6,6 +6,7 @@
 // design can be computed (validateDesign / validateAir do, and the interface shows
 // their issues), so that a work in progress can be saved.
 // Unknown fields are ignored on reading (forward compatibility inside one version).
+// Modified 2026-12-14: version 4 adds the selected plan.
 
 import type { WhistleBoundProfile, WhistleBounds } from '../optimization/whistleDefaults.ts';
 import type { TargetNote } from './design.ts';
@@ -18,12 +19,17 @@ export const PROJECT_FORMAT = 'zik-wistle-planner-project';
 /**
  * Version written by serializeProject. Version 2 (2026-12-14): the measured playing limits of
  * the calibration are kept in `tuning[i].frequencyMin/frequencyMax` (the fmin/fmax of the Java
- * Tuning). Version 3 (2026-12-14): a dimension may have the origin 'calibration'. Versions 1
- * and 2 are still read (same shape; version 1 has no measures unless the fields are set).
+ * Tuning). Version 3 (2026-12-14): a dimension may have the origin 'calibration'. Version 4
+ * (2026-12-14): `plan`, the selected published plan. Versions 1 to 3 are still read (version 1
+ * has no measures unless the fields are set; none has a plan, so it is read as null).
  */
-export const PROJECT_VERSION = 3;
+export const PROJECT_VERSION = 4;
 /** Versions readProject accepts. */
-const READABLE_VERSIONS: readonly number[] = [1, 2, 3];
+const READABLE_VERSIONS: readonly number[] = [1, 2, 3, 4];
+
+/** Published plans offered as starting points (low D, low C). */
+export const PLAN_IDS = ['D', 'C'] as const;
+export type PlanId = (typeof PLAN_IDS)[number];
 
 export interface OptimizationSettings {
   mode: HoleOptimizerMode;
@@ -34,6 +40,8 @@ export interface OptimizationSettings {
 
 export interface Project {
   name: string;
+  /** Selected plan; null = none (older file, or instrument imported from XML). */
+  plan: PlanId | null;
   whistle: WhistleDimensions;
   key: Key;
   temperament: Temperament;
@@ -192,9 +200,11 @@ function readProject(root: unknown): Project {
 
   const opt = obj(field(o, 'optimization', ''), 'optimization');
   const boundsValue = opt['bounds'];
+  const planValue = version >= 4 ? field(o, 'plan', '') : null;
 
   return {
     name: str(field(o, 'name', ''), 'name'),
+    plan: planValue === null ? null : oneOf(planValue, PLAN_IDS, 'plan'),
     whistle,
     key: { midi: int(field(keyObj, 'midi', 'key'), 'key.midi') },
     temperament: oneOf(field(o, 'temperament', ''), TEMPERAMENTS, 'temperament'),

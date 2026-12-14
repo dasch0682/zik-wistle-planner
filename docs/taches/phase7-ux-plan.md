@@ -33,7 +33,7 @@ Aucun au 14/12/2026. À ajouter ici s'ils arrivent en cours de phase.
 | U5 | Notation des notes cohérente avec la langue (pas « D », « C-nat » sous un en-tête « RÉ ») | moyen | schemas (sonnet) | `TuningTable.svelte`, `i18n.ts` | Une seule notation par langue dans l'en-tête, le tableau et l'export (l'XML garde les noms WIDesigner) | fait |
 | U6 | Libellés : « Revenir au plan » → « Réinitialiser les cotes » ; un seul bouton « Imprimer le gabarit » ; « Imprimer » renommé selon U12 | faible | porteur (sonnet, effort bas) | `App.svelte`, `i18n.ts` | Aucun bouton en double | fait |
 | U7 | Parcours en étapes et section « Avancé » repliée (D1) | moyen | schemas (sonnet) | `App.svelte`, `i18n.ts` | Au chargement : seules les étapes 1 à 3 visibles, avancé replié ; rien de perdu fonctionnellement | fait |
-| U8 | Plan et tonalité (D2) ; le plan entre dans le projet JSON (limite notée en passation) | moyen | porteur (sonnet) | `App.svelte`, `src/engine/design/project.ts`, `tests/` | Aller-retour JSON ; ancien format lu | à faire (D2 validée) |
+| U8 | Plan et tonalité (D2) ; le plan entre dans le projet JSON (limite notée en passation) | moyen | porteur (sonnet) | `App.svelte`, `src/engine/design/project.ts`, `tests/` | Aller-retour JSON ; ancien format lu | fait |
 | U9 | Bloc « Mesurez votre tube » (Ø int., Ø ext.) en tête ; fenêtre et bec repliés ; trous en tableau (n°, position, Ø) | moyen | schemas (sonnet) | `App.svelte`, `DimField.svelte`, nouveau `HoleTable.svelte`, `i18n.ts` | 6 lignes de trous au lieu de 12 ; saisie et sauvegarde automatique inchangées | fait |
 | U10 | Tableau d'accord : Note, Doigté, Écart par défaut ; cible, poids, suppression en avancé ; doigtés visiblement cliquables ; repère d'écart selon D3 | moyen | schemas (sonnet) | `TuningTable.svelte`, `i18n.ts` | Optimisation inchangée (mêmes poids) ; repère conforme à D3 | à faire (repère d'écart : seuil à fixer) |
 | U11 | Planches selon D4 | moyen | schemas (sonnet) | `App.svelte`, `plate/*` | Plus aucune cote de trou ou de fenêtre dessinée deux fois à l'écran | à faire (D4 validée) |
@@ -53,3 +53,4 @@ Ordre prévu : U3 et U13 en parallèle (fichiers distincts), puis U1, U2, U6, U5
 - U5 : un nom de note saisi ou composé (« low D », « RÉ ») n'est pas converti.
 - U7 : sur téléphone, le bloc projet prend trois lignes avant l'étape 1.
 - U9 : `src/ui/dimIssues.ts` recopie des conditions de `validateDesign` ; à vérifier en U14 (risque de divergence).
+- U8 : changer de tonalité ou de tempérament remplace encore l'accord sans confirmation ; les fmin/fmax mesurés sont reportés par rang d'un plan à l'autre (à décider).

@@ -1,5 +1,6 @@
 // Page structure: three steps, then a folded "advanced" section (phase 7, U7).
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modified 2026-12-14: the key list is in the advanced section (U8).
 import { render } from 'svelte/server';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { MESSAGES, type Lang } from '../../src/ui/i18n.ts';
@@ -59,6 +60,12 @@ describe.each(['fr', 'en'] as Lang[])('page in %s', (lang) => {
       expect(advanced).toContain(text);
       expect(main).not.toContain(text);
     }
+  });
+
+  it('offers the plan in step 1 and the key list in the advanced section only', () => {
+    expect(main).toContain(t.plans.D);
+    expect(main).not.toContain(t.keyLabel);
+    expect(advanced).toContain(t.keyLabel);
   });
 
   it('keeps saving and opening a project outside the advanced section', () => {

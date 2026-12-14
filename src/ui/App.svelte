@@ -1,29 +1,28 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Modified 2026-12-14: the plan sets the key and is saved in the project (phase 7, U8). -->
 <script lang="ts">
   import type { Issue } from '../engine/design/design.ts';
   import { DesignError, predictTuning, type PredictedNote } from '../engine/design/predictTuning.ts';
   import { BLOWING_LEVEL, PROVISIONAL_AIR, type Air } from '../engine/design/provisional.ts';
   import {
-    diatonicTuning,
     keyLabel,
     KEYS,
     referenceFrequency,
     type Temperament,
   } from '../engine/design/targetTuning.ts';
   import {
-    gonzatoLowC,
     gonzatoLowD,
     toDesign,
     type DimensionKey,
     type WhistleDimensions,
   } from '../engine/design/whistle.ts';
-  import type { Project } from '../engine/design/project.ts';
+  import { PLAN_IDS, type PlanId, type Project } from '../engine/design/project.ts';
   import AirSettings from './AirSettings.svelte';
   import { browserStorage, createAutosave } from './autosave.ts';
   import DimField from './DimField.svelte';
   import { badDimensions, MOUTH_KEYS, mouthSigns, positive } from './dimIssues.ts';
   import HoleTable from './HoleTable.svelte';
-  import { formatNumber, MESSAGES, type Lang, type PlanId } from './i18n.ts';
+  import { formatNumber, MESSAGES, type Lang } from './i18n.ts';
   import { allDims, originLegend, withMark } from './marks.ts';
   import BodyPlate from './plate/BodyPlate.svelte';
   import MouthPlate from './plate/MouthPlate.svelte';
@@ -32,17 +31,13 @@
   import TemplatePlate from './plate/TemplatePlate.svelte';
   import CalibratePanel from './CalibratePanel.svelte';
   import OptimizePanel from './OptimizePanel.svelte';
+  import { dimensionsEdited, generateTuning, PLANS, tuningEdited } from './plans.ts';
   import ProjectFiles from './ProjectFiles.svelte';
   import { defaultHoleBounds, type HoleOptimizerMode } from '../engine/design/optimize.ts';
   import type { WhistleBoundProfile } from '../engine/optimization/whistleDefaults.ts';
   import TuningTable, { type EditableNote } from './TuningTable.svelte';
   import WindowPlate from './plate/WindowPlate.svelte';
 
-  /** Published plans and the key each one is built for (lowest note D4, C4). */
-  const PLANS: Record<PlanId, { make: () => WhistleDimensions; midi: number }> = {
-    D: { make: gonzatoLowD, midi: 62 },
-    C: { make: gonzatoLowC, midi: 60 },
-  };
   const TEMPERAMENTS: readonly Temperament[] = ['just', 'equal'];
   const PPM = 1e-6;
   const TUBE_KEYS: readonly DimensionKey[] = ['innerDiameter', 'outerDiameter'];
@@ -52,11 +47,14 @@
   const DIMENSION_ISSUES: readonly Issue['code'][] = ['notPositive', 'boreOrder', 'holeOrder', 'holeOutside'];
 
   let lang = $state<Lang>(navigator.language.startsWith('fr') ? 'fr' : 'en');
-  let plan = $state<PlanId>('D');
+  // null: no plan goes with the dimensions (older project, imported instrument).
+  let plan = $state<PlanId | null>('D');
+  /** Plan waiting for a confirmation, with what loading it would replace. */
+  let pending = $state<{ id: PlanId; dimensions: boolean; tuning: boolean } | null>(null);
   let whistle = $state(gonzatoLowD());
   let keyMidi = $state(PLANS.D.midi);
   let temperament = $state<Temperament>('just');
-  let tuning = $state<EditableNote[]>(generate(PLANS.D.midi, 'just'));
+  let tuning = $state<EditableNote[]>(generateTuning(PLANS.D.midi, 'just'));
   let air = $state<Air>({ ...PROVISIONAL_AIR });
   let blowingLevel = $state(BLOWING_LEVEL);
   let projectName = $state('whistle');
@@ -110,14 +108,6 @@
     document.title = t.title;
   });
 
-  function generate(midi: number, temp: Temperament): EditableNote[] {
-    return diatonicTuning({ midi }, temp).map((n) => ({
-      name: n.name,
-      frequency: n.frequency,
-      openHole: [...n.openHole],
-    }));
-  }
-
   /** Set when a new target tuning had to drop measured limits (the note count changed). */
   let measuresDropped = $state(false);
 
@@ -127,7 +117,7 @@
    */
   function regenerate(): void {
     const old = $state.snapshot(tuning) as EditableNote[];
-    const next = generate(keyMidi, temperament);
+    const next = generateTuning(keyMidi, temperament);
     const hadMeasures = old.some((n) => n.frequencyMin != null || n.frequencyMax != null);
     measuresDropped = false;
     if (old.length === next.length) {
@@ -142,10 +132,23 @@
     tuning = next;
   }
 
-  /** Loads the selected plan: dimensions, its key and the generated target tuning. */
-  function reset(): void {
-    whistle = PLANS[plan].make();
-    keyMidi = PLANS[plan].midi;
+  /**
+   * A plan is asked for, by the selector (`id` differs or not) or by "reset dimensions". Asks
+   * first when input would be lost; "reset" is itself a request to drop the dimensions.
+   */
+  function requestPlan(id: PlanId, isReset = false): void {
+    const tuningLost = tuningEdited(tuning, keyMidi, temperament);
+    const dimensionsLost = dimensionsEdited(whistle);
+    if (tuningLost || (!isReset && dimensionsLost)) pending = { id, dimensions: dimensionsLost, tuning: tuningLost };
+    else loadPlan(id);
+  }
+
+  /** Loads a plan: dimensions, its key and the generated target tuning. */
+  function loadPlan(id: PlanId): void {
+    pending = null;
+    plan = id;
+    whistle = PLANS[id].make();
+    keyMidi = PLANS[id].midi;
     regenerate();
     optProfile = 'lowWhistle';
     optBounds = defaultHoleBounds(optMode, whistle.holes.length, optProfile);
@@ -169,6 +172,7 @@
     const bounds = $state.snapshot(optBounds);
     return {
       name: projectName,
+      plan,
       whistle: w,
       key: { midi: keyMidi },
       temperament,
@@ -183,8 +187,13 @@
     };
   }
 
-  /** Called after a load replaced the state, so that the fields are re-created. */
-  function loaded(): void {
+  /**
+   * Called after a load replaced the state, so that the fields are re-created. An imported
+   * instrument belongs to no plan.
+   */
+  function loaded(instrument = false): void {
+    if (instrument) plan = null;
+    pending = null;
     fitBounds();
     version += 1;
     loadToken += 1;
@@ -201,6 +210,7 @@
       ignored = true;
     }
     projectName = p.name;
+    plan = p.plan;
     whistle = p.whistle;
     keyMidi = p.key.midi;
     temperament = p.temperament;
@@ -296,14 +306,26 @@
     <div class="settings screen-only">
       <label class="inline">
         {t.planLabel}
-        <select bind:value={plan} onchange={reset}>
-          {#each Object.keys(PLANS) as id (id)}
-            <option value={id}>{t.plans[id as PlanId]}</option>
+        <select value={pending?.id ?? plan ?? ''} onchange={(e) => requestPlan(e.currentTarget.value as PlanId)}>
+          {#if plan === null}<option value="" disabled>{t.planNone}</option>{/if}
+          {#each PLAN_IDS as id (id)}
+            <option value={id}>{t.plans[id]}</option>
           {/each}
         </select>
       </label>
-      <button type="button" onclick={reset}>{t.reset}</button>
+      <button type="button" disabled={plan === null} onclick={() => plan !== null && requestPlan(plan, true)}
+        >{t.reset}</button
+      >
     </div>
+    {#if plan === null}<p class="screen-only">{t.planNoneNote}</p>{/if}
+    {#if pending !== null}
+      {@const asked = pending}
+      <div class="confirm screen-only" role="alertdialog" aria-label={t.planLoad}>
+        <p>{t.planConfirm(t.plans[asked.id], asked.dimensions, asked.tuning)}</p>
+        <button type="button" onclick={() => loadPlan(asked.id)}>{t.planLoad}</button>
+        <button type="button" onclick={() => (pending = null)}>{t.planCancel}</button>
+      </div>
+    {/if}
     <h3 class="screen-only">{t.dimensions}</h3>
     <h2 class="print-only">{t.dimensions}</h2>
     <p>{t.provisionalWarning}</p>
@@ -350,14 +372,6 @@
     <h3 class="screen-only">{t.tuning}</h3>
     <h2 class="print-only">{t.tuning}</h2>
     <div class="settings">
-      <label class="inline">
-        {t.keyLabel}
-        <select bind:value={keyMidi} onchange={regenerate}>
-          {#each KEYS as key (key.midi)}
-            <option value={key.midi}>{keyText(key.midi)}</option>
-          {/each}
-        </select>
-      </label>
       <label class="inline">
         {t.temperamentLabel}
         <select bind:value={temperament} onchange={regenerate}>
@@ -463,6 +477,16 @@
     <span class="sign sign-result">{t.signResult}</span>
     <span class="sign sign-file">{t.signFile}</span>
   </summary>
+  <div class="key screen-only">
+    <label class="inline">
+      {t.keyLabel}
+      <select bind:value={keyMidi} onchange={regenerate}>
+        {#each KEYS as key (key.midi)}
+          <option value={key.midi}>{keyText(key.midi)}</option>
+        {/each}
+      </select>
+    </label>
+  </div>
   <div class="optimize">
     <OptimizePanel {whistle} {tuning} {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} bind:mode={optMode} bind:bounds={optBounds} {loadToken} profile={optProfile} />
   </div>
@@ -617,6 +641,14 @@
   .warning,
   .error {
     color: var(--alert);
+  }
+  .confirm {
+    margin: 0.5rem 0;
+    padding: 0 0.75rem 0.5rem;
+    border-left: 4px solid var(--alert);
+  }
+  .key {
+    margin: 0.5rem 0;
   }
   .plate-notes {
     grid-column: 1 / -1;
