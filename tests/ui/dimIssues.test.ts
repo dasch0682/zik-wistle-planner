@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
-import { gonzatoLowD } from '../../src/engine/design/whistle.ts';
+import { validateDesign } from '../../src/engine/design/design.ts';
+import { DIMENSION_KEYS, gonzatoLowD, toDesign, type WhistleDimensions } from '../../src/engine/design/whistle.ts';
 import { badDimensions, mouthSigns } from '../../src/ui/dimIssues.ts';
 import HoleTable from '../../src/ui/HoleTable.svelte';
 import { MESSAGES } from '../../src/ui/i18n.ts';
@@ -32,6 +33,24 @@ describe('folded window and beak group', () => {
     w.innerDiameter.value = 0;
     expect([...badDimensions(w)]).toEqual(['innerDiameter']);
     expect(mouthSigns(w).error).toBe(false);
+  });
+});
+
+describe('dimension errors', () => {
+  const engineRefuses = (w: WhistleDimensions): boolean =>
+    validateDesign(toDesign(w, [])).some((i) => i.code === 'notPositive' || i.code === 'boreOrder');
+
+  // Each value on each dimension, with and without holes: the wall only counts with holes.
+  it.each([6, 0])('are signalled exactly when the engine refuses them (%i holes)', (holes) => {
+    for (const key of DIMENSION_KEYS) {
+      for (const value of [Number.NaN, Number.POSITIVE_INFINITY, -1000, -8, -1, 0, 1, 1000]) {
+        const w = gonzatoLowD();
+        w.holes.length = holes;
+        w[key].value = value;
+        // A valid bore length may leave holes outside the tube: that is a hole error.
+        expect(badDimensions(w).size > 0, `${key} = ${value}`).toBe(engineRefuses(w));
+      }
+    }
   });
 });
 

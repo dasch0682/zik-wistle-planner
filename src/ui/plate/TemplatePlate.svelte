@@ -1,4 +1,5 @@
 <!-- 1:1 template on A4 pages. Units are real millimetres. SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Modified 2026-12-14: paper thickness note on the printed first page (phase 7 review). -->
 <script lang="ts">
   import type { Dim, WhistleDimensions } from '../../engine/design/whistle.ts';
   import { formatNumber, type Messages } from '../i18n.ts';
@@ -60,7 +61,7 @@
         <text class="head" x="10" y="14">{t.templateTitle} · {t.templatePage(p.number, p.count)}</text>
         <text x="10" y="19">{t.templateInstruction}</text>
         <text x="10" y="23">{t.templateAssembly(p.count, num(l.overlap))}</text>
-        <text x="10" y="27">{#if legend}<tspan class="print-only">{`${legend} · `}</tspan>{/if}{t.templateFromBlade}</text>
+        <text x="10" y="27">{#if legend}<tspan class="print-only">{`${legend} · `}</tspan>{/if}{t.templateFromBlade}<tspan class="print-only">{` · ${t.templatePaperNote}`}</tspan></text>
         <text x={l.strip.axisX} y="32" text-anchor="middle">
           {t.templateWrap(label(l.outerDiameter), `${label(l.perimeter, 1)}`)}
         </text>

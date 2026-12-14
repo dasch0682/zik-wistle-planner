@@ -1,5 +1,6 @@
 <!-- Project file (JSON) and WIDesigner XML: save, open, export, import. SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Modified 2026-12-14: an instrument import is reported to the page (phase 7, U8). -->
+<!-- Modified 2026-12-14: a tuning import keeps measured limits only for the same notes (phase 7 review). -->
 <script lang="ts">
   import type { TargetNote } from '../engine/design/design.ts';
   import { parseProject, ProjectError, serializeProject, type Project } from '../engine/design/project.ts';
@@ -13,6 +14,7 @@
     type LostCode,
   } from '../engine/design/whistleXml.ts';
   import type { Messages } from './i18n.ts';
+  import { carryMeasures } from './plans.ts';
   import type { EditableNote } from './TuningTable.svelte';
 
   let {
@@ -184,22 +186,14 @@
     if (read === null) return;
     try {
       const imported = importTuningXml(read.text);
-      // Measured limits already in the table are kept (by index, same note count) for notes the
-      // file gives no fmin/fmax for; with another note count they are dropped and flagged.
+      // Measured limits already in the table are kept for the same notes (fingering and pitch)
+      // the file gives no fmin/fmax for; the others are dropped and flagged.
       const old = plain(tuning);
-      const hadMeasures = old.some((n) => n.frequencyMin != null || n.frequencyMax != null);
-      const sameCount = old.length === imported.notes.length;
-      tuning = imported.notes.map((n, i) => {
-        const c = copyNote(n);
-        const o = old[i];
-        if (sameCount && o !== undefined && c.frequencyMin == null && c.frequencyMax == null) {
-          if (o.frequencyMin != null) c.frequencyMin = o.frequencyMin;
-          if (o.frequencyMax != null) c.frequencyMax = o.frequencyMax;
-        }
-        return c;
-      });
+      const next = imported.notes.map(copyNote);
+      const lost = carryMeasures(old, next);
+      tuning = next;
       onloaded();
-      const dropped = hadMeasures && !sameCount ? ` ${t.measuresDropped}` : '';
+      const dropped = lost ? ` ${t.measuresDropped}` : '';
       const text = t.xmlImportedTuning(read.file, String(imported.notes.length)) + dropped;
       const holes = whistle.holes.length;
       notice =

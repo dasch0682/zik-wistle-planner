@@ -2,6 +2,7 @@
      what "print the workshop sheet" and Ctrl+P give. Every value comes from the model.
      SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Created 2026-12-14 (phase 7, U12). -->
+<!-- Modified 2026-12-14: paper thickness note (phase 7 review). -->
 <script lang="ts">
   import type { WhistleDimensions } from '../engine/design/whistle.ts';
   import DimensionTable from './DimensionTable.svelte';
@@ -33,6 +34,7 @@
   {:else}
     {#if outerMismatch}<p class="problem">{t.outerMismatch}</p>{/if}
     <DimensionTable {whistle} {t} />
+    <p>{t.templatePaperNote}</p>
     <section class="steps">
       <h2>{t.stepsTitle}</h2>
       <p>{t.stepsNote} {t.diagramNote}</p>

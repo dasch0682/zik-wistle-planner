@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { PLAN_IDS } from '../../src/engine/design/project.ts';
-import { dimensionsEdited, generateTuning, PLANS, tuningEdited } from '../../src/ui/plans.ts';
+import { carryMeasures, dimensionsEdited, generateTuning, PLANS, tuningEdited } from '../../src/ui/plans.ts';
 
 describe('plans', () => {
   it('see nothing to lose in an untouched plan and its tuning', () => {
@@ -39,5 +39,33 @@ describe('plans', () => {
     const tuning = generateTuning(62, 'just');
     tuning[0]!.frequencyMin = 280;
     expect(tuningEdited(tuning, 62, 'just')).toBe(false);
+  });
+
+  const measured = () => {
+    const tuning = generateTuning(62, 'just');
+    tuning[0]!.frequencyMin = 280;
+    tuning[6]!.frequencyMax = 530;
+    return tuning;
+  };
+
+  it('keep measured limits across a temperament change', () => {
+    const next = generateTuning(62, 'equal');
+    expect(carryMeasures(measured(), next)).toBe(false);
+    expect([next[0]!.frequencyMin, next[6]!.frequencyMax]).toEqual([280, 530]);
+  });
+
+  it.each([60, 61, 63, 74])('never pass measured limits to another key (MIDI %i)', (midi) => {
+    for (const temperament of ['just', 'equal'] as const) {
+      const next = generateTuning(midi, temperament);
+      expect(carryMeasures(measured(), next)).toBe(true);
+      expect(next.every((n) => n.frequencyMin == null && n.frequencyMax == null)).toBe(true);
+    }
+  });
+
+  it('follow the note, not its row, and report a removed one', () => {
+    const next = generateTuning(62, 'just').slice(1);
+    expect(carryMeasures(measured(), next)).toBe(true);
+    expect(next[5]!.frequencyMax).toBe(530);
+    expect(next[0]!.frequencyMin).toBeUndefined();
   });
 });

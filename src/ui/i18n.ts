@@ -65,9 +65,13 @@ export interface Messages {
   plans: Record<PlanId, string>;
   planNone: string;
   planNoneNote: string;
-  /** Question before a plan replaces edited input. */
-  planConfirm: (plan: string, dimensions: boolean, tuning: boolean) => string;
-  planLoad: string;
+  /** Confirmation before a change erases input: its title, its accept button and its question. */
+  changeTitle: Record<'plan' | 'key' | 'temperament', string>;
+  changeAccept: Record<'plan' | 'key' | 'temperament', string>;
+  changeAction: Record<'plan' | 'key' | 'temperament', (target: string) => string>;
+  changeConfirm: (action: string, dimensions: boolean, tuning: boolean, measures: boolean) => string;
+  /** A label followed by its text, with the colon of the language. */
+  captioned: (label: string, text: string) => string;
   planCancel: string;
   keyLabel: string;
   /** Display form of a WIDesigner note name; unrecognized names are returned unchanged. */
@@ -169,6 +173,8 @@ export interface Messages {
   templateCheck: string;
   templateWrap: (outer: string, perimeter: string) => string;
   templateOuterAssumed: string;
+  /** Always true, whatever the origin of the outer diameter. */
+  templatePaperNote: string;
   templateNoFit: string;
   templateSeam: string;
   templateAxis: string;
@@ -340,9 +346,21 @@ const fr: Messages = {
   plans: { D: 'RÉ grave (Gonzato, p. 14)', C: 'DO grave (Gonzato, p. 15)' },
   planNone: 'Aucun plan',
   planNoneNote: 'Aucun plan n’est associé à ces cotes. En choisir un remplace les cotes et l’accord visé.',
-  planConfirm: (plan, dimensions, tuning) =>
-    `Charger « ${plan} » remplace ${dimensions && tuning ? 'les cotes et l’accord visé modifiés' : dimensions ? 'les cotes modifiées' : 'l’accord visé modifié'}. Pour les garder, annulez puis enregistrez le projet.`,
-  planLoad: 'Charger le plan',
+  changeTitle: { plan: 'Charger le plan', key: 'Changer de tonalité', temperament: 'Changer de tempérament' },
+  changeAccept: { plan: 'Charger le plan', key: 'Changer de tonalité', temperament: 'Changer de tempérament' },
+  changeAction: {
+    plan: (name) => `Charger « ${name} »`,
+    key: (name) => `Passer à la tonalité ${name}`,
+    temperament: (name) => `Passer au tempérament ${name}`,
+  },
+  changeConfirm: (action, dimensions, tuning, measures) => {
+    const replaced = [dimensions && 'les cotes modifiées', tuning && 'l’accord visé modifié'].filter(Boolean).join(' et ');
+    const effects = [replaced && `remplace ${replaced}`, measures && 'efface des fréquences mesurées']
+      .filter(Boolean)
+      .join(', et ');
+    return `${action} ${effects}. Pour tout garder, annulez puis enregistrez le projet.`;
+  },
+  captioned: (label, text) => `${label} : ${text}`,
   planCancel: 'Annuler',
   keyLabel: 'Tonalité (note la plus grave)',
   noteName: (name) => displayNote(name, 'fr'),
@@ -352,7 +370,7 @@ const fr: Messages = {
   temperaments: { just: 'juste', equal: 'égal' },
   tuningSource: (key, temp) =>
     `Accord visé : gamme diatonique sur ${key}, tempérament ${temp}, doigtés de whistle à 6 trous, diapason LA 440 Hz.`,
-  keyChangeNote: 'La tonalité suit le plan ; en choisir une autre se fait dans « Avancé ». Changer la tonalité ou le tempérament remplace l’accord visé, modifications comprises.',
+  keyChangeNote: 'La tonalité suit le plan ; en choisir une autre se fait dans « Avancé ». Changer la tonalité ou le tempérament remplace l’accord visé ; une confirmation est demandée si des modifications ou des mesures seraient perdues.',
   airNote: (t, p, h, c, level) =>
     `Air : ${t} °C, ${p} kPa, humidité ${h} %, CO2 ${c} ppm. Niveau de souffle ${level}. Réglables dans les réglages avancés.`,
   holeToggle: (note, hole, open) => `Note ${note}, trou ${hole} : ${open ? 'ouvert' : 'fermé'}`,
@@ -457,7 +475,8 @@ const fr: Messages = {
   templateCheck: 'vérifier : 100 mm',
   templateWrap: (outer, perimeter) => `Largeur de bande = π × Ø ext. ${outer} = ${perimeter}`,
   templateOuterAssumed:
-    "Le Ø extérieur est une hypothèse, pas une mesure : mesurer le tube et le saisir avant de percer. L'épaisseur du papier n'est pas prise en compte.",
+    "Le Ø extérieur est une hypothèse, pas une mesure : mesurer le tube et le saisir avant de percer.",
+  templatePaperNote: "L'épaisseur du papier n'est pas prise en compte.",
   templateNoFit: 'La bande est trop large pour une page A4 : gabarit inutilisable pour ce diamètre.',
   templateSeam: 'jonction du papier',
   templateAxis: 'axe des trous',
@@ -518,7 +537,7 @@ const fr: Messages = {
     'Une valeur à la borne (à 0,01 mm près) peut venir d’un modèle ou de bornes à revoir.',
   calibrateTitle: 'Calibration depuis des mesures',
   calibrateIntro:
-    'Ajuste la hauteur de fenêtre et/ou beta pour que les limites de jeu prédites approchent celles que vous avez mesurées sur le sifflet réel. Beta est un coefficient sans unité du gain de l’embouchure : il ne change que la fréquence minimale jouable prédite.',
+    'Ajuste la hauteur de fenêtre et/ou beta pour que les limites de jeu prédites approchent celles que vous avez mesurées sur le sifflet réel. Beta est un coefficient sans unité du gain de l’embouchure : il agit sur la fréquence minimale jouable prédite et, par elle, sur l’accord prédit.',
   calibrateMode: 'Que calibrer',
   calibrateModes: { window: 'Hauteur de fenêtre', beta: 'Beta', both: 'Les deux (combiné)' },
   calibrateModeUses: {
@@ -575,7 +594,7 @@ const fr: Messages = {
   xmlExported: (file) => `Fichier écrit : ${file}.`,
   xmlImportedInstrument: (file) => `Instrument importé : ${file}.`,
   xmlImportedTuning: (file, notes) => `Accord importé : ${file} (${notes} notes).`,
-  measuresDropped: 'Le nombre de notes a changé : les fréquences mesurées de la calibration ont été effacées.',
+  measuresDropped: 'Les notes visées ont changé : des fréquences mesurées de la calibration ont été effacées.',
   xmlTuningHoles: (a, b) =>
     `L’accord importé a ${a} trous, l’instrument en a ${b} : le calcul signale l’écart tant qu’ils diffèrent.`,
   xmlReplaces: 'L’import remplace les cotes ou l’accord en cours.',
@@ -675,9 +694,21 @@ const en: Messages = {
   plans: { D: 'Low D (Gonzato, p. 14)', C: 'Low C (Gonzato, p. 15)' },
   planNone: 'No plan',
   planNoneNote: 'No plan goes with these dimensions. Choosing one replaces the dimensions and the target tuning.',
-  planConfirm: (plan, dimensions, tuning) =>
-    `Loading “${plan}” replaces the edited ${dimensions && tuning ? 'dimensions and target tuning' : dimensions ? 'dimensions' : 'target tuning'}. To keep them, cancel, then save the project.`,
-  planLoad: 'Load the plan',
+  changeTitle: { plan: 'Load the plan', key: 'Change the key', temperament: 'Change the temperament' },
+  changeAccept: { plan: 'Load the plan', key: 'Change the key', temperament: 'Change the temperament' },
+  changeAction: {
+    plan: (name) => `Loading “${name}”`,
+    key: (name) => `Changing the key to ${name}`,
+    temperament: (name) => `Changing to ${name} temperament`,
+  },
+  changeConfirm: (action, dimensions, tuning, measures) => {
+    const replaced = [dimensions && 'the edited dimensions', tuning && 'the edited target tuning'].filter(Boolean).join(' and ');
+    const effects = [replaced && `replaces ${replaced}`, measures && 'clears measured frequencies']
+      .filter(Boolean)
+      .join(', and ');
+    return `${action} ${effects}. To keep everything, cancel, then save the project.`;
+  },
+  captioned: (label, text) => `${label}: ${text}`,
   planCancel: 'Cancel',
   keyLabel: 'Key (lowest note)',
   noteName: (name) => displayNote(name, 'en'),
@@ -686,7 +717,7 @@ const en: Messages = {
   temperaments: { just: 'just', equal: 'equal' },
   tuningSource: (key, temp) =>
     `Target: diatonic scale on ${key}, ${temp} temperament, 6-hole whistle fingerings, A = 440 Hz.`,
-  keyChangeNote: 'The key follows the plan; choose another one under “Advanced”. Changing the key or the temperament replaces the target tuning, edits included.',
+  keyChangeNote: 'The key follows the plan; choose another one under “Advanced”. Changing the key or the temperament replaces the target tuning; you are asked first if edits or measures would be lost.',
   airNote: (t, p, h, c, level) =>
     `Air: ${t} °C, ${p} kPa, humidity ${h} %, CO2 ${c} ppm. Blowing level ${level}. Adjustable in the advanced settings.`,
   holeToggle: (note, hole, open) => `Note ${note}, hole ${hole}: ${open ? 'open' : 'closed'}`,
@@ -789,7 +820,8 @@ const en: Messages = {
   templateCheck: 'check: 100 mm',
   templateWrap: (outer, perimeter) => `Band width = π × outer Ø ${outer} = ${perimeter}`,
   templateOuterAssumed:
-    'The outer diameter is an assumption, not a measurement: measure the tube and enter it before drilling. Paper thickness is not accounted for.',
+    'The outer diameter is an assumption, not a measurement: measure the tube and enter it before drilling.',
+  templatePaperNote: 'Paper thickness is not accounted for.',
   templateNoFit: 'The band is too wide for an A4 page: the template is unusable for this diameter.',
   templateSeam: 'paper seam',
   templateAxis: 'hole axis',
@@ -850,7 +882,7 @@ const en: Messages = {
     'A value at a bound (within 0.01 mm) may mean the model or the bounds need a second look.',
   calibrateTitle: 'Calibration from measurements',
   calibrateIntro:
-    'Fits the window height and/or beta so that the predicted playing limits approach those you measured on the real whistle. Beta is a unitless coefficient of the mouthpiece gain: it only changes the predicted minimum playable frequency.',
+    'Fits the window height and/or beta so that the predicted playing limits approach those you measured on the real whistle. Beta is a unitless coefficient of the mouthpiece gain: it acts on the predicted minimum playable frequency and, through it, on the predicted tuning.',
   calibrateMode: 'What to calibrate',
   calibrateModes: { window: 'Window height', beta: 'Beta', both: 'Both (combined)' },
   calibrateModeUses: {
@@ -906,7 +938,7 @@ const en: Messages = {
   xmlExported: (file) => `File written: ${file}.`,
   xmlImportedInstrument: (file) => `Instrument imported: ${file}.`,
   xmlImportedTuning: (file, notes) => `Tuning imported: ${file} (${notes} notes).`,
-  measuresDropped: 'The number of notes changed: the measured frequencies of the calibration were cleared.',
+  measuresDropped: 'The target notes changed: measured frequencies of the calibration were cleared.',
   xmlTuningHoles: (a, b) =>
     `The imported tuning has ${a} holes, the instrument has ${b}: the calculation reports the mismatch until they agree.`,
   xmlReplaces: 'Importing replaces the current dimensions or tuning.',

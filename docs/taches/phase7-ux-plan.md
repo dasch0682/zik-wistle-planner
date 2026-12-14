@@ -47,7 +47,7 @@ D1 à D5 validées le 14/12/2026, telles que proposées ci-dessous. D3 : princip
 | U12 | Impression « fiche atelier » : tableau des cotes, étapes, alerte Ø ext. ; ni champs, ni tableau d'accord, ni panneaux | moyen | schemas (sonnet) | `App.svelte` (CSS print), nouveau composant éventuel | PDF de 1 à 2 pages relu par la session principale | fait (PDF relu ; papier réel non vérifié) |
 | U13 | Gabarit : en-tête complet en page 1 seulement, pages suivantes « 100 % · règle 100 mm · page n/3 » ; repère de raccord unique ; une vignette à l'écran | moyen | schemas (sonnet) | `plate/TemplatePlate.svelte`, `plate/templateLayout.ts`, tests | Échelle 1:1 inchangée (règle de 100 mm mesurée dans le PDF) ; tests du layout verts | fait (PDF Chromium relu ; papier réel non vérifié) |
 | U16 | Parcours centré sur la conception (D6) | moyen | schemas (sonnet) | `App.svelte`, `i18n.ts`, `OptimizePanel.svelte`, tests | Tonalité et optimisation visibles sans ouvrir « Avancé » ; un plan reste facultatif ; aucune saisie perdue en silence | après U14 |
-| U14 | Relecture finale : licence, mentions d'auteur, FR et EN complets, rien de perdu | élevé | relecteur (opus) | — | Aucun écart bloquant | après U1 à U13 |
+| U14 | Relecture finale : licence, mentions d'auteur, FR et EN complets, rien de perdu | élevé | relecteur (opus) | — | Aucun écart bloquant | fait (`phase7-relecture.md`, `phase7-corrections.md`) |
 | U15 | Pousser, PR vers `main` (publication à la fusion) | faible | session principale | — | CI verte ; accord de l'utilisateur | accord requis |
 
 Ordre prévu : U3 et U13 en parallèle (fichiers distincts), puis U1, U2, U6, U5 ; puis, décisions prises, U4, U7, U9, U8, U10, U11, U12 ; U14, U15.
@@ -65,3 +65,5 @@ Ordre prévu : U3 et U13 en parallèle (fichiers distincts), puis U1, U2, U6, U5
 - U10 : un poids modifié (0 = note ignorée) ne se voit pas quand le tableau est replié.
 - U11 : en U12, retirer le `screen-only` du tableau des cotes et corriger l'ordre de tabulation des planches (ordre CSS différent du source).
 - U12 : les mentions `print-only` des planches repliées ne servent plus. Si un navigateur n'envoie pas `afterprint`, Ctrl+P resterait sur le gabarit après une impression du gabarit.
+- U14, C4 : les planches repliées et le tableau d'accord ne s'impriment plus ; à faire valider par l'utilisateur.
+- U14, restent : M2, M3, M6 à M10 ; l'import XML d'un accord et « Ouvrir un projet » remplacent sans confirmation.

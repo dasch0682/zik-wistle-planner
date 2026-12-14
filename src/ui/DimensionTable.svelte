@@ -47,7 +47,7 @@
       <tr>
         <th scope="col">{t.tableMark}</th>
         <th scope="col" class="value">{t.tableFromBlade}</th>
-        <th scope="col" class="value">Ø</th>
+        <th scope="col" class="value">{t.diameter}</th>
       </tr>
     </thead>
     <tbody>

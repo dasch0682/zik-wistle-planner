@@ -24,6 +24,8 @@ export function badDimensions(w: WhistleDimensions): Set<DimensionKey> {
   const bad = new Set<DimensionKey>(
     DIMENSION_KEYS.filter((k) => (ANY_SIGN.includes(k) ? !Number.isFinite(w[k].value) : !positive(w[k]))),
   );
+  // The wall thickness only reaches the calculation as the height of the holes.
+  if (w.holes.length === 0) bad.delete('wallThickness');
   // A plug face downstream of the blade breaks the bore order.
   if (w.windowLength.value + w.plugRecess.value < 0) bad.add('plugRecess');
   return bad;

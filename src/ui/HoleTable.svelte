@@ -31,7 +31,7 @@
     holes.flatMap((h, i) =>
       columns.flatMap(({ key, title }) => {
         const caveat = h[key].caveat;
-        return caveat === undefined ? [] : [`${name(i + 1, title)} : ${t.caveats[caveat]}`];
+        return caveat === undefined ? [] : [t.captioned(name(i + 1, title), t.caveats[caveat])];
       }),
     ),
   );

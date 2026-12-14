@@ -2,6 +2,7 @@
 <!-- Modified 2026-12-14: the plan sets the key and is saved in the project (phase 7, U8). -->
 <!-- Modified 2026-12-14: table of dimensions; four plates folded on screen (phase 7, U11). -->
 <!-- Modified 2026-12-14: printed workshop sheet; folded plates moved last (phase 7, U12). -->
+<!-- Modified 2026-12-14: confirmation before a key, temperament or plan change loses input (phase 7 review). -->
 <script lang="ts">
   import type { Issue } from '../engine/design/design.ts';
   import { DesignError, predictTuning, type PredictedNote } from '../engine/design/predictTuning.ts';
@@ -34,7 +35,7 @@
   import TemplatePlate from './plate/TemplatePlate.svelte';
   import CalibratePanel from './CalibratePanel.svelte';
   import OptimizePanel from './OptimizePanel.svelte';
-  import { dimensionsEdited, generateTuning, PLANS, tuningEdited } from './plans.ts';
+  import { carryMeasures, dimensionsEdited, generateTuning, hasMeasures, PLANS, tuningEdited } from './plans.ts';
   import ProjectFiles from './ProjectFiles.svelte';
   import { defaultHoleBounds, type HoleOptimizerMode } from '../engine/design/optimize.ts';
   import type { WhistleBoundProfile } from '../engine/optimization/whistleDefaults.ts';
@@ -53,8 +54,15 @@
   let lang = $state<Lang>(navigator.language.startsWith('fr') ? 'fr' : 'en');
   // null: no plan goes with the dimensions (older project, imported instrument).
   let plan = $state<PlanId | null>('D');
-  /** Plan waiting for a confirmation, with what loading it would replace. */
-  let pending = $state<{ id: PlanId; dimensions: boolean; tuning: boolean } | null>(null);
+  /** A change that sets a new target tuning. "reset" reloads the current plan. */
+  type Change =
+    | { kind: 'plan'; id: PlanId; reset: boolean }
+    | { kind: 'key'; midi: number }
+    | { kind: 'temperament'; temperament: Temperament };
+  /** Change waiting for a confirmation. */
+  let pending = $state.raw<Change | null>(null);
+  /** Control that asked for it: gets the focus back. */
+  let opener: HTMLElement | null = null;
   let whistle = $state(gonzatoLowD());
   let keyMidi = $state(PLANS.D.midi);
   let temperament = $state<Temperament>('just');
@@ -119,53 +127,87 @@
     document.title = t.title;
   });
 
-  /** Set when a new target tuning had to drop measured limits (the note count changed). */
+  /** Set when a new target tuning had to drop measured limits. */
   let measuresDropped = $state(false);
 
   /**
-   * New target tuning. Measured fmin/fmax are carried over by index when the note count is the
-   * same; otherwise they are dropped and the user is told.
+   * Target tuning after a change. Measured fmin/fmax follow the notes that stay the same; they
+   * never pass to another plan or key. `lost` is true when some are dropped.
    */
-  function regenerate(): void {
+  function nextTuning(change: Change): { notes: EditableNote[]; lost: boolean } {
     const old = $state.snapshot(tuning) as EditableNote[];
-    const next = generateTuning(keyMidi, temperament);
-    const hadMeasures = old.some((n) => n.frequencyMin != null || n.frequencyMax != null);
-    measuresDropped = false;
-    if (old.length === next.length) {
-      next.forEach((n, i) => {
-        const o = old[i]!;
-        if (o.frequencyMin != null) n.frequencyMin = o.frequencyMin;
-        if (o.frequencyMax != null) n.frequencyMax = o.frequencyMax;
-      });
-    } else if (hadMeasures) {
-      measuresDropped = true;
-    }
-    tuning = next;
+    const notes = generateTuning(
+      change.kind === 'plan' ? PLANS[change.id].midi : change.kind === 'key' ? change.midi : keyMidi,
+      change.kind === 'temperament' ? change.temperament : temperament,
+    );
+    if (change.kind === 'plan' && change.id !== plan) return { notes, lost: old.some(hasMeasures) };
+    return { notes, lost: carryMeasures(old, notes) };
+  }
+
+  /** What a change would erase. */
+  function losses(change: Change): { dimensions: boolean; tuning: boolean; measures: boolean } {
+    return {
+      dimensions: change.kind === 'plan' && dimensionsEdited(whistle),
+      tuning: tuningEdited(tuning, keyMidi, temperament),
+      measures: nextTuning(change).lost,
+    };
   }
 
   /**
-   * A plan is asked for, by the selector (`id` differs or not) or by "reset dimensions". Asks
-   * first when input would be lost; "reset" is itself a request to drop the dimensions.
+   * A change asked by a control. Asks first when input would be lost; "reset" is itself a
+   * request to drop the dimensions.
    */
-  function requestPlan(id: PlanId, isReset = false): void {
-    const tuningLost = tuningEdited(tuning, keyMidi, temperament);
-    const dimensionsLost = dimensionsEdited(whistle);
-    if (tuningLost || (!isReset && dimensionsLost)) pending = { id, dimensions: dimensionsLost, tuning: tuningLost };
-    else loadPlan(id);
+  function request(change: Change, from: HTMLElement): void {
+    const lost = losses(change);
+    const reset = change.kind === 'plan' && change.reset;
+    opener = from;
+    if (lost.tuning || lost.measures || (!reset && lost.dimensions)) pending = change;
+    else apply(change);
   }
 
-  /** Loads a plan: dimensions, its key and the generated target tuning. */
-  function loadPlan(id: PlanId): void {
+  /** A select keeps showing what is loaded: the choice shows once it is applied. */
+  function chosen(event: Event & { currentTarget: HTMLSelectElement }, loadedValue: string): [string, HTMLSelectElement] {
+    const select = event.currentTarget;
+    const value = select.value;
+    select.value = loadedValue;
+    return [value, select];
+  }
+
+  /** Applies a change: the generated target tuning, and for a plan its dimensions and key. */
+  function apply(change: Change): void {
+    const { notes, lost } = nextTuning(change);
     pending = null;
+    measuresDropped = lost;
+    tuning = notes;
+    if (change.kind === 'key') keyMidi = change.midi;
+    else if (change.kind === 'temperament') temperament = change.temperament;
+    else loadDimensions(change.id);
+  }
+
+  function loadDimensions(id: PlanId): void {
     plan = id;
     whistle = PLANS[id].make();
     keyMidi = PLANS[id].midi;
-    regenerate();
     optProfile = 'lowWhistle';
     optBounds = defaultHoleBounds(optMode, whistle.holes.length, optProfile);
     fitBounds();
     version += 1;
     loadToken += 1;
+  }
+
+  /** Closes the confirmation, applying the change or not. */
+  function answer(accepted: Change | null): void {
+    if (accepted === null) pending = null;
+    else apply(accepted);
+    opener?.focus();
+  }
+
+  const focus = (element: HTMLElement): void => element.focus();
+
+  function changeAction(change: Change): string {
+    if (change.kind === 'plan') return t.changeAction.plan(t.plans[change.id]);
+    if (change.kind === 'key') return t.changeAction.key(keyText(change.midi));
+    return t.changeAction.temperament(t.temperaments[change.temperament]);
   }
 
   /** Puts the profile bounds back when the held ones no longer fit the mode and the number of holes. */
@@ -289,6 +331,28 @@
   {/each}
 {/snippet}
 
+<!-- Confirmation, next to the control that asked. The focus goes to "cancel"; Escape cancels. -->
+{#snippet confirmation(kind: Change['kind'])}
+  {#if pending !== null && pending.kind === kind}
+    {@const asked = pending}
+    {@const lost = losses(asked)}
+    {#key asked}
+      <div
+        class="confirm"
+        role="alertdialog"
+        tabindex="-1"
+        aria-label={t.changeTitle[kind]}
+        aria-describedby="confirm-text"
+        onkeydown={(e) => e.key === 'Escape' && answer(null)}
+      >
+        <p id="confirm-text">{t.changeConfirm(changeAction(asked), lost.dimensions, lost.tuning, lost.measures)}</p>
+        <button type="button" onclick={() => answer(asked)}>{t.changeAccept[kind]}</button>
+        <button type="button" onclick={() => answer(null)} {@attach focus}>{t.planCancel}</button>
+      </div>
+    {/key}
+  {/if}
+{/snippet}
+
 {#snippet errors(group: Group)}
   {#each dimensionIssues.filter((i) => groupOf(i) === group) as issue, i (i)}
     <p class="error" role="alert">{issueText(issue)}</p>
@@ -331,26 +395,28 @@
     <div class="settings">
       <label class="inline">
         {t.planLabel}
-        <select value={pending?.id ?? plan ?? ''} onchange={(e) => requestPlan(e.currentTarget.value as PlanId)}>
+        <select
+          value={plan ?? ''}
+          onchange={(e) => {
+            const [id, select] = chosen(e, plan ?? '');
+            request({ kind: 'plan', id: id as PlanId, reset: false }, select);
+          }}
+        >
           {#if plan === null}<option value="" disabled>{t.planNone}</option>{/if}
           {#each PLAN_IDS as id (id)}
             <option value={id}>{t.plans[id]}</option>
           {/each}
         </select>
       </label>
-      <button type="button" disabled={plan === null} onclick={() => plan !== null && requestPlan(plan, true)}
+      <button
+        type="button"
+        disabled={plan === null}
+        onclick={(e) => plan !== null && request({ kind: 'plan', id: plan, reset: true }, e.currentTarget)}
         >{t.reset}</button
       >
     </div>
     {#if plan === null}<p>{t.planNoneNote}</p>{/if}
-    {#if pending !== null}
-      {@const asked = pending}
-      <div class="confirm" role="alertdialog" aria-label={t.planLoad}>
-        <p>{t.planConfirm(t.plans[asked.id], asked.dimensions, asked.tuning)}</p>
-        <button type="button" onclick={() => loadPlan(asked.id)}>{t.planLoad}</button>
-        <button type="button" onclick={() => (pending = null)}>{t.planCancel}</button>
-      </div>
-    {/if}
+    {@render confirmation('plan')}
     <h3>{t.dimensions}</h3>
     <p>{t.provisionalWarning}</p>
     {#key version}
@@ -396,13 +462,20 @@
     <div class="settings">
       <label class="inline">
         {t.temperamentLabel}
-        <select bind:value={temperament} onchange={regenerate}>
+        <select
+          value={temperament}
+          onchange={(e) => {
+            const [value, select] = chosen(e, temperament);
+            request({ kind: 'temperament', temperament: value as Temperament }, select);
+          }}
+        >
           {#each TEMPERAMENTS as temp (temp)}
             <option value={temp}>{t.temperaments[temp]}</option>
           {/each}
         </select>
       </label>
     </div>
+    {@render confirmation('temperament')}
     {#if measuresDropped}<p class="warning" role="status">{t.measuresDropped}</p>{/if}
     <p>{t.tuningSource(keyText(keyMidi), t.temperaments[temperament])} {t.keyChangeNote}</p>
     <p>
@@ -448,6 +521,7 @@
   <section class="template-section">
     <h2>{t.templateTitle}</h2>
     <p>{t.templateNote}</p>
+    <p>{t.templatePaperNote}</p>
     {#if valid}
       <button type="button" onclick={printTemplate}>{t.printTemplate}</button>
       <TemplatePlate {whistle} {t} />
@@ -493,12 +567,19 @@
   <div class="key">
     <label class="inline">
       {t.keyLabel}
-      <select bind:value={keyMidi} onchange={regenerate}>
+      <select
+        value={keyMidi}
+        onchange={(e) => {
+          const [midi, select] = chosen(e, String(keyMidi));
+          request({ kind: 'key', midi: Number(midi) }, select);
+        }}
+      >
         {#each KEYS as key (key.midi)}
           <option value={key.midi}>{keyText(key.midi)}</option>
         {/each}
       </select>
     </label>
+    {@render confirmation('key')}
   </div>
   <div class="optimize">
     <OptimizePanel {whistle} {tuning} {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} bind:mode={optMode} bind:bounds={optBounds} {loadToken} profile={optProfile} />
@@ -534,7 +615,7 @@
       <a href="https://github.com/edwardkort/WWIDesigner">WIDesigner</a>
     </span>
     <!-- On paper a link is useless: the address is written out. -->
-    <span class="print-only">{t.footerSource} : {SOURCE_URL}</span>
+    <span class="print-only">{t.captioned(t.footerSource, SOURCE_URL)}</span>
   </p>
 </footer>
 
