@@ -1,6 +1,6 @@
 // Geometry of the 1:1 template, computed from the dimension model.
 // Units are real millimetres: one SVG unit is one mm on paper (A4 portrait pages).
-// The tube is cut into pages that overlap; every page repeats the join marks.
+// The tube is cut into pages that overlap; both neighbours carry the same join mark.
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { Dim, WhistleDimensions } from '../../engine/design/whistle.ts';
@@ -34,8 +34,6 @@ export interface JoinMark {
   page: number;
   /** "next": the other page continues below; "previous": it comes from above. */
   direction: 'next' | 'previous';
-  /** On the top edge of the area, or on the bottom edge. */
-  edge: 'top' | 'bottom';
 }
 
 export interface TemplateHole {
@@ -89,6 +87,8 @@ export function layoutTemplate(w: WhistleDimensions): TemplateLayout {
   const start = Math.floor(-w.windowLength.value) - MARGIN_UPSTREAM;
   const end = Math.ceil(w.length.value) + MARGIN_DOWNSTREAM;
   const step = AREA_HEIGHT - overlap;
+  // One mark per join, in the middle of the shared zone, on a whole millimetre graduation.
+  const joinInset = Math.floor(overlap / 2);
   const count = Math.max(1, Math.ceil((end - start - AREA_HEIGHT) / step) + 1);
 
   const perimeterValue = Math.PI * w.outerDiameter.value;
@@ -112,14 +112,12 @@ export function layoutTemplate(w: WhistleDimensions): TemplateLayout {
 
     const joins: JoinMark[] = [];
     if (hasPrev) {
-      // Previous page ends at from + overlap in this page's frame.
-      joins.push({ mm: from, y: y(from), page: i, direction: 'previous', edge: 'top' });
-      joins.push({ mm: from + overlap, y: y(from + overlap), page: i, direction: 'previous', edge: 'bottom' });
+      const mm = from + joinInset;
+      joins.push({ mm, y: y(mm), page: i, direction: 'previous' });
     }
     if (hasNext) {
-      const nextFrom = from + step;
-      joins.push({ mm: nextFrom, y: y(nextFrom), page: i + 2, direction: 'next', edge: 'top' });
-      joins.push({ mm: to, y: y(to), page: i + 2, direction: 'next', edge: 'bottom' });
+      const mm = from + step + joinInset;
+      joins.push({ mm, y: y(mm), page: i + 2, direction: 'next' });
     }
 
     pages.push({

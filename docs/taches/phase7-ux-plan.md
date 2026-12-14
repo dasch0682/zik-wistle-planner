@@ -38,7 +38,7 @@ Aucun au 14/12/2026. À ajouter ici s'ils arrivent en cours de phase.
 | U10 | Tableau d'accord : Note, Doigté, Écart par défaut ; cible, poids, suppression en avancé ; doigtés visiblement cliquables ; repère d'écart selon D3 | moyen | schemas (sonnet) | `TuningTable.svelte`, `i18n.ts` | Optimisation inchangée (mêmes poids) ; repère conforme à D3 | à faire (repère d'écart : seuil à fixer) |
 | U11 | Planches selon D4 | moyen | schemas (sonnet) | `App.svelte`, `plate/*` | Plus aucune cote de trou ou de fenêtre dessinée deux fois à l'écran | à faire (D4 validée) |
 | U12 | Impression « fiche atelier » : tableau des cotes, étapes, alerte Ø ext. ; ni champs, ni tableau d'accord, ni panneaux | moyen | schemas (sonnet) | `App.svelte` (CSS print), nouveau composant éventuel | PDF de 1 à 2 pages relu par la session principale | après U11 |
-| U13 | Gabarit : en-tête complet en page 1 seulement, pages suivantes « 100 % · règle 100 mm · page n/3 » ; repère de raccord unique ; une vignette à l'écran | moyen | schemas (sonnet) | `plate/TemplatePlate.svelte`, `plate/templateLayout.ts`, tests | Échelle 1:1 inchangée (règle de 100 mm mesurée dans le PDF) ; tests du layout verts | à faire |
+| U13 | Gabarit : en-tête complet en page 1 seulement, pages suivantes « 100 % · règle 100 mm · page n/3 » ; repère de raccord unique ; une vignette à l'écran | moyen | schemas (sonnet) | `plate/TemplatePlate.svelte`, `plate/templateLayout.ts`, tests | Échelle 1:1 inchangée (règle de 100 mm mesurée dans le PDF) ; tests du layout verts | fait (PDF Chromium relu ; papier réel non vérifié) |
 | U14 | Relecture finale : licence, mentions d'auteur, FR et EN complets, rien de perdu | élevé | relecteur (opus) | — | Aucun écart bloquant | après U1 à U13 |
 | U15 | Pousser, PR vers `main` (publication à la fusion) | faible | session principale | — | CI verte ; accord de l'utilisateur | accord requis |
 
@@ -46,3 +46,5 @@ Ordre prévu : U3 et U13 en parallèle (fichiers distincts), puis U1, U2, U6, U5
 
 ## À réviser
 - Non vérifié par l'analyse : affichage mobile, rendu de l'optimisation terminée.
+- U13 : le chiffre de graduation 420 est rogné en bas de la page 2 du gabarit (antérieur à U13).
+- U13 : la ligne des pages 2 et 3 réutilise « vérifier : 100 mm » au lieu de « règle 100 mm ».

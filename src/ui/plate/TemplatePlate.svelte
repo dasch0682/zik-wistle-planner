@@ -40,16 +40,20 @@
         <clipPath id="area-{p.number}"><rect x="0" y={AREA_TOP} width={PAGE_WIDTH} height={AREA_HEIGHT} /></clipPath>
       </defs>
 
-      <!-- Header. -->
-      <text class="head" x="10" y="14">{t.templateTitle} · {t.templatePage(p.number, p.count)}</text>
-      <text x="10" y="19">{t.templateInstruction}</text>
-      <text x="10" y="23">{t.templateAssembly(p.count, num(l.overlap))}</text>
-      <text x="10" y="27">{t.originLegend} · {t.templateFromBlade}</text>
-      <text x={l.strip.axisX} y="32" text-anchor="middle">
-        {t.templateWrap(label(l.outerDiameter), `${label(l.perimeter, 1)}`)}
-      </text>
-      <path class="thin" d="M{left} 34.5 H{right} M{left} 33 V36 M{right} 33 V36" />
-      {#if !l.fits}<text class="head" x="10" y="36">{t.templateNoFit}</text>{/if}
+      <!-- Header: complete on the first page, one reminder line on the others. -->
+      {#if p.number === 1}
+        <text class="head" x="10" y="14">{t.templateTitle} · {t.templatePage(p.number, p.count)}</text>
+        <text x="10" y="19">{t.templateInstruction}</text>
+        <text x="10" y="23">{t.templateAssembly(p.count, num(l.overlap))}</text>
+        <text x="10" y="27">{t.originLegend} · {t.templateFromBlade}</text>
+        <text x={l.strip.axisX} y="32" text-anchor="middle">
+          {t.templateWrap(label(l.outerDiameter), `${label(l.perimeter, 1)}`)}
+        </text>
+        <path class="thin" d="M{left} 34.5 H{right} M{left} 33 V36 M{right} 33 V36" />
+        {#if !l.fits}<text class="head" x="10" y="36">{t.templateNoFit}</text>{/if}
+      {:else}
+        <text class="head" x="10" y="14">100 % · {t.templateCheck} · {t.templatePage(p.number, p.count)}</text>
+      {/if}
 
       <g clip-path="url(#area-{p.number})">
         <!-- Zones shared with the neighbouring pages. -->
@@ -89,14 +93,9 @@
       </g>
 
       <!-- Join marks, from the blade (computed). -->
-      {#each p.joins as j (j.edge + j.direction)}
+      {#each p.joins as j (j.direction)}
         <path class="join" d="M{left - 12} {j.y} H{PAGE_WIDTH - 10}" />
-        <text
-          class="tiny"
-          x={PAGE_WIDTH - 10}
-          y={j.edge === 'top' && j.y - AREA_TOP < 5 ? j.y + 3 : j.y - 1}
-          text-anchor="end"
-        >
+        <text class="tiny" x={PAGE_WIDTH - 10} y={j.y - 1} text-anchor="end">
           {j.direction === 'next' ? t.templateJoinNext(j.page) : t.templateJoinPrevious(j.page)} · {label({ value: j.mm, origin: 'calcul' })}
         </text>
       {/each}
@@ -215,6 +214,13 @@
     paint-order: stroke;
     stroke: var(--paper);
     stroke-width: 0.8px;
+  }
+
+  /* On screen a single thumbnail is enough; every page is printed. */
+  @media screen {
+    .sheet ~ .sheet {
+      display: none;
+    }
   }
 
   @media print {
