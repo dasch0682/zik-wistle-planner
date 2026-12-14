@@ -218,6 +218,8 @@ export interface Messages {
   xmlExported: (file: string) => string;
   xmlImportedInstrument: (file: string) => string;
   xmlImportedTuning: (file: string, notes: string) => string;
+  /** Shown when new target notes replace measured limits and the note count differs. */
+  measuresDropped: string;
   xmlTuningHoles: (tuningHoles: string, holes: string) => string;
   xmlReplaces: string;
   lostTitle: string;
@@ -479,6 +481,7 @@ const fr: Messages = {
   xmlExported: (file) => `Fichier écrit : ${file}.`,
   xmlImportedInstrument: (file) => `Instrument importé : ${file}. Les cotes importées sont marquées « saisie ».`,
   xmlImportedTuning: (file, notes) => `Accord importé : ${file} (${notes} notes).`,
+  measuresDropped: 'Le nombre de notes a changé : les fréquences mesurées de la calibration ont été effacées.',
   xmlTuningHoles: (a, b) =>
     `L’accord importé a ${a} trous, l’instrument en a ${b} : le calcul signale l’écart tant qu’ils diffèrent.`,
   xmlReplaces: 'L’import remplace les cotes ou l’accord en cours.',
@@ -768,6 +771,7 @@ const en: Messages = {
   xmlExported: (file) => `File written: ${file}.`,
   xmlImportedInstrument: (file) => `Instrument imported: ${file}. Imported dimensions are marked "entered".`,
   xmlImportedTuning: (file, notes) => `Tuning imported: ${file} (${notes} notes).`,
+  measuresDropped: 'The number of notes changed: the measured frequencies of the calibration were cleared.',
   xmlTuningHoles: (a, b) =>
     `The imported tuning has ${a} holes, the instrument has ${b}: the calculation reports the mismatch until they agree.`,
   xmlReplaces: 'Importing replaces the current dimensions or tuning.',

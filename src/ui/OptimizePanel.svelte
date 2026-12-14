@@ -95,7 +95,21 @@
     blowingLevel,
   });
   /** Everything the result depends on; a change makes it stale. */
-  const inputsKey = (): string => JSON.stringify(request());
+  // fmin/fmax are left out for notes with a target frequency: the optimization only reads fmax
+  // when the frequency is null (LinearVInstrumentTuner), so typing a calibration measure does not
+  // make the result stale.
+  const inputsKey = (): string => {
+    const req = request();
+    req.design = {
+      ...req.design,
+      tuning: req.design.tuning.map((n) => {
+        if (n.frequency === null) return n;
+        const { frequencyMin: _min, frequencyMax: _max, ...rest } = n;
+        return rest;
+      }),
+    };
+    return JSON.stringify(req);
+  };
   const stale = $derived(result !== null && inputsKey() !== resultKey);
 
   function run(): void {

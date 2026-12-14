@@ -81,8 +81,28 @@
     }));
   }
 
+  /** Set when a new target tuning had to drop measured limits (the note count changed). */
+  let measuresDropped = $state(false);
+
+  /**
+   * New target tuning. Measured fmin/fmax are carried over by index when the note count is the
+   * same; otherwise they are dropped and the user is told.
+   */
   function regenerate(): void {
-    tuning = generate(keyMidi, temperament);
+    const old = $state.snapshot(tuning) as EditableNote[];
+    const next = generate(keyMidi, temperament);
+    const hadMeasures = old.some((n) => n.frequencyMin != null || n.frequencyMax != null);
+    measuresDropped = false;
+    if (old.length === next.length) {
+      next.forEach((n, i) => {
+        const o = old[i]!;
+        if (o.frequencyMin != null) n.frequencyMin = o.frequencyMin;
+        if (o.frequencyMax != null) n.frequencyMax = o.frequencyMax;
+      });
+    } else if (hadMeasures) {
+      measuresDropped = true;
+    }
+    tuning = next;
   }
 
   /** Loads the selected plan: dimensions, its key and the generated target tuning. */
@@ -175,6 +195,7 @@
         </select>
       </label>
     </div>
+    {#if measuresDropped}<p class="warning" role="status">{t.measuresDropped}</p>{/if}
     <p>{t.tuningSource(keyText(keyMidi), t.temperaments[temperament])} {t.keyChangeNote}</p>
     <p class="warning">
       {t.airNote(

@@ -4,7 +4,7 @@ Date : 14/12/2026. Source : `docs/plan.md` (phase 6 : relecture, README, publica
 
 | # | Tâche | Niveau | Agent (modèle) | Fichiers | Critère | État |
 |---|---|---|---|---|---|---|
-| 1 | Réponses E1 à E8 appliquées ; E8 option 2 si retenue : mesures dans le projet JSON v2 (lecture v1 gardée), tableau rempli depuis fmin/fmax d'un accord XML | moyen | porteur (sonnet) puis schemas (sonnet) | `src/engine/design/project.ts`, `src/ui/CalibratePanel.svelte`, `tests/` | Aller-retour JSON v1 et v2 ; import de `Optimized-D-tuning.xml` remplit les mesures | faite (`phase6-mesures.md`) ; 688 tests ; enregistrement v2 avec mesure vérifié au navigateur |
+| 1 | Réponses E1 à E8 appliquées ; E8 option 2 si retenue : mesures dans le projet JSON v2 (lecture v1 gardée), tableau rempli depuis fmin/fmax d'un accord XML | moyen | porteur (sonnet) puis schemas (sonnet) | `src/engine/design/project.ts`, `src/ui/CalibratePanel.svelte`, `tests/` | Aller-retour JSON v1 et v2 ; import de `Optimized-D-tuning.xml` remplit les mesures | faite (`phase6-mesures.md`) ; 688 tests ; enregistrement v2 avec mesure vérifié au navigateur ; relu (0 bloquant), corrections vérifiées au navigateur (mesures gardées au changement de tempérament, Appliquer reste actif après une mesure, import XML remplit le tableau) |
 | 2 | Remarques de `phase5-relecture.md` : R9, R10 (supprimer l'effet des bornes), R11, R12 (messages moteur traduits), R13, R4 (libellé) | moyen | schemas (sonnet) | `src/ui/OptimizePanel.svelte`, `CalibratePanel.svelte`, `i18n.ts`, `src/engine/design/calibrate.ts` (commentaires) | Check et tests verts ; R10 et R11 vérifiés au navigateur | faite (`phase6-relecture-ui.md`) ; R10, R11 vérifiés au navigateur par la session principale ; R9, R13 par lecture ; R12 par codes `RunError` |
 | 3 | `LICENSE`, `NOTICE`, `licenses/` livrés dans `dist` ; licence de chaque dépendance livrée vérifiée | faible | porteur (sonnet, effort bas) | `vite.config.ts`, `licenses/`, `docs/licences.md` | `npm run build` produit les trois ; liste des dépendances et licences | faite (`docs/licences.md`), sondée : seuls svelte, clsx, esm-env (MIT) dans le bundle |
 | 4 | README à jour : but, état, usage, limites (valeurs provisoires), crédits WIDesigner, licence ; FR puis EN | faible | porteur (sonnet, effort bas) | `README.md` | Aucun chiffre ni cote inventés ; renvois vers `docs/` | faite, relue |
@@ -17,6 +17,8 @@ Date : 14/12/2026. Source : `docs/plan.md` (phase 6 : relecture, README, publica
 - E1 à E8, A2, A6, FastMath, valeurs supposées : décidés le 14/12/2026 (`docs/questions.md`).
 - B1 (`phase6-relecture.md`) : pied de page licence + lien vers le dépôt, avant publication. L'URL contient l'identifiant GitHub : accord de l'utilisateur.
 - Après publication : R6 (trier les trous à l'import, fidèle au Java), R6 de la phase 6 (`vite.config.ts`, chemin absolu), E6 et E7 option 2.
+- Import d'un accord XML : une note sans mesure dans le fichier garde l'ancienne mesure de même indice (règle de la tâche 1). À revoir si cela surprend.
+- Pas de test automatique pour la reprise des mesures par indice ni pour la clé de péremption de l'optimisation.
 - Le relecteur n'a pas d'outil d'écriture : la session principale recopie son rapport.
 - R5 (XML mal formé accepté, CR LF), R6 (trous non triés à l'import), R8 (origine « calcul » d'une valeur issue d'une hypothèse) : à trancher en tâche 6.
 - Écriture XML non relue par WIDesigner (exige d'exécuter le Java : faisable, phase 2 l'a fait).

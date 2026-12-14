@@ -10,5 +10,8 @@ Date : 14/12/2026. Décision E8 (option 2). Aucun chiffre nouveau.
 
 ## Limites
 - Le `frequencyMin/Max` d'un accord sert aussi de plage cible pour l'optimisation ; mesures et plages cible partagent donc les mêmes champs, comme dans le Java.
-- Régénérer l'accord (changement de tonalité) efface les mesures. Pas vérifié dans le navigateur.
+- Changer de tonalité, de tempérament ou de plan, ou importer un accord sans fmin/fmax : les mesures sont reprises par indice si le nombre de notes ne change pas ; sinon effacées avec un message (`measuresDropped`, FR/EN).
+- `OptimizePanel.svelte` : la clé de péremption ignore fmin/fmax des notes ayant une fréquence (le Java n'utilise fmax que sans fréquence).
+- `CalibratePanel.svelte` : une saisie partielle invalide (« 1e ») ne vide plus le champ.
+- Navigateur : l'enregistrement v2 d'une mesure a été vérifié par la session principale.
 - `npm run check` 0 erreur ; `npm test` 688 réussis, 1 ignoré.

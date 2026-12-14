@@ -67,6 +67,8 @@
     const note = tuning[i];
     if (note === undefined) return;
     const raw = event.currentTarget.value.trim();
+    // A partial entry such as "1e" reads as '' in a number input: keep the stored value then.
+    if (raw === '' && !event.currentTarget.validity.valid) return;
     const value = raw === '' ? null : Number(raw);
     const v = value !== null && Number.isFinite(value) ? value : null;
     if (side === 'fmin') note.frequencyMin = v;

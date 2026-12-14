@@ -229,13 +229,27 @@
     if (read === null) return;
     try {
       const imported = importTuningXml(read.text);
-      tuning = imported.notes.map(copyNote);
+      // Measured limits already in the table are kept (by index, same note count) for notes the
+      // file gives no fmin/fmax for; with another note count they are dropped and flagged.
+      const old = plain(tuning);
+      const hadMeasures = old.some((n) => n.frequencyMin != null || n.frequencyMax != null);
+      const sameCount = old.length === imported.notes.length;
+      tuning = imported.notes.map((n, i) => {
+        const c = copyNote(n);
+        const o = old[i];
+        if (sameCount && o !== undefined && c.frequencyMin == null && c.frequencyMax == null) {
+          if (o.frequencyMin != null) c.frequencyMin = o.frequencyMin;
+          if (o.frequencyMax != null) c.frequencyMax = o.frequencyMax;
+        }
+        return c;
+      });
       onloaded();
-      const text = t.xmlImportedTuning(read.file, String(imported.notes.length));
+      const dropped = hadMeasures && !sameCount ? ` ${t.measuresDropped}` : '';
+      const text = t.xmlImportedTuning(read.file, String(imported.notes.length)) + dropped;
       const holes = whistle.holes.length;
       notice =
-        imported.numberOfHoles !== holes
-          ? { kind: 'warn', text: `${text} ${t.xmlTuningHoles(String(imported.numberOfHoles), String(holes))}`, lost: imported.lost }
+        imported.numberOfHoles !== holes || dropped !== ''
+          ? { kind: 'warn', text: imported.numberOfHoles !== holes ? `${text} ${t.xmlTuningHoles(String(imported.numberOfHoles), String(holes))}` : text, lost: imported.lost }
           : { kind: 'ok', text, lost: imported.lost };
     } catch (e) {
       notice = { kind: 'error', text: describe(e) };
