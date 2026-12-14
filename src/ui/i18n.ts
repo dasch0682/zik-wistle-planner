@@ -25,6 +25,9 @@ export interface Messages {
   locale: string;
   title: string;
   subtitle: string;
+  footerLicence: string;
+  footerSource: string;
+  footerLicenceText: string;
   reset: string;
   print: string;
   dimensions: string;
@@ -239,6 +242,9 @@ const fr: Messages = {
   locale: 'fr-FR',
   title: 'Planificateur de whistle',
   subtitle: 'Low whistles en RÉ et en DO, plans publiés par Guido Gonzato (« The Low-Tech Whistle »)',
+  footerLicence: 'Logiciel libre sous licence GNU GPL version 3 ou ultérieure, sans aucune garantie. Calcul porté de WIDesigner.',
+  footerSource: 'Code source',
+  footerLicenceText: 'Texte de la licence',
   reset: 'Revenir au plan',
   print: 'Imprimer',
   dimensions: 'Cotes (mm)',
@@ -532,6 +538,9 @@ const en: Messages = {
   locale: 'en-GB',
   title: 'Whistle planner',
   subtitle: 'Low D and low C whistles, plans published by Guido Gonzato (“The Low-Tech Whistle”)',
+  footerLicence: 'Free software under the GNU GPL version 3 or later, with no warranty. Calculation ported from WIDesigner.',
+  footerSource: 'Source code',
+  footerLicenceText: 'Licence text',
   reset: 'Back to the plan',
   print: 'Print',
   dimensions: 'Dimensions (mm)',

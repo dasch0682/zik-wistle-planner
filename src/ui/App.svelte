@@ -54,6 +54,8 @@
   let version = $state(0);
 
   const t = $derived(MESSAGES[lang]);
+  /** Where the corresponding source is offered (GPL 3, section 6). */
+  const SOURCE_URL = 'https://github.com/dasch0682/zik-wistle-planner';
   const result = $derived.by((): { notes: PredictedNote[]; issues: Issue[]; failed: boolean } => {
     try {
       return { notes: predictTuning(toDesign(whistle, tuning), air, blowingLevel), issues: [], failed: false };
@@ -296,7 +298,25 @@
   </section>
 </main>
 
+<footer>
+  <p>
+    {t.footerLicence}
+    <a href={SOURCE_URL}>{t.footerSource}</a> ·
+    <a href="./LICENSE">{t.footerLicenceText}</a> ·
+    <a href="https://github.com/edwardkort/WWIDesigner">WIDesigner</a>
+  </p>
+</footer>
+
 <style>
+  footer {
+    margin-top: 2rem;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  footer a {
+    color: inherit;
+  }
   :global(:root) {
     --paper: #fff;
     --ink: #111;
@@ -402,6 +422,7 @@
       display: none;
     }
     :global(html[data-print='template']) header,
+    :global(html[data-print='template']) footer,
     :global(html[data-print='template']) main > section:not(.template-section),
     :global(html[data-print='template']) .template-section > :not(:global(.sheets)) {
       display: none;

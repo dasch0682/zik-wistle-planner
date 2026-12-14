@@ -61,8 +61,8 @@ Découpage et état : `docs/taches/phase5-plan.md`. Faites : tâche 1 (XML, `doc
 ## Phase 6 : en cours
 - Découpage, niveaux et état : `docs/taches/phase6-plan.md`. Règle d'orchestration : `CLAUDE.md`, section Orchestration.
 - E1 à E8 décidées le 14/12/2026 (recommandations retenues, `docs/questions.md`). Tâche 1 (E8) faite.
-- Relecture finale faite (`docs/taches/phase6-relecture.md`) : B1 (lien vers le source dans l'application) bloque la publication.
+- Relecture finale faite (`docs/taches/phase6-relecture.md`) : B1 corrigé (pied de page avec lien vers le source). Plus rien ne bloque la publication côté licence.
 - Tâches 2, 3, 4 faites et commitées. Suivante : tâche 5 (vérifications hors Chromium).
 
 ## Prochaine étape
-Suivre `docs/taches/phase6-plan.md`. Appliquer E1 à E8 dès réception. Push et publication : accord de l'utilisateur.
+Phase 6 : tâches 1 à 6 faites. Restent les tâches 7 (push, CI, fusion dans `main`) et 8 (publication), sur accord de l'utilisateur.

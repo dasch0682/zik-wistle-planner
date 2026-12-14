@@ -15,7 +15,7 @@ Date : 14/12/2026. Source : `docs/plan.md` (phase 6 : relecture, README, publica
 
 ## À réviser
 - E1 à E8, A2, A6, FastMath, valeurs supposées : décidés le 14/12/2026 (`docs/questions.md`).
-- B1 (`phase6-relecture.md`) : pied de page licence + lien vers le dépôt, avant publication. L'URL contient l'identifiant GitHub : accord de l'utilisateur.
+- B1 (`phase6-relecture.md`) : fait le 14/12/2026 avec l'accord de l'utilisateur. Pied de page FR/EN (licence, lien vers le dépôt, `LICENSE`, WIDesigner) ; URL du dépôt dans `NOTICE`. Vérifié sur le build.
 - Après publication : R6 (trier les trous à l'import, fidèle au Java), R6 de la phase 6 (`vite.config.ts`, chemin absolu), E6 et E7 option 2.
 - Import d'un accord XML : une note sans mesure dans le fichier garde l'ancienne mesure de même indice (règle de la tâche 1). À revoir si cela surprend.
 - Pas de test automatique pour la reprise des mesures par indice ni pour la clé de péremption de l'optimisation.
