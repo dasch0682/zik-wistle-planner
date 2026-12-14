@@ -147,13 +147,13 @@
   function apply(): void {
     if (result === null || !result.succeeded || stale) return;
     previous = { windowHeight: copy(whistle.windowHeight), beta: copy(whistle.beta) };
-    // Only the parameters the chosen calibrator fits are written. No "measured" origin exists in
-    // the engine (Origin = plan | hypothese | saisie | calcul): the fitted values are "calcul".
+    // Only the parameters the chosen calibrator fits are written. They get the origin
+    // "calibration": computed from the measured frequencies, not measured themselves.
     const set = (dim: Dim, value: number, factor: number): void => {
       const v = Math.round(value * factor) / factor;
       if (v === dim.value) return;
       dim.value = v;
-      dim.origin = 'calcul';
+      dim.origin = 'calibration';
       delete dim.caveat;
     };
     if (mode !== 'beta') set(whistle.windowHeight, result.windowHeight, ROUND_HEIGHT);

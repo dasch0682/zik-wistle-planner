@@ -4,8 +4,11 @@
 import type { Design, TargetNote } from './design.ts';
 import { PROVISIONAL_DIMENSIONS as provisional } from './provisional.ts';
 
-/** Where a value comes from: published plan, assumption, user input, computation. */
-export type Origin = 'plan' | 'hypothese' | 'saisie' | 'calcul';
+/**
+ * Where a value comes from: published plan, assumption, user input, computation, or
+ * calibration (computed from measured frequencies).
+ */
+export type Origin = 'plan' | 'hypothese' | 'saisie' | 'calcul' | 'calibration';
 
 /** A value that rests on our reading of the plan. */
 export type Caveat = 'windowLengthReading' | 'windowWidthReading';

@@ -53,4 +53,8 @@
   .saisie {
     font-weight: bold;
   }
+  .calibration {
+    border: 3px double var(--ink);
+    font-weight: bold;
+  }
 </style>

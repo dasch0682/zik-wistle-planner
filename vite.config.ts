@@ -1,20 +1,23 @@
 import { cpSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig, type Plugin } from 'vite';
 
 // Ship the license files next to the application (GPL, NOTICE, third-party texts).
 function copyLicenses(): Plugin {
-  let outDir = 'dist';
+  let root = '';
+  let outDir = '';
   return {
     name: 'copy-licenses',
     apply: 'build',
     configResolved(config) {
-      outDir = config.build.outDir;
+      root = config.root;
+      outDir = resolve(root, config.build.outDir);
     },
     closeBundle() {
-      cpSync('LICENSE', `${outDir}/LICENSE`);
-      cpSync('NOTICE', `${outDir}/NOTICE`);
-      cpSync('licenses', `${outDir}/licenses`, { recursive: true });
+      cpSync(resolve(root, 'LICENSE'), resolve(outDir, 'LICENSE'));
+      cpSync(resolve(root, 'NOTICE'), resolve(outDir, 'NOTICE'));
+      cpSync(resolve(root, 'licenses'), resolve(outDir, 'licenses'), { recursive: true });
     },
   };
 }

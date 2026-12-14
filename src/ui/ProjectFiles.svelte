@@ -1,10 +1,7 @@
 <!-- Project file (JSON) and WIDesigner XML: save, open, export, import. SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
   import type { TargetNote } from '../engine/design/design.ts';
-  import { defaultHoleBounds, type HoleOptimizerMode } from '../engine/design/optimize.ts';
   import { parseProject, ProjectError, serializeProject, type Project } from '../engine/design/project.ts';
-  import type { Air } from '../engine/design/provisional.ts';
-  import type { Temperament } from '../engine/design/targetTuning.ts';
   import type { WhistleDimensions } from '../engine/design/whistle.ts';
   import {
     exportInstrumentXml,
@@ -14,36 +11,26 @@
     WhistleXmlError,
     type LostCode,
   } from '../engine/design/whistleXml.ts';
-  import type { WhistleBoundProfile, WhistleBounds } from '../engine/optimization/whistleDefaults.ts';
   import type { Messages } from './i18n.ts';
   import type { EditableNote } from './TuningTable.svelte';
 
   let {
     name = $bindable(),
     whistle = $bindable(),
-    keyMidi = $bindable(),
-    temperament = $bindable(),
     tuning = $bindable(),
-    air = $bindable(),
-    blowingLevel = $bindable(),
-    optMode = $bindable(),
-    optBounds = $bindable(),
-    optProfile = $bindable(),
+    currentProject,
+    onopen,
     t,
     onloaded,
   }: {
     name: string;
     whistle: WhistleDimensions;
-    keyMidi: number;
-    temperament: Temperament;
     tuning: EditableNote[];
-    air: Air;
-    blowingLevel: number;
-    optMode: HoleOptimizerMode;
-    optBounds: WhistleBounds;
-    optProfile: WhistleBoundProfile;
+    currentProject: () => Project;
+    /** Replaces the state by an opened project; true when its bounds did not fit. */
+    onopen: (project: Project) => boolean;
     t: Messages;
-    /** Called after a load replaced the state, so that the fields are re-created. */
+    /** Called after an XML import replaced the state, so that the fields are re-created. */
     onloaded: () => void;
   } = $props();
 
@@ -101,25 +88,6 @@
   /** File-name stem from the project name: letters, digits, dash, underscore. */
   const stem = (): string => name.trim().replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'whistle';
 
-  const sameBounds = (a: WhistleBounds, b: WhistleBounds): boolean =>
-    JSON.stringify(a) === JSON.stringify(b);
-
-  function currentProject(): Project {
-    const w = plain(whistle);
-    const defaults = defaultHoleBounds(optMode, w.holes.length, optProfile);
-    const bounds = plain(optBounds);
-    return {
-      name,
-      whistle: w,
-      key: { midi: keyMidi },
-      temperament,
-      tuning: plain(tuning),
-      air: plain(air),
-      blowingLevel,
-      optimization: { mode: optMode, profile: optProfile, bounds: sameBounds(bounds, defaults) ? null : bounds },
-    };
-  }
-
   function save(): void {
     try {
       const file = `${stem()}.json`;
@@ -149,27 +117,7 @@
     const read = await readFile(event);
     if (read === null) return;
     try {
-      const p = parseProject(read.text);
-      let bounds = p.optimization.bounds;
-      let ignored = false;
-      const count = p.whistle.holes.length;
-      const expected = defaultHoleBounds(p.optimization.mode, count, p.optimization.profile);
-      if (bounds === null) bounds = expected;
-      else if (bounds.lowerBound.length !== expected.lowerBound.length) {
-        bounds = expected;
-        ignored = true;
-      }
-      name = p.name;
-      whistle = p.whistle;
-      keyMidi = p.key.midi;
-      temperament = p.temperament;
-      tuning = p.tuning.map(copyNote);
-      air = p.air;
-      blowingLevel = p.blowingLevel;
-      optMode = p.optimization.mode;
-      optBounds = bounds;
-      optProfile = p.optimization.profile;
-      onloaded();
+      const ignored = onopen(parseProject(read.text));
       notice = ignored
         ? { kind: 'warn', text: `${t.projectOpened(read.file)} ${t.projectBoundsIgnored}` }
         : { kind: 'ok', text: t.projectOpened(read.file) };

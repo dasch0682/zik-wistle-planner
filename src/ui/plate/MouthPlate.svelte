@@ -69,7 +69,7 @@
     <text transform="translate({d.x - 4} {(d.y1 + d.y2) / 2}) rotate(-90)" text-anchor="middle">Ø {i === 0 ? t.boreShort : t.outerShort} {label(d.dim)}</text>
   {/each}
 
-  <text x="4" y={l.height - 8}>{t.originLegend}</text>
+  <text class="legend" x="4" y={l.height - 8}>{t.originLegend}</text>
 </svg>
 {#if caveats.length > 0}
   <ul class="caveats">
@@ -142,6 +142,10 @@
     color: var(--alert);
     max-width: 34rem;
     margin: 0.5rem auto;
+  }
+  /* Five marks must fit in the 380 units of the plate. */
+  .legend {
+    font-size: 10.5px;
   }
   @media print {
     text {

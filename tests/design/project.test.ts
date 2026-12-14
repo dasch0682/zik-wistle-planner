@@ -81,24 +81,31 @@ describe('project JSON', () => {
     expect(serializeProject(parseProject(text))).toBe(text);
   });
 
-  it('writes version 2 and keeps the measured limits (tuning fmin/fmax)', () => {
-    expect(PROJECT_VERSION).toBe(2);
+  it('writes version 3 and keeps the measured limits (tuning fmin/fmax)', () => {
+    expect(PROJECT_VERSION).toBe(3);
     const o = JSON.parse(serializeProject(sample()));
-    expect(o.version).toBe(2);
+    expect(o.version).toBe(3);
     expect(o.tuning[2].frequencyMin).toBe(280.5);
     expect(o.tuning[2].frequencyMax).toBe(290.25);
   });
 
-  it('reads version 1 and rewrites it as version 2 (v1 to v2, then v2 to v2)', () => {
-    const v1 = JSON.parse(serializeProject(sample()));
-    v1.version = 1;
-    const p1 = parseProject(JSON.stringify(v1));
+  it.each([1, 2])('reads version %i and rewrites it as version 3', (version) => {
+    const old = JSON.parse(serializeProject(sample()));
+    old.version = version;
+    const p1 = parseProject(JSON.stringify(old));
     expect(p1).toEqual(sample());
-    const text2 = serializeProject(p1);
-    expect(JSON.parse(text2).version).toBe(2);
-    const p2 = parseProject(text2);
-    expect(p2).toEqual(p1);
-    expect(serializeProject(p2)).toBe(text2);
+    const text3 = serializeProject(p1);
+    expect(JSON.parse(text3).version).toBe(3);
+    const p3 = parseProject(text3);
+    expect(p3).toEqual(p1);
+    expect(serializeProject(p3)).toBe(text3);
+  });
+
+  it('round-trips the calibration origin', () => {
+    const p = sample();
+    p.whistle.windowHeight.origin = 'calibration';
+    p.whistle.beta.origin = 'calibration';
+    expect(parseProject(serializeProject(p))).toEqual(p);
   });
 
   it('keeps the fmin/fmax of an imported tuning file (Optimized-D-tuning.xml) in the project', () => {
@@ -129,10 +136,10 @@ describe('project JSON', () => {
 
   it('rejects a missing or unknown version', () => {
     expect(codeOf(() => parseProject(edited((o) => delete o.version)))).toEqual({ code: 'versionMissing', path: 'version' });
-    expect(codeOf(() => parseProject(edited((o) => (o.version = 3))))).toEqual({
+    expect(codeOf(() => parseProject(edited((o) => (o.version = 4))))).toEqual({
       code: 'versionUnsupported',
       path: 'version',
-      detail: '3',
+      detail: '4',
     });
   });
 

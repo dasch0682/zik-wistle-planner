@@ -87,7 +87,7 @@
   <text x={right + 18} y={l.footY + 50}>{t.outerShort} Ø {label(whistle.outerDiameter)}</text>
 
   <text x="4" y={l.footY + 76}>{t.plugAt} {label(l.plug)}</text>
-  <text x="4" y={l.height - 8}>{t.originLegend}</text>
+  <text class="legend" x="4" y={l.height - 8}>{t.originLegend}</text>
 </svg>
 
 <style>
@@ -143,6 +143,10 @@
     paint-order: stroke;
     stroke: var(--paper);
     stroke-width: 3px;
+  }
+  /* Five marks must fit in the 380 units of the plate. */
+  .legend {
+    font-size: 10.5px;
   }
   @media print {
     svg {
