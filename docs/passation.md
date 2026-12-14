@@ -75,6 +75,6 @@ Phase 6 : tâches 1 à 6 faites. Tâche 7 : branche `phase-3-tranche` poussée l
 
 ## Phase 7 : lisibilité (en cours, 14/12/2026)
 - Plan, tickets U1 à U15, décisions D1 à D5 : `docs/taches/phase7-ux-plan.md`. Branche `ux-lisibilite` (depuis `main` 5172dd9).
-- Arrêt actuel : l'utilisateur valide le plan, tranche D1 à D5 et ajoute ses propres éléments.
+- D1 à D5 validées le 14/12/2026 (D3 : seuil d'écart non fixé, ne pas en inventer).
 - Suite : session d'orchestration neuve ; commencer par U3 et U13, puis U1, U2, U6, U5.
 - Serveur local : configuration `dev` de `.claude/launch.json` (http://localhost:5173).
