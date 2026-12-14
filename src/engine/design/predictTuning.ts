@@ -38,7 +38,8 @@ export class DesignError extends Error {
   }
 }
 
-function toInstrument(design: Design): Instrument {
+// Modified 2026-12-14: exported for the optimization and calibration facades.
+export function toInstrument(design: Design): Instrument {
   const instrument = new Instrument();
   instrument.setLengthType('MM');
 
@@ -66,7 +67,7 @@ function toInstrument(design: Design): Instrument {
   return instrument;
 }
 
-function toTuning(design: Design): Tuning {
+export function toTuning(design: Design): Tuning {
   const tuning = new Tuning();
   tuning.setNumberOfHoles(design.holes.length);
   for (const target of design.tuning) {

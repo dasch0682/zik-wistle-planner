@@ -416,3 +416,17 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 **Recommandation.** Option 1 : un fichier ouvert puis enregistré reste lisible par WIDesigner sans perte.
 
 **Pour trancher.** Votre choix.
+
+## E. Phase 5 (interface)
+
+### E1. Comment annuler une optimisation lancée dans un Web Worker ?
+
+**Contexte.** L'optimisation tourne dans un Web Worker pour ne pas figer la page. L'utilisateur doit pouvoir l'arrêter.
+
+**Ce que dit le code.** Le calcul est synchrone (`src/engine/design/optimize.ts`, rappel `shouldCancel`). Un message envoyé au Worker n'est lu qu'après la fin du calcul. Le Java n'a pas ce problème (fil Swing séparé).
+
+**Options.**
+1. `worker.terminate()` puis recréer le Worker. Simple. Le résultat partiel est perdu.
+2. Drapeau dans un `SharedArrayBuffer` lu par `shouldCancel`. Garde le meilleur point courant. Exige les en-têtes COOP/COEP chez l'hébergeur.
+
+**Recommandation.** Option 1 pour la v1. Valeur provisoire appliquée (14/12/2026).
