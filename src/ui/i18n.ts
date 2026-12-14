@@ -78,6 +78,8 @@ export interface Messages {
   issues: Record<IssueCode, string>;
   calculationFailed: string;
   plateTitle: string;
+  /** Shown once on screen, and on each printed plate. */
+  diagramNote: string;
   plateNote: string;
   blade: string;
   windowWidthShort: string;
@@ -323,7 +325,8 @@ const fr: Messages = {
   },
   calculationFailed: 'Le calcul a échoué pour ces cotes.',
   plateTitle: 'Planche : corps et trous',
-  plateNote: 'Tube vu de dessus. Cotes en mm. Schéma, pas un gabarit 1:1.',
+  diagramNote: 'Cotes en mm. Schéma, pas un gabarit 1:1.',
+  plateNote: 'Tube vu de dessus.',
   blade: 'biseau',
   windowWidthShort: 'larg.',
   windowLengthShort: 'long.',
@@ -332,16 +335,16 @@ const fr: Messages = {
   plugToFoot: 'Total bouchon-pied',
   plugAt: 'Bouchon à',
   overviewTitle: "Planche : vue d'ensemble",
-  overviewNote: 'Whistle entier, bec en haut. Cotes principales en mm. Schéma, pas un gabarit 1:1.',
+  overviewNote: 'Whistle entier, bec en haut. Cotes principales.',
   beakNotModelled: 'bec : non modélisé',
   windwayShort: "canal d'air",
   bladeToFoot: 'Biseau-pied',
   footLabel: 'pied',
   mouthTitle: 'Planche : bec en coupe',
   mouthNote:
-    "Coupe longitudinale, amont à gauche, origine 0 au biseau. Le bec (bouchon compris) n'est pas modélisé ; la position verticale du canal dans le tube n'est pas dans le modèle. Schéma, pas un gabarit 1:1.",
+    "Coupe longitudinale, amont à gauche, origine 0 au biseau. Le bec (bouchon compris) n'est pas modélisé ; la position verticale du canal dans le tube n'est pas dans le modèle.",
   windowTitle: "Planche : fenêtre et canal d'air",
-  windowNote: "Fenêtre vue de dessus, canal d'air en coupe transversale. Cotes en mm. Schéma, pas un gabarit 1:1.",
+  windowNote: "Fenêtre vue de dessus, canal d'air en coupe transversale.",
   topView: 'Vue de dessus',
   crossSection: "Coupe transversale du canal d'air",
   plugFace: 'face du bouchon',
@@ -352,7 +355,7 @@ const fr: Messages = {
   windowHeightNote: (v) => `Hauteur de fenêtre ${v} : paramètre de calcul, non dessiné.`,
   stepsTitle: 'Planche : découpes et perçage par étape',
   stepsNote:
-    "Quatre étapes dans l'ordre de fabrication. Toutes les cotes sont mesurées depuis le biseau (0), en mm. Les étapes 2 et 3 sont agrandies. Schéma, pas un gabarit 1:1.",
+    "Quatre étapes dans l'ordre de fabrication. Toutes les cotes sont mesurées depuis le biseau (0). Les étapes 2 et 3 sont agrandies.",
   stepCut: 'Couper le tube à longueur',
   stepWindow: 'Découper la fenêtre',
   stepPlug: 'Placer le bouchon',
@@ -620,7 +623,8 @@ const en: Messages = {
   },
   calculationFailed: 'The calculation failed for these dimensions.',
   plateTitle: 'Plate: body and holes',
-  plateNote: 'Tube seen from above. Dimensions in mm. A diagram, not a 1:1 template.',
+  diagramNote: 'Dimensions in mm. A diagram, not a 1:1 template.',
+  plateNote: 'Tube seen from above.',
   blade: 'blade',
   windowWidthShort: 'width',
   windowLengthShort: 'length',
@@ -629,16 +633,16 @@ const en: Messages = {
   plugToFoot: 'Plug-to-foot total',
   plugAt: 'Plug at',
   overviewTitle: 'Plate: overview',
-  overviewNote: 'Whole whistle, beak at the top. Main dimensions in mm. A diagram, not a 1:1 template.',
+  overviewNote: 'Whole whistle, beak at the top. Main dimensions.',
   beakNotModelled: 'beak: not modelled',
   windwayShort: 'windway',
   bladeToFoot: 'Blade to foot',
   footLabel: 'foot',
   mouthTitle: 'Plate: beak in section',
   mouthNote:
-    'Longitudinal section, upstream on the left, origin 0 at the blade. The beak (plug included) is not modelled; the vertical position of the windway in the tube is not in the model. A diagram, not a 1:1 template.',
+    'Longitudinal section, upstream on the left, origin 0 at the blade. The beak (plug included) is not modelled; the vertical position of the windway in the tube is not in the model.',
   windowTitle: 'Plate: window and windway',
-  windowNote: 'Window seen from above, windway in cross-section. Dimensions in mm. A diagram, not a 1:1 template.',
+  windowNote: 'Window seen from above, windway in cross-section.',
   topView: 'Top view',
   crossSection: 'Windway cross-section',
   plugFace: 'plug face',
@@ -649,7 +653,7 @@ const en: Messages = {
   windowHeightNote: (v) => `Window height ${v}: a calculation parameter, not drawn.`,
   stepsTitle: 'Plate: cuts and drilling by step',
   stepsNote:
-    'Four steps in making order. All dimensions are measured from the blade (0), in mm. Steps 2 and 3 are enlarged. A diagram, not a 1:1 template.',
+    'Four steps in making order. All dimensions are measured from the blade (0). Steps 2 and 3 are enlarged.',
   stepCut: 'Cut the tube to length',
   stepWindow: 'Cut the window',
   stepPlug: 'Place the plug',

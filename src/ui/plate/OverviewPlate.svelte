@@ -87,7 +87,7 @@
   <text x={right + 18} y={l.footY + 50}>{t.outerShort} Ø {label(whistle.outerDiameter)}</text>
 
   <text x="4" y={l.footY + 76}>{t.plugAt} {label(l.plug)}</text>
-  <text class="legend" x="4" y={l.height - 8}>{t.originLegend}</text>
+  <text class="legend print-only" x="4" y={l.height - 8}>{t.originLegend}</text>
 </svg>
 
 <style>

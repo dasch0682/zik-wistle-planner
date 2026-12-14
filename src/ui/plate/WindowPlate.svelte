@@ -61,14 +61,14 @@
     <text x={s.cx} y={d.y - 4} text-anchor="middle">Ø {i === 0 ? t.boreShort : t.outerShort} {label(d.dim)}</text>
   {/each}
 
-  <text class="legend" x="4" y={l.height - 8}>{t.originLegend}</text>
+  <text class="legend print-only" x="4" y={l.height - 8}>{t.originLegend}</text>
 </svg>
 {#if caveats.length > 0}
-  <ul class="caveats">
+  <ul class="caveats print-only">
     {#each caveats as c (c)}<li>{c}</li>{/each}
   </ul>
 {/if}
-<p class="caveats">{t.windowHeightNote(label(whistle.windowHeight))}</p>
+<p class="caveats print-only">{t.windowHeightNote(label(whistle.windowHeight))}</p>
 
 <style>
   svg {

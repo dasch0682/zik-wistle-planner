@@ -45,7 +45,7 @@
         <text class="head" x="10" y="14">{t.templateTitle} · {t.templatePage(p.number, p.count)}</text>
         <text x="10" y="19">{t.templateInstruction}</text>
         <text x="10" y="23">{t.templateAssembly(p.count, num(l.overlap))}</text>
-        <text x="10" y="27">{t.originLegend} · {t.templateFromBlade}</text>
+        <text x="10" y="27"><tspan class="print-only">{t.originLegend} · </tspan>{t.templateFromBlade}</text>
         <text x={l.strip.axisX} y="32" text-anchor="middle">
           {t.templateWrap(label(l.outerDiameter), `${label(l.perimeter, 1)}`)}
         </text>
@@ -121,7 +121,7 @@
       <text class="tiny" x={l.strip.axisX} y={AREA_TOP + AREA_HEIGHT + 4} text-anchor="middle">{t.templateAxis}</text>
 
       {#if p.number === 1 && (l.window.length.caveat || l.window.width.caveat)}
-        <text class="tiny" x="10" y={AREA_TOP + AREA_HEIGHT + 8}>* {t.caveats[l.window.length.caveat ?? l.window.width.caveat!]}</text>
+        <text class="tiny print-only" x="10" y={AREA_TOP + AREA_HEIGHT + 8}>* {t.caveats[l.window.length.caveat ?? l.window.width.caveat!]}</text>
       {/if}
 
       <!-- 100 mm ruler: check it after printing. -->

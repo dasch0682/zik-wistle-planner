@@ -95,7 +95,7 @@
   <text x="4" y={l.footY + 28}>{t.plugToFoot}</text>
   <text x="4" y={l.footY + 44}>{label(l.total)}</text>
   <text x="4" y={l.footY + 60}>{t.plugAt} {label(plug)}</text>
-  <text class="legend" x="4" y={l.height - 8}>{t.originLegend}</text>
+  <text class="legend print-only" x="4" y={l.height - 8}>{t.originLegend}</text>
 </svg>
 
 <style>

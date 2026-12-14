@@ -79,10 +79,10 @@
   {/each}
   <path class="thin" d="M{l.holes.bladeX} {l.holes.tube.y + l.holes.tube.height} V{l.holes.holes.at(-1)?.position.y ?? 0}" />
 
-  <text class="legend" x="4" y={l.legendY}>{t.originLegend}</text>
+  <text class="legend print-only" x="4" y={l.legendY}>{t.originLegend}</text>
 </svg>
 <p class="caveats">{t.stepsHoleOrder}</p>
-<p class="caveats">{t.windowHeightNote(label(whistle.windowHeight))}</p>
+<p class="caveats print-only">{t.windowHeightNote(label(whistle.windowHeight))}</p>
 
 <style>
   svg {

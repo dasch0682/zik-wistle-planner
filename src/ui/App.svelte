@@ -309,9 +309,20 @@
     </div>
   </section>
 
+  <!-- Notes common to all plates: once on screen. Each printed plate carries its own copy. -->
+  <div class="plate-notes">
+    <p>{t.diagramNote}</p>
+    <p class="muted">{t.originLegend}</p>
+    {#if valid}
+      <p class="warning">
+        {t.windowHeightNote(`${formatNumber(whistle.windowHeight.value, t.locale)} ${t.originMark[whistle.windowHeight.origin]}`)}
+      </p>
+    {/if}
+  </div>
+
   <section class="plate">
     <h2>{t.overviewTitle}</h2>
-    <p>{t.overviewNote}</p>
+    <p>{t.overviewNote} <span class="print-only">{t.diagramNote}</span></p>
     {#if valid}
       <OverviewPlate {whistle} {t} />
     {/if}
@@ -319,7 +330,7 @@
 
   <section class="plate">
     <h2>{t.mouthTitle}</h2>
-    <p>{t.mouthNote}</p>
+    <p>{t.mouthNote} <span class="print-only">{t.diagramNote}</span></p>
     {#if valid}
       <MouthPlate {whistle} {t} />
     {/if}
@@ -327,7 +338,7 @@
 
   <section class="plate">
     <h2>{t.windowTitle}</h2>
-    <p>{t.windowNote}</p>
+    <p>{t.windowNote} <span class="print-only">{t.diagramNote}</span></p>
     {#if valid}
       <WindowPlate {whistle} {t} />
     {/if}
@@ -335,18 +346,15 @@
 
   <section class="plate">
     <h2>{t.plateTitle}</h2>
-    <p>{t.plateNote}</p>
+    <p>{t.plateNote} <span class="print-only">{t.diagramNote}</span></p>
     {#if valid}
       <BodyPlate {whistle} {t} />
-    {:else}
-      {#each result.issues as issue, i (i)}<p class="error">{t.issues[issue.code]}</p>{/each}
-      {#if result.failed}<p class="error">{t.calculationFailed}</p>{/if}
     {/if}
   </section>
 
   <section class="plate">
     <h2>{t.stepsTitle}</h2>
-    <p>{t.stepsNote}</p>
+    <p>{t.stepsNote} <span class="print-only">{t.diagramNote}</span></p>
     {#if valid}
       <StepsPlate {whistle} {t} />
     {/if}
@@ -460,6 +468,28 @@
   .error {
     color: var(--alert);
   }
+  .plate-notes {
+    grid-column: 1 / -1;
+  }
+  .plate-notes p {
+    margin: 0.25rem 0;
+  }
+  .muted {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  /* Mentions said once on screen but needed on each printed page. */
+  @media screen {
+    :global(.print-only) {
+      display: none;
+    }
+  }
+  /* Both panels carry the same notes: the second copy is dropped when the first one is shown. */
+  :global(.optimize:has(.stop-note) ~ .calibrate .stop-note),
+  :global(.optimize:has(.invalid-note) ~ .calibrate .invalid-note),
+  :global(.optimize:has(.norm-note) ~ .calibrate .norm-note) {
+    display: none;
+  }
   .error {
     font-weight: bold;
   }
@@ -478,6 +508,7 @@
       font-size: 10pt;
     }
     nav,
+    .plate-notes,
     .resume {
       display: none;
     }

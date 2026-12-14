@@ -26,7 +26,7 @@ Aucun au 14/12/2026. À ajouter ici s'ils arrivent en cours de phase.
 
 | # | Tâche | Niveau | Agent (modèle) | Fichiers | Critère | État |
 |---|---|---|---|---|---|---|
-| U1 | Une seule note par sujet : « Schéma, pas un gabarit 1:1 » (5×), « Interprétation… » (3×), « Hauteur de fenêtre … non dessiné » (3×), « Arrêter interrompt… » (2×), légende sous chaque planche | moyen | schemas (sonnet) | `src/ui/App.svelte`, `src/ui/plate/*.svelte`, `OptimizePanel.svelte`, `CalibratePanel.svelte`, `i18n.ts` | Chaque phrase n'apparaît qu'une fois dans le texte de la page (FR et EN) | à faire |
+| U1 | Une seule note par sujet : « Schéma, pas un gabarit 1:1 » (5×), « Interprétation… » (3×), « Hauteur de fenêtre … non dessiné » (3×), « Arrêter interrompt… » (2×), légende sous chaque planche | moyen | schemas (sonnet) | `src/ui/App.svelte`, `src/ui/plate/*.svelte`, `OptimizePanel.svelte`, `CalibratePanel.svelte`, `i18n.ts` | Chaque phrase n'apparaît qu'une fois dans le texte de la page (FR et EN) | fait |
 | U2 | Couleur d'alerte réservée aux points qui exigent une action (Ø ext. à mesurer, erreurs) ; air, ordre des trous, hauteur de fenêtre en texte neutre | faible | schemas (sonnet, effort bas) | `App.svelte`, `AirSettings.svelte`, `plate/StepsPlate.svelte` | Liste des éléments `.warning` restants, chacun justifié | à faire, après U1 |
 | U3 | Jargon retiré ou déplacé : « décision E1 », fippleFactor et alésage conique, mentions WIDesigner dans le corps (gardées au pied de page), « Beta (sans unité) » expliqué en une ligne | faible | porteur (sonnet, effort bas) | `i18n.ts`, `ProjectFiles.svelte`, `TuningTable.svelte` | Aucun identifiant interne visible ; crédits WIDesigner toujours présents (licence) | fait |
 | U4 | Marques d'origine selon D5 | moyen | schemas (sonnet) | `DimField.svelte`, `plate/*Layout.ts`, `plate/*.svelte`, `i18n.ts` | Champs et planches conformes à D5 ; tests des layouts à jour | à faire (D5 validée) |
@@ -48,3 +48,4 @@ Ordre prévu : U3 et U13 en parallèle (fichiers distincts), puis U1, U2, U6, U5
 - Non vérifié par l'analyse : affichage mobile, rendu de l'optimisation terminée.
 - U13 : le chiffre de graduation 420 est rogné en bas de la page 2 du gabarit (antérieur à U13).
 - U13 : la ligne des pages 2 et 3 réutilise « vérifier : 100 mm » au lieu de « règle 100 mm ».
+- U1 : pour U12, les titres « fenêtre » et « étapes » s'impriment sur une page sans leur dessin ; la page des étapes dessinées n'a pas la mention 1:1.
