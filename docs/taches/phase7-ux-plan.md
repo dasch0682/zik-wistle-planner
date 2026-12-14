@@ -20,7 +20,12 @@ D1 à D5 validées le 14/12/2026, telles que proposées ci-dessous. D3 : princip
 - D5 (U4) : marques d'origine. Proposition : ne marquer que H (hypothèse) et M (calibration) ; retirer P, S, C des champs et des planches.
 
 ## Éléments ajoutés par l'utilisateur
-Aucun au 14/12/2026. À ajouter ici s'ils arrivent en cours de phase.
+- 14/12/2026, objectif de la page (dit par l'utilisateur) :
+  1. modéliser des whistles ;
+  2. éventuellement, charger des modèles déjà testés et validés ;
+  3. par une boucle de retour entre instruments réels et modèle théorique, améliorer le modèle et offrir davantage de modèles validés expérimentalement.
+
+  L'interface ne doit pas laisser entendre que charger un plan est le seul objectif. Traitement (U16) : à décider après U14.
 
 ## Tâches
 
