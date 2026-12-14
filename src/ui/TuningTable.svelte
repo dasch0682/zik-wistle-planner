@@ -45,6 +45,23 @@
     return event.currentTarget.value.trim() === '' ? null : event.currentTarget.valueAsNumber;
   }
 
+  let weightRounded = $state(false);
+
+  /** Weight input: integer only (Java Integer, Tuning.xsd); a fractional entry is rounded and flagged. */
+  function weightChanged(note: EditableNote, event: Event & { currentTarget: HTMLInputElement }): void {
+    const value = numberOrNull(event);
+    if (value === null || !Number.isFinite(value)) {
+      note.optimizationWeight = null;
+      weightRounded = false;
+      event.currentTarget.value = '';
+      return;
+    }
+    const rounded = Math.round(value);
+    weightRounded = rounded !== value;
+    note.optimizationWeight = rounded;
+    event.currentTarget.value = String(rounded);
+  }
+
   const hz = (value: number | null): string => (value === null ? '–' : formatNumber(value, t.locale, 1));
   const signed = (value: number | null): string =>
     value === null ? '–' : `${value > 0 ? '+' : ''}${formatNumber(value, t.locale, 0)}`;
@@ -96,13 +113,13 @@
           <input
             class="weight"
             type="number"
-            step="any"
-            inputmode="decimal"
+            step="1"
+            inputmode="numeric"
             placeholder="1"
             value={note.optimizationWeight ?? ''}
             aria-label="{t.weight} {i + 1}"
             title={t.weightHelp}
-            onchange={(e) => (note.optimizationWeight = numberOrNull(e))}
+            onchange={(e) => weightChanged(note, e)}
           />
         </td>
         <td>
@@ -116,6 +133,7 @@
 </table>
 </div>
 <p class="add"><button type="button" onclick={addNote}>{t.addNote}</button></p>
+{#if weightRounded}<p class="rounded" role="alert">{t.weightInteger}</p>{/if}
 <p>{t.fingeringHelp} {t.targetHelp} {t.weightHelp} {#if valid}{t.noRangeCount(silent)}{/if}</p>
 
 <style>
@@ -154,6 +172,10 @@
   }
   .name {
     width: 3.75rem;
+  }
+  .rounded {
+    color: var(--warn, inherit);
+    font-weight: 600;
   }
   .weight {
     width: 3.5rem;

@@ -1,6 +1,6 @@
 # Passation
 
-État au 14/12/2026 (phase 5 en cours). À lire en premier dans une nouvelle session, avec `CLAUDE.md`.
+État au 14/12/2026 (phase 5 faite, en attente de validation). À lire en premier dans une nouvelle session, avec `CLAUDE.md`.
 
 ## Où en est le projet
 - Phases 0, 1, 2 faites. Phase 3 faite et validée le 14/12/2026. Phase 4 faite et validée le 14/12/2026, commitée.
@@ -40,7 +40,7 @@
 - Étape 33 (CMA-ES, DIRECT, lecteur XML des contraintes) : non faite.
 - Tests : 511 réussis, 1 ignoré (DIRECT), environ 40 s.
 
-## Phase 5 : en cours
+## Phase 5 : tâches 1 à 6
 Découpage et état : `docs/taches/phase5-plan.md`. Faites : tâche 1 (XML, `docs/taches/phase5-xml.md`), 2 (vue d'ensemble, `phase5-vue-ensemble.md`), 3 (bec et fenêtre, `phase5-bec-fenetre.md`), 4 (étapes, `phase5-etapes.md`), 5 (gabarit 1:1, `phase5-gabarit.md`), 6 (saisie complète, `phase5-saisie.md`). Tests : 603 réussis, 1 ignoré ; `npm run check` sans erreur. Tâches 1 à 5 commitées (417dfbc), tâche 6 commitée sur `phase-3-tranche`.
 - Tâche 6 : plans RÉ et DO, tonalité SOL3 à RÉ5, tempérament juste ou égal (accord généré depuis les données WIDesigner, `src/engine/design/targetTuning.ts`), doigtés et cibles éditables, air et niveau de souffle réglables. Nombre de trous fixe (6).
 - Serveur de développement : si le port 5173 est pris par une autre session, lancer `dev-alt` (5174).
@@ -48,11 +48,15 @@ Découpage et état : `docs/taches/phase5-plan.md`. Faites : tâche 1 (XML, `doc
 - Gabarit : impression sur papier réel et Firefox non vérifiés. Trou 5 du RÉ coupé au raccord des pages 2 et 3 (entier page 2).
 - A3 décidé le 14/12/2026 : profil de bornes `lowWhistle` (voir `docs/questions.md` A3), à utiliser dans l'interface (tâche 7).
 
-## Phase 5, suite (14/12/2026)
+## Phase 5 : faite le 14/12/2026, en attente de validation
+- Tâches 0 à 10 faites et commitées sur `phase-3-tranche` (rien poussé). État : `docs/taches/phase5-plan.md`.
 - Tâche 0 : `App.svelte` découpé (`TuningTable.svelte`, `AirSettings.svelte`).
-- Tâche 7a : façade moteur `src/engine/design/{study,optimize,calibrate}.ts`. Tâche 9a : `project.ts` (JSON v1), `whistleXml.ts`.
-- Tâche 7 : panneau d'optimisation, Web Worker, arrêt par `terminate()` (E1).
-- Questions nouvelles E1 à E5 dans `docs/questions.md`, valeurs provisoires appliquées.
+- 7a, 9a (moteur) : façade `src/engine/design/{study,optimize,calibrate}.ts` ; `project.ts` (JSON v1), `whistleXml.ts`.
+- 7, 8, 9 (interface) : `OptimizePanel.svelte`, `CalibratePanel.svelte` (Web Workers, arrêt par `terminate()`), `ProjectFiles.svelte`.
+- 10 : relecture `docs/taches/phase5-relecture.md`, aucun écart bloquant ; écarts 1, 2, 4 corrigés.
+- Tests : 678 réussis, 1 ignoré ; `npm run check` sans erreur.
+- Questions E1 à E8 dans `docs/questions.md`, valeurs provisoires appliquées, à faire valider.
+- Non vérifié : Firefox, Safari, impression papier, sélecteur de fichier réel, arrêt en cours de calibration, écriture XML relue par WIDesigner.
 
-## Prochaine étape (ancienne)
-Tâche 7 (optimisation des trous, profil de bornes `lowWhistle`, poids d'optimisation des notes), puis 8 et 9. Elles touchent toutes `App.svelte` et `i18n.ts` : une à la fois. `App.svelte` dépasse 500 lignes : envisager d'en sortir le tableau d'accord dans un composant avant la tâche 7.
+## Prochaine étape
+Validation de la phase 5 par l'utilisateur (questions E1 à E8). Puis phase 6 (`docs/plan.md`), en commençant par E8 si elle est retenue.

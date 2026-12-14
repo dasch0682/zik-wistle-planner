@@ -16,6 +16,6 @@ Date : 14/12/2026. Source du périmètre : `docs/plan.md` (périmètre, schémas
 | 8 | Calibration depuis des mesures | schemas | `src/ui/CalibratePanel.svelte`, `calibrateWorker.ts` | Fenêtre, beta, combinée | faite (`phase5-calibration.md`), combinée vérifiée au navigateur ; arrêt et modes seuls non vérifiés ; E6 |
 | 9a | Moteur : projet JSON, conversion XML WIDesigner | porteur | `src/engine/design/{project,whistleXml}.ts` | Allers-retours sans perte | faite (`phase5-projet.md`), sondée ; questions E2, E3 |
 | 9 | Enregistrer, exporter, importer (JSON, XML WIDesigner) | schemas | `src/ui/ProjectFiles.svelte` | Utilise la tâche 1 | faite (`phase5-fichiers.md`), allers-retours vérifiés au navigateur (sélecteur de fichier simulé) ; E2, E3, E7 |
-| 10 | Relecture de la phase | relecteur | — | Aucun écart bloquant | à faire |
+| 10 | Relecture de la phase | relecteur | — | Aucun écart bloquant | faite (`phase5-relecture.md`) : 0 bloquant ; écarts 1, 2, 4 corrigés ; écart 3 → E8 |
 
 Hors phase 5 : lecteur XML Constraints, CMA-ES, DIRECT (étape 33).

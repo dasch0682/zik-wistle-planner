@@ -500,3 +500,15 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 **Options.** 1. Rien (fichier JSON seulement). 2. Sauvegarde automatique et bouton « Reprendre le dernier projet » au démarrage.
 
 **Recommandation.** Option 2, après la v1. Valeur provisoire appliquée : option 1 (14/12/2026).
+
+### E8. Garder les mesures de calibration dans le projet ?
+
+**Contexte.** Relecture de la phase 5 (`docs/taches/phase5-relecture.md`, écart 3). Les fréquences mesurées saisies pour la calibration sont un état local du panneau.
+
+**Ce que dit le code.** `CalibratePanel.svelte` l. 47 et 60-64 : absentes du projet JSON (`src/engine/design/project.ts`, version 1). Les fmin/fmax d'un accord XML importé ne remplissent pas le tableau des mesures. Dans le Java, les mesures sont les fmin/fmax de l'accord (Tuning).
+
+**Options.**
+1. Rien : mesures à ressaisir.
+2. Ajouter les mesures au projet JSON (version 2, lecture de la version 1 gardée) et remplir le tableau depuis les fmin/fmax d'un accord XML importé.
+
+**Recommandation.** Option 2, au début de la phase suivante. Valeur provisoire : option 1 (14/12/2026), signalée par le texte du panneau.

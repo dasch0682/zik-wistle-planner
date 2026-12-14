@@ -175,6 +175,9 @@ export interface Messages {
   measuredMin: string;
   measuredMax: string;
   measuredNone: string;
+  measuredPositive: string;
+  weightInteger: string;
+  exportFailed: string;
   calibrateFailed: string;
   calibrateNotConverged: string;
   calibrateParams: string;
@@ -421,9 +424,12 @@ const fr: Messages = {
   calibrateBounds: (window, beta) => `Bornes du moteur : hauteur de fenêtre ${window} mm, beta ${beta}.`,
   measuresTitle: 'Fréquences mesurées',
   measuresHelp:
-    'En Hz, par note. Un champ vide = note non mesurée, ignorée. Les colonnes inutilisées par le choix ci-dessus sont grisées.',
+    'En Hz, par note. Champ vide : en mode « hauteur de fenêtre » ou « beta », la note est ignorée ; en mode combiné, une note sans aucune mesure est comparée à sa fréquence cible. Les colonnes inutilisées par le choix ci-dessus sont grisées.',
   measuredMin: 'Min. mesurée (Hz)',
   measuredMax: 'Max. mesurée (Hz)',
+  measuredPositive: 'Une fréquence mesurée doit être strictement positive (en Hz).',
+  weightInteger: 'Le poids doit être un entier : la valeur saisie a été arrondie.',
+  exportFailed: 'L’export ou l’enregistrement a échoué : les données ne peuvent pas être écrites.',
   measuredNone: 'Saisissez au moins une fréquence mesurée utile au choix ci-dessus.',
   calibrateFailed: 'La calibration a échoué.',
   calibrateNotConverged: 'Le calibrateur n’a pas abouti : valeurs inchangées.',
@@ -702,9 +708,12 @@ const en: Messages = {
   },
   calibrateBounds: (window, beta) => `Engine bounds: window height ${window} mm, beta ${beta}.`,
   measuresTitle: 'Measured frequencies',
-  measuresHelp: 'In Hz, per note. An empty field = note not measured, ignored. Columns the choice above does not use are greyed out.',
+  measuresHelp: 'In Hz, per note. Empty field: in "window height" or "beta" mode the note is ignored; in combined mode a note with no measure at all is compared with its target frequency. Columns the choice above does not use are greyed out.',
   measuredMin: 'Measured min. (Hz)',
   measuredMax: 'Measured max. (Hz)',
+  measuredPositive: 'A measured frequency must be strictly positive (in Hz).',
+  weightInteger: 'The weight must be an integer: the value entered was rounded.',
+  exportFailed: 'Export or save failed: the data cannot be written.',
   measuredNone: 'Enter at least one measured frequency that the choice above uses.',
   calibrateFailed: 'The calibration failed.',
   calibrateNotConverged: 'The calibrator did not succeed: values unchanged.',

@@ -78,6 +78,13 @@
     return t.fileUnknownError;
   }
 
+  /** Message for an error while writing a file (save or export); never the "not loaded" message. */
+  function describeWrite(e: unknown): string {
+    if (e instanceof ProjectError || e instanceof WhistleXmlError) return describe(e);
+    console.error(e);
+    return t.exportFailed;
+  }
+
   function download(file: string, text: string, type: string): void {
     const url = URL.createObjectURL(new Blob([text], { type }));
     const a = document.createElement('a');
@@ -117,7 +124,7 @@
       download(file, serializeProject(currentProject()), 'application/json');
       notice = { kind: 'ok', text: t.projectSaved(file) };
     } catch (e) {
-      notice = { kind: 'error', text: describe(e) };
+      notice = { kind: 'error', text: describeWrite(e) };
     }
   }
 
@@ -174,7 +181,7 @@
       download(file, exportInstrumentXml(plain(whistle), { name: name.trim() || 'whistle' }), 'application/xml');
       notice = { kind: 'ok', text: t.xmlExported(file) };
     } catch (e) {
-      notice = { kind: 'error', text: describe(e) };
+      notice = { kind: 'error', text: describeWrite(e) };
     }
   }
 
@@ -184,7 +191,7 @@
       download(file, exportTuningXml(plain(tuning), whistle.holes.length, { name: name.trim() || 'whistle' }), 'application/xml');
       notice = { kind: 'ok', text: t.xmlExported(file) };
     } catch (e) {
-      notice = { kind: 'error', text: describe(e) };
+      notice = { kind: 'error', text: describeWrite(e) };
     }
   }
 

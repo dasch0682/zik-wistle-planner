@@ -8,7 +8,9 @@
 //
 // Window height is fitted on the measured fmax (FmaxEvaluator), beta on the measured fmin
 // (FminEvaluator), both on fmin and fmax (FminmaxEvaluator). The measured frequencies
-// replace frequencyMin / frequencyMax of the design's notes; the target `frequency` is not used.
+// replace frequencyMin / frequencyMax of the design's notes. In window and beta modes a note without
+// measure gives no error. In combined mode (FminmaxEvaluator, as in Java) a note with neither fmin nor
+// fmax is compared with its target `frequency`.
 
 import type { Design } from './design.ts';
 import { predictTuning, type PredictedNote } from './predictTuning.ts';

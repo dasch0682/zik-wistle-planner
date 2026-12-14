@@ -221,7 +221,7 @@
   </div>
 </details>
 {#if !hasMeasure}<p class="warning">{t.measuredNone}</p>{/if}
-{#if measuresBad}<p class="error" role="alert">{t.measuredNone}</p>{/if}
+{#if measuresBad}<p class="error" role="alert">{t.measuredPositive}</p>{/if}
 
 <p class="actions">
   <button type="button" onclick={run} disabled={!valid || !hasMeasure || measuresBad || status === 'running'}>
