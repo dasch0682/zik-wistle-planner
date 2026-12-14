@@ -1,5 +1,6 @@
 // Tests of the JSON project format (src/engine/design/project.ts).
 // Written for zik-wistle-planner, created 2026-12-14. License: GPL-3.0-or-later.
+// Modified 2026-12-14: version 4 (selected plan).
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -27,6 +28,7 @@ function sample(): Project {
   whistle.windowHeight = { value: 3.25, origin: 'saisie' };
   return {
     name: 'Low D',
+    plan: 'D',
     whistle,
     key: { midi: 62 },
     temperament: 'just',
@@ -81,24 +83,29 @@ describe('project JSON', () => {
     expect(serializeProject(parseProject(text))).toBe(text);
   });
 
-  it('writes version 3 and keeps the measured limits (tuning fmin/fmax)', () => {
-    expect(PROJECT_VERSION).toBe(3);
+  it('writes version 4 with the plan, and keeps the measured limits (tuning fmin/fmax)', () => {
+    expect(PROJECT_VERSION).toBe(4);
     const o = JSON.parse(serializeProject(sample()));
-    expect(o.version).toBe(3);
+    expect(o.version).toBe(4);
+    expect(o.plan).toBe('D');
     expect(o.tuning[2].frequencyMin).toBe(280.5);
     expect(o.tuning[2].frequencyMax).toBe(290.25);
   });
 
-  it.each([1, 2])('reads version %i and rewrites it as version 3', (version) => {
+  it.each(['D', 'C', null] as const)('round-trips the plan %s', (plan) => {
+    expect(parseProject(serializeProject({ ...sample(), plan })).plan).toBe(plan);
+  });
+
+  it.each([1, 2, 3])('reads version %i (no plan) and rewrites it as version 4', (version) => {
     const old = JSON.parse(serializeProject(sample()));
     old.version = version;
-    const p1 = parseProject(JSON.stringify(old));
-    expect(p1).toEqual(sample());
-    const text3 = serializeProject(p1);
-    expect(JSON.parse(text3).version).toBe(3);
-    const p3 = parseProject(text3);
-    expect(p3).toEqual(p1);
-    expect(serializeProject(p3)).toBe(text3);
+    delete old.plan;
+    const read = parseProject(JSON.stringify(old));
+    expect(read).toEqual({ ...sample(), plan: null });
+    const text = serializeProject(read);
+    expect(JSON.parse(text).version).toBe(4);
+    expect(parseProject(text)).toEqual(read);
+    expect(serializeProject(parseProject(text))).toBe(text);
   });
 
   it('round-trips the calibration origin', () => {
@@ -136,10 +143,10 @@ describe('project JSON', () => {
 
   it('rejects a missing or unknown version', () => {
     expect(codeOf(() => parseProject(edited((o) => delete o.version)))).toEqual({ code: 'versionMissing', path: 'version' });
-    expect(codeOf(() => parseProject(edited((o) => (o.version = 4))))).toEqual({
+    expect(codeOf(() => parseProject(edited((o) => (o.version = 5))))).toEqual({
       code: 'versionUnsupported',
       path: 'version',
-      detail: '4',
+      detail: '5',
     });
   });
 
@@ -154,6 +161,8 @@ describe('project JSON', () => {
     ['level out of range', (o: any): void => { o.blowingLevel = 11; }, { code: 'fieldValue', path: 'blowingLevel', detail: '11' }],
     ['level not an integer', (o: any): void => { o.blowingLevel = 2.5; }, { code: 'fieldValue', path: 'blowingLevel', detail: 'integer' }],
     ['air missing', (o: any): void => { delete o.air.pressure; }, { code: 'fieldMissing', path: 'air.pressure' }],
+    ['plan missing', (o: any): void => { delete o.plan; }, { code: 'fieldMissing', path: 'plan' }],
+    ['unknown plan', (o: any): void => { o.plan = 'G'; }, { code: 'fieldValue', path: 'plan', detail: 'G' }],
     ['unknown temperament', (o: any): void => { o.temperament = 'meantone'; }, { code: 'fieldValue', path: 'temperament', detail: 'meantone' }],
     ['fingering not boolean', (o: any): void => { o.tuning[4].openHole[0] = 1; }, { code: 'fieldType', path: 'tuning[4].openHole[0]', detail: 'boolean' }],
     ['weight not integer', (o: any): void => { o.tuning[1].optimizationWeight = 1.5; }, { code: 'fieldValue', path: 'tuning[1].optimizationWeight', detail: 'integer' }],

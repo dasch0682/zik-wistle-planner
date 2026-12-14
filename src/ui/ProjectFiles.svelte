@@ -1,4 +1,6 @@
 <!-- Project file (JSON) and WIDesigner XML: save, open, export, import. SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Modified 2026-12-14: an instrument import is reported to the page (phase 7, U8). -->
+<!-- Modified 2026-12-14: a tuning import keeps measured limits only for the same notes (phase 7 review). -->
 <script lang="ts">
   import type { TargetNote } from '../engine/design/design.ts';
   import { parseProject, ProjectError, serializeProject, type Project } from '../engine/design/project.ts';
@@ -12,6 +14,7 @@
     type LostCode,
   } from '../engine/design/whistleXml.ts';
   import type { Messages } from './i18n.ts';
+  import { carryMeasures } from './plans.ts';
   import type { EditableNote } from './TuningTable.svelte';
 
   let {
@@ -22,7 +25,10 @@
     onopen,
     t,
     onloaded,
+    part,
   }: {
+    /** "project": JSON save and open; "xml": WIDesigner export and import. */
+    part: 'project' | 'xml';
     name: string;
     whistle: WhistleDimensions;
     tuning: EditableNote[];
@@ -30,8 +36,11 @@
     /** Replaces the state by an opened project; true when its bounds did not fit. */
     onopen: (project: Project) => boolean;
     t: Messages;
-    /** Called after an XML import replaced the state, so that the fields are re-created. */
-    onloaded: () => void;
+    /**
+     * Called after an XML import replaced the state, so that the fields are re-created;
+     * `instrument` is true when the dimensions were replaced.
+     */
+    onloaded: (instrument?: boolean) => void;
   } = $props();
 
   interface Notice {
@@ -152,7 +161,7 @@
       whistle = imported.whistle;
       if (imported.name !== '') name = imported.name;
       pendingTaper = null;
-      onloaded();
+      onloaded(true);
       notice = { kind: 'ok', text: t.xmlImportedInstrument(file), lost: imported.lost };
     } catch (e) {
       if (e instanceof WhistleXmlError && e.code === 'boreNotCylindrical' && !simplifyBore) {
@@ -177,22 +186,14 @@
     if (read === null) return;
     try {
       const imported = importTuningXml(read.text);
-      // Measured limits already in the table are kept (by index, same note count) for notes the
-      // file gives no fmin/fmax for; with another note count they are dropped and flagged.
+      // Measured limits already in the table are kept for the same notes (fingering and pitch)
+      // the file gives no fmin/fmax for; the others are dropped and flagged.
       const old = plain(tuning);
-      const hadMeasures = old.some((n) => n.frequencyMin != null || n.frequencyMax != null);
-      const sameCount = old.length === imported.notes.length;
-      tuning = imported.notes.map((n, i) => {
-        const c = copyNote(n);
-        const o = old[i];
-        if (sameCount && o !== undefined && c.frequencyMin == null && c.frequencyMax == null) {
-          if (o.frequencyMin != null) c.frequencyMin = o.frequencyMin;
-          if (o.frequencyMax != null) c.frequencyMax = o.frequencyMax;
-        }
-        return c;
-      });
+      const next = imported.notes.map(copyNote);
+      const lost = carryMeasures(old, next);
+      tuning = next;
       onloaded();
-      const dropped = hadMeasures && !sameCount ? ` ${t.measuresDropped}` : '';
+      const dropped = lost ? ` ${t.measuresDropped}` : '';
       const text = t.xmlImportedTuning(read.file, String(imported.notes.length)) + dropped;
       const holes = whistle.holes.length;
       notice =
@@ -205,36 +206,36 @@
   }
 </script>
 
-<h3>{t.filesTitle}</h3>
-<p>{t.filesIntro}</p>
-<label class="inline">
-  {t.projectName}
-  <input type="text" bind:value={name} />
-</label>
-<div class="row">
-  <button type="button" onclick={save}>{t.projectSave}</button>
-  <label class="button">
-    {t.projectOpen}
-    <input type="file" accept=".json,application/json" onchange={openProject} />
-  </label>
-</div>
-
-<h4>{t.xmlTitle}</h4>
-<p class="muted">{t.xmlIntro} {t.xmlReplaces}</p>
-<div class="row">
-  <button type="button" onclick={exportInstrument}>{t.xmlExportInstrument}</button>
-  <button type="button" onclick={exportTuning}>{t.xmlExportTuning}</button>
-</div>
-<div class="row">
-  <label class="button">
-    {t.xmlImportInstrument}
-    <input type="file" accept=".xml,application/xml,text/xml" onchange={importInstrument} />
-  </label>
-  <label class="button">
-    {t.xmlImportTuning}
-    <input type="file" accept=".xml,application/xml,text/xml" onchange={importTuning} />
-  </label>
-</div>
+{#if part === 'project'}
+  <div class="row">
+    <label class="inline">
+      {t.projectName}
+      <input type="text" bind:value={name} />
+    </label>
+    <button type="button" onclick={save}>{t.projectSave}</button>
+    <label class="button">
+      {t.projectOpen}
+      <input type="file" accept=".json,application/json" onchange={openProject} />
+    </label>
+  </div>
+{:else}
+  <h3>{t.xmlTitle}</h3>
+  <p class="muted">{t.filesIntro} {t.xmlIntro} {t.xmlReplaces}</p>
+  <div class="row">
+    <button type="button" onclick={exportInstrument}>{t.xmlExportInstrument}</button>
+    <button type="button" onclick={exportTuning}>{t.xmlExportTuning}</button>
+  </div>
+  <div class="row">
+    <label class="button">
+      {t.xmlImportInstrument}
+      <input type="file" accept=".xml,application/xml,text/xml" onchange={importInstrument} />
+    </label>
+    <label class="button">
+      {t.xmlImportTuning}
+      <input type="file" accept=".xml,application/xml,text/xml" onchange={importTuning} />
+    </label>
+  </div>
+{/if}
 
 {#if pendingTaper !== null}
   {@const pending = pendingTaper}

@@ -1,21 +1,33 @@
 <!-- One editable dimension with its origin. SPDX-License-Identifier: GPL-3.0-or-later -->
-<script lang="ts">
+<script module lang="ts">
   import type { Dim } from '../engine/design/whistle.ts';
-  import type { Messages } from './i18n.ts';
 
-  let { dim, label, t }: { dim: Dim; label: string; t: Messages } = $props();
-
-  function edit(event: Event & { currentTarget: HTMLInputElement }): void {
-    dim.value = event.currentTarget.valueAsNumber;
+  /** A typed value replaces the previous one, its origin and its reservation. */
+  export function enterValue(dim: Dim, value: number): void {
+    dim.value = value;
     dim.origin = 'saisie';
     delete dim.caveat;
   }
 </script>
 
+<script lang="ts">
+  import type { Messages } from './i18n.ts';
+
+  let { dim, label, t, invalid = false }: { dim: Dim; label: string; t: Messages; invalid?: boolean } = $props();
+</script>
+
 <label>
   <span class="name">{label}</span>
-  <input type="number" step="any" inputmode="decimal" value={dim.value} onchange={edit} />
-  <span class="origin {dim.origin}">{t.origin[dim.origin]}</span>
+  <input
+    type="number" step="any"
+    inputmode="decimal"
+    value={dim.value}
+    aria-invalid={invalid || undefined}
+    onchange={(e) => enterValue(dim, e.currentTarget.valueAsNumber)}
+  />
+  {#if t.origin[dim.origin]}
+    <span class="origin {dim.origin}">{t.origin[dim.origin]}</span>
+  {/if}
   {#if dim.caveat}<small>{t.caveats[dim.caveat]}</small>{/if}
 </label>
 
@@ -36,6 +48,9 @@
     background: var(--paper);
     border: 1px solid var(--rule);
   }
+  input[aria-invalid='true'] {
+    border: 2px solid var(--alert);
+  }
   small {
     grid-column: 1 / -1;
     color: var(--muted);
@@ -47,11 +62,7 @@
     text-align: center;
   }
   .hypothese {
-    border: 1px dashed var(--alert);
-    color: var(--alert);
-  }
-  .saisie {
-    font-weight: bold;
+    border: 1px dashed var(--ink);
   }
   .calibration {
     border: 3px double var(--ink);

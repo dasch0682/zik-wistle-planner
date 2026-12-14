@@ -46,6 +46,20 @@ describe('layoutTemplate', () => {
     }
   });
 
+  it('draws one mark per join, in the middle of the overlap, on both neighbours', () => {
+    expect(l.pages.flatMap((p) => p.joins)).toHaveLength(2 * (l.pages.length - 1));
+    l.pages.slice(1).forEach((p, i) => {
+      const join = p.joins.find((j) => j.direction === 'previous')!;
+      expect(join.mm).toBe(p.from + Math.floor(l.overlap / 2));
+      expect(join.mm).toBeLessThan(l.pages[i]!.to);
+      expect(join.y - p.offset).toBeCloseTo(join.mm);
+    });
+  });
+
+  it('numbers every page against the same page count', () => {
+    l.pages.forEach((p, i) => expect([p.number, p.count]).toEqual([i + 1, l.pages.length]));
+  });
+
   it('makes the band the outer perimeter, computed from the outer diameter', () => {
     expect(l.strip.width).toBeCloseTo(Math.PI * whistle.outerDiameter.value);
     expect(l.perimeter.origin).toBe('calcul');

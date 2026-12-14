@@ -70,5 +70,12 @@ Phase 6 : tâches 1 à 6 faites. Tâche 7 : branche `phase-3-tranche` poussée l
 ## Après publication : fait le 14/12/2026
 - Détail : `docs/taches/apres-publication.md`. Trous triés à l'import XML, `vite.config.ts` indépendant du dossier courant, origine `calibration` (marque M, projet JSON v3), sauvegarde automatique et « Reprendre le dernier projet ».
 - Vérifié au navigateur (Chromium, serveur de dev) : reprise après rechargement, marque M après calibration, mobile sombre. Non vérifié : Firefox, Safari, impression.
-- Limite : le sélecteur « Plan » n'est pas dans le projet ; après reprise ou ouverture il ne suit pas (« Revenir au plan » charge le plan affiché).
+- Limite du sélecteur « Plan » levée par U8 (projet JSON v4, champ `plan`).
 - Livré par pull request depuis la branche `apres-publication`, fusion demandée par l'utilisateur (un push dans `main` republie l'application).
+
+## Phase 7 : lisibilité (en cours, 14/12/2026)
+- Plan, tickets U1 à U15, décisions D1 à D5 : `docs/taches/phase7-ux-plan.md`. Branche `ux-lisibilite` (depuis `main` 5172dd9).
+- D1 à D5 validées le 14/12/2026 (D3 : seuil d'écart non fixé, ne pas en inventer).
+- Faits et commités : U3, U13, U1, U2, U6, U5, U4, U7, U9, U8, U10, U11, U12 (état par ligne dans le plan ; rien poussé). U14 (relecture, corrections) et U16 (parcours de conception, D6) faits. U15 : push, pull request et fusion dans `main` demandés par l'utilisateur le 14/12/2026. Point de départ pour une tonalité éloignée : fait (option 1, règle hors Java, `docs/taches/point-de-depart.md`). Ouverts : « À réviser » du plan, dont l'accord sur les planches qui ne s'impriment plus.
+- Commits : aucune identité git configurée ; utiliser `git -c user.name=Claude -c user.email=noreply@anthropic.com`, comme les commits précédents.
+- Serveur local : configuration `dev` de `.claude/launch.json` (http://localhost:5173).

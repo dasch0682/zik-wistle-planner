@@ -4,6 +4,7 @@
   import type { Design } from '../engine/design/design.ts';
   import { defaultHoleBounds, type HoleOptimizerMode, type OptimizeHolesResult } from '../engine/design/optimize.ts';
   import type { Air } from '../engine/design/provisional.ts';
+  import { boundsForStart } from '../engine/design/scaledStart.ts';
   import type { Progress } from '../engine/design/study.ts';
   import { toDesign, type Dim, type WhistleDimensions } from '../engine/design/whistle.ts';
   import type { WhistleBoundProfile, WhistleBounds } from '../engine/optimization/whistleDefaults.ts';
@@ -64,7 +65,7 @@
 
   /** Puts the bounds of the profile back and re-creates the fields (mode change, "default" button). */
   function resetBounds(): void {
-    bounds = defaultHoleBounds(mode, holeCount, profile);
+    bounds = boundsForStart(defaultHoleBounds(mode, holeCount, profile), mode, whistle);
     boundsVersion += 1;
   }
 
@@ -306,9 +307,9 @@
     <span role="status">{t.optimizeRunning(num(progress?.evaluations ?? 0), num(progress?.maxEvaluations ?? 0))}</span>
   {/if}
 </p>
-<p class="muted">{t.optimizeStopNote}</p>
-{#if !valid}<p class="warning">{t.optimizeInvalid}</p>{/if}
-{#if status === 'stopped'}<p class="warning" role="status">{t.optimizeStopped}</p>{/if}
+{#if status === 'running'}<p class="muted stop-note">{t.optimizeStopNote}</p>{/if}
+{#if !valid}<p class="warning invalid-note">{t.optimizeInvalid}</p>{/if}
+{#if status === 'stopped'}<p role="status">{t.optimizeStopped}</p>{/if}
 {#if status === 'invalid'}<p class="error" role="alert">{t.optimizeInvalid} {describeEngineError(errorInfo, t)}</p>{/if}
 {#if status === 'failed'}<p class="error" role="alert">{t.optimizeFailed} {describeEngineError(errorInfo, t)}</p>{/if}
 
@@ -322,7 +323,7 @@
     <dt>{t.normAfter}</dt><dd>{num(result.finalNorm, 1)}</dd>
     <dt>{t.evaluationsLabel}</dt><dd>{num(result.evaluations)}</dd>
   </dl>
-  <p class="muted">{t.normHelp} {t.optimizeClamp}</p>
+  <p class="muted"><span class="norm-note">{t.normHelp}</span> {t.optimizeClamp}</p>
   <div class="scroll">
     <table class="result">
       <thead>
@@ -331,7 +332,7 @@
       <tbody>
         {#each result.after as n, i (i)}
           <tr>
-            <th scope="row">{n.name}</th>
+            <th scope="row">{t.noteName(n.name)}</th>
             <td>{n.target === null ? '–' : num(n.target, 1)}</td>
             <td>{signed(result.before[i]?.cents ?? null)}</td>
             <td>{signed(n.cents)}</td>

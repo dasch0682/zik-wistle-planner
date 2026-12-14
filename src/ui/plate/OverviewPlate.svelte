@@ -2,6 +2,7 @@
 <script lang="ts">
   import type { Dim, WhistleDimensions } from '../../engine/design/whistle.ts';
   import { formatNumber, type Messages } from '../i18n.ts';
+  import { originLegend, withMark } from '../marks.ts';
   import { layoutOverview, type VerticalDimension } from './overviewLayout.ts';
 
   let { whistle, t }: { whistle: WhistleDimensions; t: Messages } = $props();
@@ -11,10 +12,16 @@
   const right = $derived(l.axis + l.outerRadius);
   const mouthX = $derived(l.mouth.window.x);
 
-  /** Value followed by the mark of its origin. */
+  /** Value, followed by its mark when the origin is flagged. */
   function label(dim: Dim): string {
-    return `${formatNumber(dim.value, t.locale)} ${t.originMark[dim.origin]}`;
+    return withMark(formatNumber(dim.value, t.locale), dim, t);
   }
+  const legend = $derived(
+    originLegend(
+      [whistle.length, whistle.windwayLength, whistle.windowLength, whistle.innerDiameter, whistle.outerDiameter],
+      t,
+    ),
+  );
 </script>
 
 {#snippet arrow(x: number, y: number, angle: number)}
@@ -87,7 +94,7 @@
   <text x={right + 18} y={l.footY + 50}>{t.outerShort} Ø {label(whistle.outerDiameter)}</text>
 
   <text x="4" y={l.footY + 76}>{t.plugAt} {label(l.plug)}</text>
-  <text class="legend" x="4" y={l.height - 8}>{t.originLegend}</text>
+  {#if legend}<text class="print-only" x="4" y={l.height - 8}>{legend}</text>{/if}
 </svg>
 
 <style>
@@ -143,10 +150,6 @@
     paint-order: stroke;
     stroke: var(--paper);
     stroke-width: 3px;
-  }
-  /* Five marks must fit in the 380 units of the plate. */
-  .legend {
-    font-size: 10.5px;
   }
   @media print {
     svg {

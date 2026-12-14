@@ -163,7 +163,7 @@ Grandeurs (m) : b = holeSizeMult·diamètre/2 ; a = diamètre de perce au trou /
 - `gainFactor` G0 (1/m), calculé à chaque `setBeta` / `setFipple` (`R/geometry/Mouthpiece.java` l. 94-129) :
   G0 = 8·hw·√(2·hw/Lw)·exp(β·Lw/hw)/(Lw·Ww), avec hw = windwayHeight, Lw = windowLength, Ww = windowWidth ; β = 0.35 si beta absent (l. 98-102). Si windwayHeight absent : G0 = null.
 - Gain (`DefaultInstrumentCalculator.calcGain`, l. 142-154) : G = G0·f·ρ/|Z| (sans dimension) ; G = 1 si G0 = null. Référence citée : Auvray, 2012.
-- Conséquence : beta et windwayHeight n'agissent que sur fmin (§6.1).
+- Conséquence : dans la plage de jeu, beta et windwayHeight n'agissent que sur fmin, pas sur fmax (§6.1 ; windowHeight renseigné, §5.4). Mais `LinearVInstrumentTuner` calcule la vitesse de jet nominale à partir de fmin (note basse et note haute, §6.3) : la fréquence prédite, donc l'accord prédit, dépend aussi de beta.
 
 ## 6. Prédiction de la fréquence jouée
 
@@ -316,7 +316,7 @@ Tolérances par défaut des classes commons-math3 non fixées par WIDesigner (`B
 
 - **Grandeurs calibrables** : hauteur de fenêtre `windowHeight` et `beta`, seules ou ensemble. Rien d'autre pour le whistle (les constantes 4.30, 2.87, 0.0184, 0.26, 0.037, holeSizeMult, fingerAdjustment sont figées dans le code ; dans `src/test`, les fonctions `FippleFactor*ObjectiveFunction` visent `fippleFactor`, `fingerAdj` et `holeSizeMult` d'après leur nom, pas les constantes de la fenêtre ; non lues en détail).
 - **Mesures nécessaires** : un Tuning dont les notes portent `frequencyMax` et/ou `frequencyMin` mesurés (Hz) pour chaque doigté. fmax = fréquence où Im(Z) = 0 ; fmin = bas de la plage de jeu (§6.1). Sans fmin/fmax, `FminmaxEvaluator` utilise la fréquence nominale comme fréquence jouée mesurée.
-- Couplage voulu par le code : windowHeight agit surtout sur la réactance (donc fmax) ; beta seulement sur le gain (donc fmin), et seulement si `windwayHeight` est renseigné (§5.5).
+- Couplage voulu par le code : windowHeight agit surtout sur la réactance (donc fmax) ; beta seulement sur le gain (donc fmin, et par fmin sur la fréquence prédite), et seulement si `windwayHeight` est renseigné (§5.5).
 - `WhistleCalibrationObjectiveFunction` (l. 41-84) + `FminmaxEvaluator` + tuner LinearV ; bornes défaut [0.0001, 0.2] – [0.020, 1.0] (`WhistleStudyModel` l. 346-353).
 - `WindowHeightObjectiveFunction` (l. 23-82) + `FmaxEvaluator` ; bornes 0.0001–0.020 m. `BetaObjectiveFunction` (l. 23-60) + `FminEvaluator` ; bornes 0.2–1.0. Ces deux-là ne sont pas dans le menu (voir `analyse-java.md` §3).
 - Le test `WhistleOptimizationTest.calibrationTest` impose windowHeight = 2.75 mm et beta = 0.385 avant calibrage et attend une norme finale de 3948.3 ± 1.0 (`src/test/com/wwidesigner/optimization/WhistleOptimizationTest.java` l. 115-119).

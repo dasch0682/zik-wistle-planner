@@ -1,7 +1,9 @@
 <!-- 1:1 template on A4 pages. Units are real millimetres. SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Modified 2026-12-14: paper thickness note on the printed first page (phase 7 review). -->
 <script lang="ts">
   import type { Dim, WhistleDimensions } from '../../engine/design/whistle.ts';
   import { formatNumber, type Messages } from '../i18n.ts';
+  import { originLegend, withMark } from '../marks.ts';
   import {
     AREA_HEIGHT,
     AREA_TOP,
@@ -18,12 +20,26 @@
   const left = $derived(l.strip.x);
   const right = $derived(l.strip.x + l.strip.width);
   const TICK = { mm: 1.2, five: 2.2, ten: 4 };
+  // Both "*" marks share one footnote block: one line per distinct reservation.
+  const footnotes = $derived([...new Set([l.window.length, l.window.width].flatMap((d) => (d.caveat ? [t.caveats[d.caveat]] : [])))]);
   const rulerTicks = Array.from({ length: RULER_LENGTH + 1 }, (_, mm) => mm);
 
   const num = (v: number): string => formatNumber(v, t.locale);
-  /** Value in mm followed by the mark of its origin. */
+  /** Value in mm, followed by its mark when the origin is flagged. */
   const label = (dim: Dim, decimals?: number): string =>
-    `${formatNumber(dim.value, t.locale, decimals)} ${t.originMark[dim.origin]}`;
+    withMark(formatNumber(dim.value, t.locale, decimals), dim, t);
+  const legend = $derived(
+    originLegend(
+      [
+        whistle.length,
+        whistle.windowLength,
+        whistle.windowWidth,
+        whistle.outerDiameter,
+        ...whistle.holes.flatMap((h) => [h.position, h.diameter]),
+      ],
+      t,
+    ),
+  );
 </script>
 
 <div class="sheets">
@@ -40,16 +56,20 @@
         <clipPath id="area-{p.number}"><rect x="0" y={AREA_TOP} width={PAGE_WIDTH} height={AREA_HEIGHT} /></clipPath>
       </defs>
 
-      <!-- Header. -->
-      <text class="head" x="10" y="14">{t.templateTitle} · {t.templatePage(p.number, p.count)}</text>
-      <text x="10" y="19">{t.templateInstruction}</text>
-      <text x="10" y="23">{t.templateAssembly(p.count, num(l.overlap))}</text>
-      <text x="10" y="27">{t.originLegend} · {t.templateFromBlade}</text>
-      <text x={l.strip.axisX} y="32" text-anchor="middle">
-        {t.templateWrap(label(l.outerDiameter), `${label(l.perimeter, 1)}`)}
-      </text>
-      <path class="thin" d="M{left} 34.5 H{right} M{left} 33 V36 M{right} 33 V36" />
-      {#if !l.fits}<text class="head" x="10" y="36">{t.templateNoFit}</text>{/if}
+      <!-- Header: complete on the first page, one reminder line on the others. -->
+      {#if p.number === 1}
+        <text class="head" x="10" y="14">{t.templateTitle} · {t.templatePage(p.number, p.count)}</text>
+        <text x="10" y="19">{t.templateInstruction}</text>
+        <text x="10" y="23">{t.templateAssembly(p.count, num(l.overlap))}</text>
+        <text x="10" y="27">{#if legend}<tspan class="print-only">{`${legend} · `}</tspan>{/if}{t.templateFromBlade}<tspan class="print-only">{` · ${t.templatePaperNote}`}</tspan></text>
+        <text x={l.strip.axisX} y="32" text-anchor="middle">
+          {t.templateWrap(label(l.outerDiameter), `${label(l.perimeter, 1)}`)}
+        </text>
+        <path class="thin" d="M{left} 34.5 H{right} M{left} 33 V36 M{right} 33 V36" />
+        {#if !l.fits}<text class="head" x="10" y="36">{t.templateNoFit}</text>{/if}
+      {:else}
+        <text class="head" x="10" y="14">100 % · {t.templateCheck} · {t.templatePage(p.number, p.count)}</text>
+      {/if}
 
       <g clip-path="url(#area-{p.number})">
         <!-- Zones shared with the neighbouring pages. -->
@@ -89,18 +109,13 @@
       </g>
 
       <!-- Join marks, from the blade (computed). -->
-      {#each p.joins as j (j.edge + j.direction)}
+      {#each p.joins as j (j.direction)}
         <path class="join" d="M{left - 12} {j.y} H{PAGE_WIDTH - 10}" />
-        <text
-          class="tiny"
-          x={PAGE_WIDTH - 10}
-          y={j.edge === 'top' && j.y - AREA_TOP < 5 ? j.y + 3 : j.y - 1}
-          text-anchor="end"
-        >
-          {j.direction === 'next' ? t.templateJoinNext(j.page) : t.templateJoinPrevious(j.page)} · {label({ value: j.mm, origin: 'calcul' })}
+        <text class="tiny" x={PAGE_WIDTH - 10} y={j.y - 1} text-anchor="end">
+          {j.direction === 'next' ? t.templateJoinNext(j.page) : t.templateJoinPrevious(j.page)} · {num(j.mm)}
         </text>
       {/each}
-      <!-- Labels (dimensions from the blade, with origin). -->
+      <!-- Labels (dimensions from the blade). -->
       {#if p.bladeY !== null}
         <text class="head" x={right + 4} y={p.bladeY + 1}>{t.blade} 0</text>
       {/if}
@@ -121,8 +136,10 @@
 
       <text class="tiny" x={l.strip.axisX} y={AREA_TOP + AREA_HEIGHT + 4} text-anchor="middle">{t.templateAxis}</text>
 
-      {#if p.number === 1 && (l.window.length.caveat || l.window.width.caveat)}
-        <text class="tiny" x="10" y={AREA_TOP + AREA_HEIGHT + 8}>* {t.caveats[l.window.length.caveat ?? l.window.width.caveat!]}</text>
+      {#if p.number === 1}
+        {#each footnotes as note, i (note)}
+          <text class="tiny print-only" x="10" y={AREA_TOP + AREA_HEIGHT + 7.5 + 3 * i}>* {note}</text>
+        {/each}
       {/if}
 
       <!-- 100 mm ruler: check it after printing. -->
@@ -215,6 +232,13 @@
     paint-order: stroke;
     stroke: var(--paper);
     stroke-width: 0.8px;
+  }
+
+  /* On screen a single thumbnail is enough; every page is printed. */
+  @media screen {
+    .sheet ~ .sheet {
+      display: none;
+    }
   }
 
   @media print {
