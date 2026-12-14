@@ -1,7 +1,9 @@
 // Tests of the JSON project format (src/engine/design/project.ts).
 // Written for zik-wistle-planner, created 2026-12-14. License: GPL-3.0-or-later.
 
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { importTuningXml } from '../../src/engine/design/whistleXml.ts';
 import {
   parseProject,
   PROJECT_FORMAT,
@@ -79,6 +81,39 @@ describe('project JSON', () => {
     expect(serializeProject(parseProject(text))).toBe(text);
   });
 
+  it('writes version 2 and keeps the measured limits (tuning fmin/fmax)', () => {
+    expect(PROJECT_VERSION).toBe(2);
+    const o = JSON.parse(serializeProject(sample()));
+    expect(o.version).toBe(2);
+    expect(o.tuning[2].frequencyMin).toBe(280.5);
+    expect(o.tuning[2].frequencyMax).toBe(290.25);
+  });
+
+  it('reads version 1 and rewrites it as version 2 (v1 to v2, then v2 to v2)', () => {
+    const v1 = JSON.parse(serializeProject(sample()));
+    v1.version = 1;
+    const p1 = parseProject(JSON.stringify(v1));
+    expect(p1).toEqual(sample());
+    const text2 = serializeProject(p1);
+    expect(JSON.parse(text2).version).toBe(2);
+    const p2 = parseProject(text2);
+    expect(p2).toEqual(p1);
+    expect(serializeProject(p2)).toBe(text2);
+  });
+
+  it('keeps the fmin/fmax of an imported tuning file (Optimized-D-tuning.xml) in the project', () => {
+    const xml = readFileSync(new URL('../../fixtures/inputs/Optimized-D-tuning.xml', import.meta.url), 'utf8');
+    const imported = importTuningXml(xml);
+    const withLimits = imported.notes.filter((n) => n.frequencyMin != null && n.frequencyMax != null);
+    expect(withLimits.length).toBe(13); // 13 <frequencyMin> elements in the file
+    const e = imported.notes.find((n) => n.name === 'E')!;
+    expect([e.frequencyMin, e.frequencyMax]).toEqual([630, 669]); // values of the file
+    const p = { ...sample(), tuning: imported.notes };
+    const back = parseProject(serializeProject(p));
+    expect(back.tuning.filter((n) => n.frequencyMin != null).length).toBe(13);
+    expect(back.tuning.find((n) => n.name === 'E')).toMatchObject({ frequencyMin: 630, frequencyMax: 669 });
+  });
+
   it('ignores unknown fields', () => {
     const p = parseProject(edited((o) => { o.extra = 1; o.whistle.length.extra = 2; }));
     expect(p).toEqual(sample());
@@ -94,10 +129,10 @@ describe('project JSON', () => {
 
   it('rejects a missing or unknown version', () => {
     expect(codeOf(() => parseProject(edited((o) => delete o.version)))).toEqual({ code: 'versionMissing', path: 'version' });
-    expect(codeOf(() => parseProject(edited((o) => (o.version = 2))))).toEqual({
+    expect(codeOf(() => parseProject(edited((o) => (o.version = 3))))).toEqual({
       code: 'versionUnsupported',
       path: 'version',
-      detail: '2',
+      detail: '3',
     });
   });
 

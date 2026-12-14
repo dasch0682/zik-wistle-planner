@@ -12,7 +12,7 @@
 
   let {
     whistle,
-    tuning,
+    tuning = $bindable(),
     air,
     blowingLevel,
     valid,
@@ -44,7 +44,6 @@
   }
 
   let mode = $state<CalibrationMode>('both');
-  let measures = $state<Measure[]>([]);
   let status = $state<State>('idle');
   let progress = $state<Progress | null>(null);
   let result = $state<CalibrateResult | null>(null);
@@ -56,12 +55,23 @@
   let applied = $state(false);
   let worker: Worker | null = null;
 
-  /** One measure per target note; rows are added or dropped when the tuning changes size. */
-  $effect(() => {
-    const n = tuning.length;
-    if (measures.length === n) return;
-    measures = Array.from({ length: n }, (_, i) => measures[i] ?? { fmin: null, fmax: null });
-  });
+  /**
+   * The measures are the fmin/fmax of the tuning (as in the Java Tuning), so they are saved in the
+   * project and filled by an imported tuning file. One row per note.
+   */
+  const measures = $derived<Measure[]>(
+    tuning.map((n) => ({ fmin: n.frequencyMin ?? null, fmax: n.frequencyMax ?? null })),
+  );
+
+  function setMeasure(i: number, side: 'fmin' | 'fmax', event: Event & { currentTarget: HTMLInputElement }): void {
+    const note = tuning[i];
+    if (note === undefined) return;
+    const raw = event.currentTarget.value.trim();
+    const value = raw === '' ? null : Number(raw);
+    const v = value !== null && Number.isFinite(value) ? value : null;
+    if (side === 'fmin') note.frequencyMin = v;
+    else note.frequencyMax = v;
+  }
 
   const usesMin = $derived(mode !== 'window');
   const usesMax = $derived(mode !== 'beta');
@@ -207,7 +217,8 @@
                     step="any"
                     min="0"
                     inputmode="decimal"
-                    bind:value={measures[i][side]}
+                    value={measures[i][side] ?? ''}
+                    oninput={(e) => setMeasure(i, side, e)}
                     aria-label="{note.name} · {side === 'fmin' ? t.measuredMin : t.measuredMax}"
                     disabled={status === 'running' || (side === 'fmin' ? !usesMin : !usesMax)}
                   />

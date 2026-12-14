@@ -45,6 +45,12 @@ describe('engine error codes', () => {
       expect(text).not.toContain('Invalid design');
       expect(text.length).toBeGreaterThan(0);
     });
+    it(`does not repeat an issue and gives the hole number (${lang})`, () => {
+      const one = describeEngineError({ message: 'x', issues: [{ code: 'holeOutside', hole: 2 }] }, t);
+      expect(one).toContain(`${t.hole} 2`);
+      const twice = describeEngineError({ message: 'x', issues: ['notPositive', 'notPositive'] }, t);
+      expect(twice).toBe(t.issues.notPositive);
+    });
     it(`falls back to the English message (${lang})`, () => {
       expect(describeEngineError({ message: 'boom' }, t)).toBe(`${t.engineUnexpected} boom`);
     });

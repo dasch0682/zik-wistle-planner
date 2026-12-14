@@ -22,7 +22,7 @@ export interface OptimizeRequest {
 export type OptimizeReply =
   | { type: 'progress'; progress: Progress }
   | { type: 'done'; result: OptimizeHolesResult }
-  | { type: 'error'; invalid: boolean; message: string; code?: RunErrorCode | undefined; issues?: string[] | undefined };
+  | { type: 'error'; invalid: boolean; message: string; code?: RunErrorCode | undefined; issues?: { code: string; hole?: number | undefined }[] | undefined };
 
 self.onmessage = (event: MessageEvent<OptimizeRequest>): void => {
   const { design, mode, bounds, air, blowingLevel } = event.data;
@@ -42,7 +42,7 @@ self.onmessage = (event: MessageEvent<OptimizeRequest>): void => {
       invalid: e instanceof DesignError || e instanceof RangeError,
       message: e instanceof Error ? e.message : String(e),
       code: e instanceof RunError ? e.code : undefined,
-      issues: e instanceof DesignError ? e.issues.map((i) => i.code) : undefined,
+      issues: e instanceof DesignError ? e.issues.map((i) => ({ code: i.code, hole: i.hole })) : undefined,
     });
   }
 };

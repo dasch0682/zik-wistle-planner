@@ -197,7 +197,7 @@
       <OptimizePanel {whistle} {tuning} {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} bind:mode={optMode} bind:bounds={optBounds} {loadToken} profile={optProfile} />
     </div>
     <div class="calibrate">
-      <CalibratePanel {whistle} {tuning} {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} />
+      <CalibratePanel {whistle} bind:tuning {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} />
     </div>
     <div class="files">
       <ProjectFiles

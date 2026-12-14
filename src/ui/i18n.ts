@@ -435,7 +435,7 @@ const fr: Messages = {
   calibrateBounds: (window, beta) => `Bornes du moteur : hauteur de fenêtre ${window} mm, beta ${beta}.`,
   measuresTitle: 'Fréquences mesurées',
   measuresHelp:
-    'En Hz, par note. Champ vide : en mode « hauteur de fenêtre » ou « beta », la note est ignorée ; en mode combiné, une note sans aucune mesure est comparée à sa fréquence cible. Les colonnes inutilisées par le choix ci-dessus sont grisées.',
+    'En Hz, par note. Champ vide : en mode « hauteur de fenêtre » ou « beta », la note est ignorée ; en mode combiné, une note sans aucune mesure est comparée à sa fréquence cible. Les colonnes inutilisées par le choix ci-dessus sont grisées. Les mesures sont enregistrées dans le projet ; un accord XML importé avec fmin et fmax les remplit.',
   measuredMin: 'Min. mesurée (Hz)',
   measuredMax: 'Max. mesurée (Hz)',
   measuredPositive: 'Une fréquence mesurée doit être strictement positive (en Hz).',
@@ -724,7 +724,7 @@ const en: Messages = {
   },
   calibrateBounds: (window, beta) => `Engine bounds: window height ${window} mm, beta ${beta}.`,
   measuresTitle: 'Measured frequencies',
-  measuresHelp: 'In Hz, per note. Empty field: in "window height" or "beta" mode the note is ignored; in combined mode a note with no measure at all is compared with its target frequency. Columns the choice above does not use are greyed out.',
+  measuresHelp: 'In Hz, per note. Empty field: in "window height" or "beta" mode the note is ignored; in combined mode a note with no measure at all is compared with its target frequency. Columns the choice above does not use are greyed out. The measures are saved in the project; an imported tuning XML with fmin and fmax fills them.',
   measuredMin: 'Measured min. (Hz)',
   measuredMax: 'Measured max. (Hz)',
   measuredPositive: 'A measured frequency must be strictly positive (in Hz).',
@@ -829,7 +829,8 @@ export function formatNumber(value: number, locale: string, decimals?: number): 
 export interface EngineErrorInfo {
   message: string;
   code?: RunErrorCode | undefined;
-  issues?: string[] | undefined;
+  /** Issue codes, or codes with the hole number (1 = nearest the blade) when known. */
+  issues?: (string | { code: string; hole?: number | undefined })[] | undefined;
 }
 
 /**
@@ -842,7 +843,13 @@ export function describeEngineError(info: EngineErrorInfo, t: Messages): string 
   if (info.code === 'measures') return t.engineMeasures;
   if (info.issues !== undefined && info.issues.length > 0) {
     const known = t.issues as Record<string, string>;
-    return info.issues.map((code) => known[code] ?? code).join(' ');
+    // One line per distinct (code, hole): the same issue is not repeated.
+    const lines = info.issues.map((i) => {
+      const code = typeof i === 'string' ? i : i.code;
+      const hole = typeof i === 'string' ? undefined : i.hole;
+      return `${known[code] ?? code}${hole ? ` (${t.hole} ${hole})` : ''}`;
+    });
+    return [...new Set(lines)].join(' ');
   }
   return `${t.engineUnexpected} ${info.message}`;
 }

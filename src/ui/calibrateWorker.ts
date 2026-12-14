@@ -20,7 +20,7 @@ export interface CalibrateRequest {
 export type CalibrateReply =
   | { type: 'progress'; progress: Progress }
   | { type: 'done'; result: CalibrateResult }
-  | { type: 'error'; invalid: boolean; message: string; code?: RunErrorCode | undefined; issues?: string[] | undefined };
+  | { type: 'error'; invalid: boolean; message: string; code?: RunErrorCode | undefined; issues?: { code: string; hole?: number | undefined }[] | undefined };
 
 self.onmessage = (event: MessageEvent<CalibrateRequest>): void => {
   const { design, mode, measured, air, blowingLevel } = event.data;
@@ -40,7 +40,7 @@ self.onmessage = (event: MessageEvent<CalibrateRequest>): void => {
       invalid: e instanceof DesignError || e instanceof RangeError,
       message: e instanceof Error ? e.message : String(e),
       code: e instanceof RunError ? e.code : undefined,
-      issues: e instanceof DesignError ? e.issues.map((i) => i.code) : undefined,
+      issues: e instanceof DesignError ? e.issues.map((i) => ({ code: i.code, hole: i.hole })) : undefined,
     });
   }
 };

@@ -15,8 +15,14 @@ import type { Key, Temperament } from './targetTuning.ts';
 import { DIMENSION_KEYS, type Caveat, type Dim, type DimensionKey, type Origin, type WhistleDimensions } from './whistle.ts';
 
 export const PROJECT_FORMAT = 'zik-wistle-planner-project';
-/** Version written by serializeProject. */
-export const PROJECT_VERSION = 1;
+/**
+ * Version written by serializeProject. Version 2 (2026-12-14): the measured playing limits of
+ * the calibration are kept in `tuning[i].frequencyMin/frequencyMax` (the fmin/fmax of the Java
+ * Tuning). Version 1 files are still read (same shape, no measures unless the fields are set).
+ */
+export const PROJECT_VERSION = 2;
+/** Versions readProject accepts. */
+const READABLE_VERSIONS: readonly number[] = [1, 2];
 
 export interface OptimizationSettings {
   mode: HoleOptimizerMode;
@@ -173,7 +179,7 @@ function readProject(root: unknown): Project {
   if (o['format'] !== PROJECT_FORMAT) throw new ProjectError('notProject', 'format');
   const version = o['version'];
   if (version === undefined) throw new ProjectError('versionMissing', 'version');
-  if (version !== PROJECT_VERSION) throw new ProjectError('versionUnsupported', 'version', String(version));
+  if (typeof version !== 'number' || !READABLE_VERSIONS.includes(version)) throw new ProjectError('versionUnsupported', 'version', String(version));
 
   const whistle = readWhistle(field(o, 'whistle', ''), 'whistle');
   const keyObj = obj(field(o, 'key', ''), 'key');
