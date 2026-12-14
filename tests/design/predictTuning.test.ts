@@ -4,8 +4,10 @@
 import { describe, expect, it } from 'vitest';
 import { D4_JUST } from '../../src/engine/design/d4Just.ts';
 import type { Design, TargetNote } from '../../src/engine/design/design.ts';
+import { diatonicTuning } from '../../src/engine/design/targetTuning.ts';
 import { DesignError, predictTuning } from '../../src/engine/design/predictTuning.ts';
-import { gonzatoLowD, toDesign } from '../../src/engine/design/whistle.ts';
+import { AMBIENT_AIR, PROVISIONAL_AIR } from '../../src/engine/design/provisional.ts';
+import { gonzatoLowC, gonzatoLowD, toDesign } from '../../src/engine/design/whistle.ts';
 import { expectClose, loadFixture } from '../support/fixtures.ts';
 import { loadInstrument, loadTuning } from '../support/inputs.ts';
 
@@ -40,9 +42,16 @@ function samplePvc(): Design {
 }
 
 describe('predictTuning', () => {
-  it('gives the Java frequencies on SamplePVC', () => {
-    const rows = loadFixture('tuning/samplepvc.json').results.blown.linearV['5'].fingerings;
-    const predicted = predictTuning(samplePvc());
+  it.each([
+    ['blown', 0],
+    ['blown', 5],
+    ['blown', 10],
+    ['ambient', 0],
+    ['ambient', 5],
+    ['ambient', 10],
+  ] as const)('gives the Java frequencies on SamplePVC, %s air, level %i', (airId, level) => {
+    const rows = loadFixture('tuning/samplepvc.json').results[airId].linearV[String(level)].fingerings;
+    const predicted = predictTuning(samplePvc(), airId === 'blown' ? PROVISIONAL_AIR : AMBIENT_AIR, level);
     expect(predicted).toHaveLength(rows.length);
     predicted.forEach((note, i) => {
       const row = rows[i];
@@ -69,6 +78,22 @@ describe('predictTuning', () => {
 
   it('predicts every note of the default low D whistle', () => {
     expect(predictTuning(toDesign(gonzatoLowD(), D4_JUST))).toHaveLength(D4_JUST.length);
+  });
+
+  it('predicts every note of the low C whistle in C', () => {
+    expect(predictTuning(toDesign(gonzatoLowC(), diatonicTuning({ midi: 60 }, 'just')))).toHaveLength(17);
+  });
+
+  it('refuses an unusable target, air or blowing level', () => {
+    const tuning = D4_JUST.map((n) => ({ ...n }));
+    tuning[0]!.frequency = 0;
+    expect(() => predictTuning(toDesign(gonzatoLowD(), tuning))).toThrow(DesignError);
+    tuning[0]!.frequency = null;
+    expect(predictTuning(toDesign(gonzatoLowD(), tuning))[0]!.cents).toBeNull();
+    expect(() => predictTuning(toDesign(gonzatoLowD(), D4_JUST), { ...PROVISIONAL_AIR, relativeHumidity: 101 })).toThrow(
+      DesignError,
+    );
+    expect(() => predictTuning(toDesign(gonzatoLowD(), D4_JUST), PROVISIONAL_AIR, 11)).toThrow(RangeError);
   });
 
   it('refuses a hole outside the tube', () => {

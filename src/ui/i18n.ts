@@ -2,9 +2,21 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { IssueCode } from '../engine/design/design.ts';
+import type { Temperament } from '../engine/design/targetTuning.ts';
 import type { Caveat, DimensionKey, Origin } from '../engine/design/whistle.ts';
 
+const SOLFEGE: Record<string, string> = { C: 'DO', D: 'RÉ', E: 'MI', F: 'FA', G: 'SOL', A: 'LA', B: 'SI' };
+
+/** "Bb3" -> "SI♭" ; the octave is left to the frequency, French octave numbers vary. */
+function frenchKey(label: string): string {
+  const match = /^([A-G])(#|b)?/.exec(label)!;
+  return `${SOLFEGE[match[1]!]}${match[2] === '#' ? '♯' : match[2] === 'b' ? '♭' : ''}`;
+}
+
 export type Lang = 'fr' | 'en';
+
+/** Published plans offered as starting points. */
+export type PlanId = 'D' | 'C';
 
 export interface Messages {
   locale: string;
@@ -25,8 +37,30 @@ export interface Messages {
   provisionalWarning: string;
   outerMismatch: string;
   tuning: string;
-  tuningSource: string;
+  planLabel: string;
+  plans: Record<PlanId, string>;
+  keyLabel: string;
+  /** Key from its scientific label ("D4", "Bb3") and its frequency. */
+  keyName: (label: string, frequency: string) => string;
+  temperamentLabel: string;
+  temperaments: Record<Temperament, string>;
+  tuningSource: (key: string, temperament: string) => string;
+  keyChangeNote: string;
   airNote: (temperature: string, pressure: string, humidity: string, co2: string, level: string) => string;
+  holeToggle: (note: number, hole: number, open: boolean) => string;
+  targetHelp: string;
+  addNote: string;
+  removeNote: string;
+  advancedTitle: string;
+  airHelp: string;
+  airBlown: string;
+  airAmbient: string;
+  temperature: string;
+  pressure: string;
+  humidity: string;
+  co2: string;
+  blowingLevel: string;
+  blowingHelp: string;
   note: string;
   fingering: string;
   fingeringHelp: string;
@@ -94,7 +128,7 @@ export interface Messages {
 const fr: Messages = {
   locale: 'fr-FR',
   title: 'Planificateur de whistle',
-  subtitle: 'Low whistle en RÉ, plan publié par Guido Gonzato (« The Low-Tech Whistle », p. 14)',
+  subtitle: 'Low whistles en RÉ et en DO, plans publiés par Guido Gonzato (« The Low-Tech Whistle »)',
   reset: 'Revenir au plan',
   print: 'Imprimer',
   dimensions: 'Cotes (mm)',
@@ -124,10 +158,34 @@ const fr: Messages = {
   },
   provisionalWarning: 'Les hypothèses sont provisoires : ni mesurées ni sourcées. L’accord prédit en dépend.',
   outerMismatch: 'Diamètre extérieur différent de diamètre intérieur + 2 × paroi.',
-  tuning: 'Accord prédit',
-  tuningSource: 'Cible : RÉ grave (D4) juste, données de WIDesigner (D4-Just.xml, GPL 3 ou ultérieure).',
+  tuning: 'Accord visé et accord prédit',
+  planLabel: 'Plan',
+  plans: { D: 'RÉ grave (Gonzato, p. 14)', C: 'DO grave (Gonzato, p. 15)' },
+  keyLabel: 'Tonalité (note la plus grave)',
+  keyName: (label, f) => `${frenchKey(label)} · ${f} Hz`,
+  temperamentLabel: 'Tempérament',
+  temperaments: { just: 'juste', equal: 'égal' },
+  tuningSource: (key, temp) =>
+    `Accord visé : gamme diatonique sur ${key}, tempérament ${temp}, doigtés de whistle à 6 trous. Rapports et doigtés de WIDesigner (GPL 3 ou ultérieure), diapason LA 440 Hz.`,
+  keyChangeNote: 'Changer la tonalité ou le tempérament remplace l’accord visé, modifications comprises.',
   airNote: (t, p, h, c, level) =>
-    `Choix provisoire : air soufflé à ${t} °C, ${p} kPa, humidité ${h} %, CO2 ${c}. Niveau de souffle ${level}.`,
+    `Air : ${t} °C, ${p} kPa, humidité ${h} %, CO2 ${c} ppm. Niveau de souffle ${level}. Réglables dans les réglages avancés.`,
+  holeToggle: (note, hole, open) => `Note ${note}, trou ${hole} : ${open ? 'ouvert' : 'fermé'}`,
+  targetHelp: 'Cliquer un trou pour l’ouvrir ou le fermer. Cible vide : note sans fréquence visée, sans écart calculé.',
+  addNote: 'Ajouter une note',
+  removeNote: 'Supprimer la note',
+  advancedTitle: 'Réglages avancés : air et souffle',
+  airHelp:
+    'L’air dans le tube fixe la vitesse du son, donc toutes les notes. Défaut : air soufflé, valeurs du modèle de whistle et des tests de WIDesigner. Air ambiant : valeurs par défaut des préférences de WIDesigner. Sur l’exemple SamplePVC, l’air ambiant baisse l’accord prédit d’environ 11 cents.',
+  airBlown: 'Air soufflé (défaut)',
+  airAmbient: 'Air ambiant',
+  temperature: 'Température (°C)',
+  pressure: 'Pression (kPa)',
+  humidity: 'Humidité relative (%)',
+  co2: 'CO2 (ppm)',
+  blowingLevel: 'Niveau de souffle (0 à 10)',
+  blowingHelp:
+    'Le niveau de souffle place chaque note dans sa plage jouable (modèle LinearV de WIDesigner). Défaut de WIDesigner : 5.',
   note: 'Note',
   fingering: 'Doigté',
   fingeringHelp: '● fermé, ○ ouvert, du biseau vers le pied.',
@@ -142,6 +200,8 @@ const fr: Messages = {
     holeOrder: 'Les trous doivent être dans l’ordre depuis le biseau.',
     holeOutside: 'Un trou est hors du tube.',
     fingeringLength: 'Les doigtés ne correspondent pas au nombre de trous.',
+    targetFrequency: 'Une fréquence visée est nulle ou négative.',
+    air: 'Un paramètre de l’air est hors limites (pression positive, humidité de 0 à 100 %).',
   },
   calculationFailed: 'Le calcul a échoué pour ces cotes.',
   plateTitle: 'Planche : corps et trous',
@@ -208,7 +268,7 @@ const fr: Messages = {
 const en: Messages = {
   locale: 'en-GB',
   title: 'Whistle planner',
-  subtitle: 'Low D whistle, plan published by Guido Gonzato (“The Low-Tech Whistle”, p. 14)',
+  subtitle: 'Low D and low C whistles, plans published by Guido Gonzato (“The Low-Tech Whistle”)',
   reset: 'Back to the plan',
   print: 'Print',
   dimensions: 'Dimensions (mm)',
@@ -238,10 +298,33 @@ const en: Messages = {
   },
   provisionalWarning: 'Assumptions are provisional: neither measured nor sourced. The predicted tuning depends on them.',
   outerMismatch: 'Outer diameter differs from inner diameter + 2 × wall.',
-  tuning: 'Predicted tuning',
-  tuningSource: 'Target: low D (D4) just intonation, WIDesigner data (D4-Just.xml, GPL 3 or later).',
+  tuning: 'Target and predicted tuning',
+  planLabel: 'Plan',
+  plans: { D: 'Low D (Gonzato, p. 14)', C: 'Low C (Gonzato, p. 15)' },
+  keyLabel: 'Key (lowest note)',
+  keyName: (label, f) => `${label} · ${f} Hz`,
+  temperamentLabel: 'Temperament',
+  temperaments: { just: 'just', equal: 'equal' },
+  tuningSource: (key, temp) =>
+    `Target: diatonic scale on ${key}, ${temp} temperament, 6-hole whistle fingerings. Ratios and fingerings from WIDesigner (GPL 3 or later), A = 440 Hz.`,
+  keyChangeNote: 'Changing the key or the temperament replaces the target tuning, edits included.',
   airNote: (t, p, h, c, level) =>
-    `Provisional choice: blown air at ${t} °C, ${p} kPa, humidity ${h} %, CO2 ${c}. Blowing level ${level}.`,
+    `Air: ${t} °C, ${p} kPa, humidity ${h} %, CO2 ${c} ppm. Blowing level ${level}. Adjustable in the advanced settings.`,
+  holeToggle: (note, hole, open) => `Note ${note}, hole ${hole}: ${open ? 'open' : 'closed'}`,
+  targetHelp: 'Click a hole to open or close it. Empty target: a note with no target frequency, no deviation computed.',
+  addNote: 'Add a note',
+  removeNote: 'Remove the note',
+  advancedTitle: 'Advanced settings: air and blowing',
+  airHelp:
+    'The air in the tube sets the speed of sound, hence every note. Default: blown air, values of the WIDesigner whistle model and tests. Room air: WIDesigner preference defaults. On the SamplePVC example, room air lowers the predicted tuning by about 11 cents.',
+  airBlown: 'Blown air (default)',
+  airAmbient: 'Room air',
+  temperature: 'Temperature (°C)',
+  pressure: 'Pressure (kPa)',
+  humidity: 'Relative humidity (%)',
+  co2: 'CO2 (ppm)',
+  blowingLevel: 'Blowing level (0 to 10)',
+  blowingHelp: 'The blowing level places each note in its playing range (WIDesigner LinearV model). WIDesigner default: 5.',
   note: 'Note',
   fingering: 'Fingering',
   fingeringHelp: '● closed, ○ open, from blade to foot.',
@@ -256,6 +339,8 @@ const en: Messages = {
     holeOrder: 'Holes must be in order from the blade.',
     holeOutside: 'A hole is outside the tube.',
     fingeringLength: 'Fingerings do not match the number of holes.',
+    targetFrequency: 'A target frequency is zero or negative.',
+    air: 'An air parameter is out of range (positive pressure, humidity from 0 to 100 %).',
   },
   calculationFailed: 'The calculation failed for these dimensions.',
   plateTitle: 'Plate: body and holes',

@@ -21,7 +21,7 @@
 
 ## Questions à poser à l'utilisateur
 - Valeurs absentes des plans de Gonzato (paroi, fenêtre, canal, bouchon, beta) : mesures ou valeurs provisoires.
-- A2 (air ; provisoire : soufflé), A6 (niveau de souffle ; provisoire : 5 non réglable).
+- A2 et A6 : recommandations appliquées (réglables, défauts souffle et 5), sans décision formelle. À confirmer.
 - Faut-il porter `FastMath` pour une trajectoire d'optimisation identique au Java ? Aujourd'hui : même optimum, norme finale à 2e-12, nombre d'évaluations à ±17 %.
 
 ## Reste à faire (issu de la relecture)
@@ -41,10 +41,12 @@
 - Tests : 511 réussis, 1 ignoré (DIRECT), environ 40 s.
 
 ## Phase 5 : en cours
-Découpage et état : `docs/taches/phase5-plan.md`. Faites : tâche 1 (XML, `docs/taches/phase5-xml.md`), 2 (vue d'ensemble, `phase5-vue-ensemble.md`), 3 (bec et fenêtre, `phase5-bec-fenetre.md`), 4 (étapes, `phase5-etapes.md`), 5 (gabarit 1:1, `phase5-gabarit.md`). Tests : 586 réussis, 1 ignoré ; `npm run check` sans erreur. Rien n'est commité pour la phase 5.
+Découpage et état : `docs/taches/phase5-plan.md`. Faites : tâche 1 (XML, `docs/taches/phase5-xml.md`), 2 (vue d'ensemble, `phase5-vue-ensemble.md`), 3 (bec et fenêtre, `phase5-bec-fenetre.md`), 4 (étapes, `phase5-etapes.md`), 5 (gabarit 1:1, `phase5-gabarit.md`), 6 (saisie complète, `phase5-saisie.md`). Tests : 603 réussis, 1 ignoré ; `npm run check` sans erreur. Tâches 1 à 5 commitées (417dfbc), tâche 6 commitée sur `phase-3-tranche`.
+- Tâche 6 : plans RÉ et DO, tonalité SOL3 à RÉ5, tempérament juste ou égal (accord généré depuis les données WIDesigner, `src/engine/design/targetTuning.ts`), doigtés et cibles éditables, air et niveau de souffle réglables. Nombre de trous fixe (6).
+- Serveur de développement : si le port 5173 est pris par une autre session, lancer `dev-alt` (5174).
 - Cotes absentes du modèle, dessinées « non modélisées » : longueur du bec et du bouchon, angle du biseau, largeur du canal.
 - Gabarit : impression sur papier réel et Firefox non vérifiés. Trou 5 du RÉ coupé au raccord des pages 2 et 3 (entier page 2).
-- A2 et A6 : appliquer les recommandations (réglables, défauts souffle et 5). A3 décidé le 14/12/2026 : profil de bornes `lowWhistle` (voir `docs/questions.md` A3), à utiliser dans l'interface (tâche 7).
+- A3 décidé le 14/12/2026 : profil de bornes `lowWhistle` (voir `docs/questions.md` A3), à utiliser dans l'interface (tâche 7).
 
 ## Prochaine étape
-Tâches 6 à 9 (interface), en commençant par la 6 (saisie complète). Elles touchent toutes `App.svelte` et `i18n.ts` : une à la fois.
+Tâche 7 (optimisation des trous, profil de bornes `lowWhistle`, poids d'optimisation des notes), puis 8 et 9. Elles touchent toutes `App.svelte` et `i18n.ts` : une à la fois. `App.svelte` dépasse 500 lignes : envisager d'en sortir le tableau d'accord dans un composant avant la tâche 7.

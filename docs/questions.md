@@ -65,6 +65,8 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 
 **Pour trancher.** En phase 2, mesurer l'écart en cents entre les deux jeux sur un exemple. Puis votre choix.
 
+**Appliqué le 14/12/2026 (phase 5, tâche 6), sans décision formelle.** Option 3 : air soufflé par défaut, réglable, bouton « air ambiant » (préférences WIDesigner). Voir `docs/taches/phase5-saisie.md`.
+
 **Mise à jour phase 2 (13/12/2026).** Mesuré sur SamplePVC (LinearV, niveau 5) : en air ambiant, les notes prédites sont plus basses de 11,4 cents en moyenne (11,36 à 11,73). Célérité 346,07 m/s (souffle) contre 343,79 m/s (ambiant).
 
 ### A3. Quelles limites par défaut pour un low whistle ?
@@ -147,6 +149,8 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 **Recommandation.** Option 2, rangée dans les réglages avancés.
 
 **Pour trancher.** Votre choix. Plus tard, une calibration sur une flûte réelle peut indiquer le bon niveau.
+
+**Appliqué le 14/12/2026 (phase 5, tâche 6), sans décision formelle.** Option 2 : réglable de 0 à 10, défaut 5, dans les réglages avancés.
 
 ### A7. Quels optimiseurs et calibrateurs dans la première version ?
 

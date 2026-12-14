@@ -47,17 +47,32 @@ const assumed = (value: number): Dim => ({ value, origin: 'hypothese' });
  * reading it as length 8, width 12 (lower bound) is our interpretation.
  */
 export function gonzatoLowD(): WhistleDimensions {
-  const holes: [position: number, diameter: number][] = [
+  return gonzato(544, [
     [245, 9],
     [282, 10],
     [322, 9],
     [375, 8],
     [406, 12],
     [450, 9],
-  ];
+  ]);
+}
+
+/** Low C whistle: same source, p. 15, as recorded in docs/plan.md. Same window reading. */
+export function gonzatoLowC(): WhistleDimensions {
+  return gonzato(614, [
+    [284, 9],
+    [325, 10],
+    [367, 9],
+    [427, 9],
+    [463, 13],
+    [511, 9],
+  ]);
+}
+
+function gonzato(length: number, holes: [position: number, diameter: number][]): WhistleDimensions {
   return {
     innerDiameter: plan(22),
-    length: plan(544),
+    length: plan(length),
     wallThickness: assumed(provisional.wallThickness),
     outerDiameter: assumed(provisional.outerDiameter),
     windowLength: plan(8, 'windowLengthReading'),

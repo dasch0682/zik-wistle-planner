@@ -28,6 +28,7 @@ Reproductibilité : trois passages, dont deux après suppression de `build/` et 
 | `tools/java-fixtures/src/zik/fixtures/` | Programme Java autonome : `MakeFixtures`, `OptimizationFixtures`, `BobyqaFixtures`, `BranchFixtures`, `Json`. |
 | `tools/java-fixtures/stubs/` | Constante XMLUnit pour la compilation (voir plus bas). |
 | `fixtures/inputs/` | XML d'exemple copiés de WWIDesigner. Chacun commence par un commentaire : source, commit, chemin d'origine, licence GPL v3 ou ultérieure. Contenu inchangé sinon. |
+| `fixtures/inputs/wizard/` | Données d'accord de WWIDesigner (`releases/2/WhistleStudy/` : tunings, temperaments, fingerings), même en-tête. Servent à tester la génération de l'accord visé (`tests/design/targetTuning.test.ts`). Ce ne sont pas des sorties Java. |
 | `fixtures/java/` | Sorties JSON (et un XML dérivé). |
 | `build/` | Classes compilées, journal. Ignoré par git. |
 

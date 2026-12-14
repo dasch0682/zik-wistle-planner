@@ -9,7 +9,7 @@ Date : 14/12/2026. Source du périmètre : `docs/plan.md` (périmètre, schémas
 | 3 | Planches « bec en coupe » et « fenêtre et canal d'air » | schemas | `src/ui/plate/mouth*`, `window*` | Idem | faite, capture sombre vérifiée |
 | 4 | Planche « découpes et perçage par étape » | schemas | `src/ui/plate/steps*` | Idem, étapes dans l'ordre de fabrication | faite, capture sombre vérifiée |
 | 5 | Gabarit 1:1 sur A4 | schemas | `src/ui/plate/template*` | Repère de 100 mm exact à l'impression | faite, règle 100,0 mm mesurée dans le PDF Chromium ; papier et Firefox non vérifiés |
-| 6 | Saisie complète : tonalité, doigtés, accord visé | — | `src/ui/` | Toutes les entrées du périmètre, FR et EN. Dépend de A2, A6 | à faire |
+| 6 | Saisie complète : tonalité, doigtés, accord visé | — | `src/ui/`, `src/engine/design/targetTuning.ts` | Toutes les entrées du périmètre, FR et EN. Dépend de A2, A6 | faite (`phase5-saisie.md`) ; 6 trous fixes |
 | 7 | Optimisation des trous, bornes réglables | — | `src/ui/` | Profil de bornes `lowWhistle` (A3 décidé) | à faire |
 | 8 | Calibration depuis des mesures | — | `src/ui/` | Fenêtre, beta, combinée | à faire |
 | 9 | Enregistrer, exporter, importer (JSON, XML WIDesigner) | — | `src/ui/` | Utilise la tâche 1 | à faire |

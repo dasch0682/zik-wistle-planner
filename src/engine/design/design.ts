@@ -31,7 +31,9 @@ export type IssueCode =
   | 'boreOrder'
   | 'holeOrder'
   | 'holeOutside'
-  | 'fingeringLength';
+  | 'fingeringLength'
+  | 'targetFrequency'
+  | 'air';
 
 export interface Issue {
   code: IssueCode;
@@ -73,6 +75,10 @@ export function validateDesign(design: Design): Issue[] {
   });
   if (design.tuning.some((t) => t.openHole.length !== design.holes.length)) {
     issues.push({ code: 'fingeringLength' });
+  }
+  // A note may have no target (null), as in the Java tunings; a given target must be usable.
+  if (design.tuning.some((t) => t.frequency !== null && !(Number.isFinite(t.frequency) && t.frequency > 0))) {
+    issues.push({ code: 'targetFrequency' });
   }
   return issues;
 }

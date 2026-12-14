@@ -84,9 +84,33 @@ function toTuning(design: Design): Tuning {
   return tuning;
 }
 
-/** Predicted tuning of a design. Throws DesignError if the design cannot be computed. */
-export function predictTuning(design: Design, air: Air = PROVISIONAL_AIR): PredictedNote[] {
-  const issues = validateDesign(design);
+/** Air the calculation can use: finite temperature, positive pressure, fractions in range. */
+export function validateAir(air: Air): Issue[] {
+  const ok =
+    Number.isFinite(air.temperature) &&
+    air.temperature > -273.15 &&
+    Number.isFinite(air.pressure) &&
+    air.pressure > 0 &&
+    air.relativeHumidity >= 0 &&
+    air.relativeHumidity <= 100 &&
+    air.xCO2 >= 0 &&
+    air.xCO2 < 1;
+  return ok ? [] : [{ code: 'air' }];
+}
+
+/**
+ * Predicted tuning of a design. `blowingLevel` is the LinearVInstrumentTuner level,
+ * an integer from 0 to 10. Throws DesignError if the design cannot be computed.
+ */
+export function predictTuning(
+  design: Design,
+  air: Air = PROVISIONAL_AIR,
+  blowingLevel: number = BLOWING_LEVEL,
+): PredictedNote[] {
+  if (!Number.isInteger(blowingLevel) || blowingLevel < 0 || blowingLevel > 10) {
+    throw new RangeError(`Blowing level must be an integer from 0 to 10: ${blowingLevel}`);
+  }
+  const issues = [...validateDesign(design), ...validateAir(air)];
   if (issues.length > 0) {
     throw new DesignError(issues);
   }
@@ -95,7 +119,7 @@ export function predictTuning(design: Design, air: Air = PROVISIONAL_AIR): Predi
   const tuning = toTuning(design);
   const calculator = new WhistleCalculator();
   calculator.setPhysicalParameters(params);
-  const tuner = new LinearVInstrumentTuner(BLOWING_LEVEL);
+  const tuner = new LinearVInstrumentTuner(blowingLevel);
   tuner.setParams(params);
   tuner.setInstrument(instrument);
   tuner.setTuning(tuning);
