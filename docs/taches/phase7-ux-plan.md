@@ -25,7 +25,9 @@ D1 à D5 validées le 14/12/2026, telles que proposées ci-dessous. D3 : princip
   2. éventuellement, charger des modèles déjà testés et validés ;
   3. par une boucle de retour entre instruments réels et modèle théorique, améliorer le modèle et offrir davantage de modèles validés expérimentalement.
 
-  L'interface ne doit pas laisser entendre que charger un plan est le seul objectif. Traitement (U16) : à décider après U14.
+  L'interface ne doit pas laisser entendre que charger un plan est le seul objectif. Traitement : D6, puis U16.
+
+- D6 (validée le 14/12/2026, remplace en partie D1 et D2) : avant publication, la conception est le parcours principal. Sous-titre centré sur la conception ; choix de la tonalité et du tube en première étape ; plans existants présentés comme point de départ facultatif, sans les dire « validés » ; optimisation des trous dans le parcours principal. La calibration reste en avancé. La boucle d'amélioration du modèle et le critère d'un modèle « validé » sont pour une phase ultérieure.
 
 ## Tâches
 
@@ -44,6 +46,7 @@ D1 à D5 validées le 14/12/2026, telles que proposées ci-dessous. D3 : princip
 | U11 | Planches selon D4 | moyen | schemas (sonnet) | `App.svelte`, `plate/*` | Plus aucune cote de trou ou de fenêtre dessinée deux fois à l'écran | fait |
 | U12 | Impression « fiche atelier » : tableau des cotes, étapes, alerte Ø ext. ; ni champs, ni tableau d'accord, ni panneaux | moyen | schemas (sonnet) | `App.svelte` (CSS print), nouveau composant éventuel | PDF de 1 à 2 pages relu par la session principale | fait (PDF relu ; papier réel non vérifié) |
 | U13 | Gabarit : en-tête complet en page 1 seulement, pages suivantes « 100 % · règle 100 mm · page n/3 » ; repère de raccord unique ; une vignette à l'écran | moyen | schemas (sonnet) | `plate/TemplatePlate.svelte`, `plate/templateLayout.ts`, tests | Échelle 1:1 inchangée (règle de 100 mm mesurée dans le PDF) ; tests du layout verts | fait (PDF Chromium relu ; papier réel non vérifié) |
+| U16 | Parcours centré sur la conception (D6) | moyen | schemas (sonnet) | `App.svelte`, `i18n.ts`, `OptimizePanel.svelte`, tests | Tonalité et optimisation visibles sans ouvrir « Avancé » ; un plan reste facultatif ; aucune saisie perdue en silence | après U14 |
 | U14 | Relecture finale : licence, mentions d'auteur, FR et EN complets, rien de perdu | élevé | relecteur (opus) | — | Aucun écart bloquant | après U1 à U13 |
 | U15 | Pousser, PR vers `main` (publication à la fusion) | faible | session principale | — | CI verte ; accord de l'utilisateur | accord requis |
 
