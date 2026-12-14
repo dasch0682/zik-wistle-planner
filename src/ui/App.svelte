@@ -4,6 +4,7 @@
 <!-- Modified 2026-12-14: printed workshop sheet; folded plates moved last (phase 7, U12). -->
 <!-- Modified 2026-12-14: confirmation before a key, temperament or plan change loses input (phase 7 review). -->
 <!-- Modified 2026-12-14: design is the main path, key in step 1 and optimization in step 2 (phase 7, U16). -->
+<!-- Modified 2026-12-14: scaled starting dimensions for another key (point-de-depart, option 1). -->
 <script lang="ts">
   import type { Issue } from '../engine/design/design.ts';
   import { DesignError, predictTuning, type PredictedNote } from '../engine/design/predictTuning.ts';
@@ -21,6 +22,7 @@
     type WhistleDimensions,
   } from '../engine/design/whistle.ts';
   import { PLAN_IDS, type PlanId, type Project } from '../engine/design/project.ts';
+  import { boundsForStart, scaledStart, scaleRatio } from '../engine/design/scaledStart.ts';
   import AirSettings from './AirSettings.svelte';
   import { browserStorage, createAutosave } from './autosave.ts';
   import DimensionTable from './DimensionTable.svelte';
@@ -115,6 +117,41 @@
   const offPlan = $derived(
     plan !== null && keyMidi !== PLANS[plan].midi && !dimensionsEdited(whistle) ? plan : null,
   );
+  /** Plan the scaled start is computed from. */
+  const scalePlan = $derived<PlanId>(plan ?? 'D');
+  /** Scaled dimensions offered for the chosen key; null at the key of the plan. */
+  const scaled = $derived.by((): WhistleDimensions | null => {
+    const source = PLANS[scalePlan];
+    const reference = source.make();
+    if (keyMidi === source.midi || whistle.holes.length !== reference.holes.length) return null;
+    return scaledStart(whistle, reference, source.midi, keyMidi);
+  });
+  const lengths = (w: WhistleDimensions): number[] => [w.length.value, ...w.holes.map((h) => h.position.value)];
+  const scaledLoaded = $derived(scaled !== null && lengths(scaled).join() === lengths(whistle).join());
+  let confirmScale = $state(false);
+
+  /** Asks first when the length or a position did not come from a plan. */
+  function requestScale(from: HTMLElement): void {
+    opener = from;
+    pending = null;
+    if ([whistle.length, ...whistle.holes.map((h) => h.position)].some((d) => d.origin !== 'plan')) confirmScale = true;
+    else applyScale();
+  }
+
+  function applyScale(): void {
+    confirmScale = false;
+    if (scaled === null) return;
+    whistle = scaled;
+    optBounds = boundsForStart($state.snapshot(optBounds), optMode, whistle);
+    version += 1;
+    loadToken += 1;
+  }
+
+  function cancelScale(): void {
+    confirmScale = false;
+    opener?.focus();
+  }
+
   const issueText = (issue: Issue): string =>
     `${t.issues[issue.code]}${issue.hole ? ` (${t.hole} ${issue.hole})` : ''}`;
   const sheetErrors = $derived(result.failed ? [t.calculationFailed] : result.issues.map(issueText));
@@ -170,6 +207,7 @@
     const lost = losses(change);
     const reset = change.kind === 'plan' && change.reset;
     opener = from;
+    confirmScale = false;
     if (lost.tuning || lost.measures || lost.key !== null || (!reset && lost.dimensions)) pending = change;
     else apply(change);
   }
@@ -219,9 +257,13 @@
     return t.changeAction.temperament(t.temperaments[change.temperament]);
   }
 
+  /** Profile bounds, raised where the dimensions exceed them. */
+  const startBounds = (mode: HoleOptimizerMode, w: WhistleDimensions, profile: WhistleBoundProfile) =>
+    boundsForStart(defaultHoleBounds(mode, w.holes.length, profile), mode, w);
+
   /** Puts the profile bounds back when the held ones no longer fit the mode and the number of holes. */
   function fitBounds(): void {
-    const expected = defaultHoleBounds(optMode, whistle.holes.length, optProfile);
+    const expected = startBounds(optMode, whistle, optProfile);
     if (optBounds.lowerBound.length !== expected.lowerBound.length || optBounds.upperBound.length !== expected.upperBound.length) {
       optBounds = expected;
     }
@@ -230,7 +272,7 @@
   /** The whole state as saved to a file or in the browser. */
   function currentProject(): Project {
     const w = $state.snapshot(whistle) as WhistleDimensions;
-    const defaults = defaultHoleBounds(optMode, w.holes.length, optProfile);
+    const defaults = startBounds(optMode, w, optProfile);
     const bounds = $state.snapshot(optBounds);
     return {
       name: projectName,
@@ -256,6 +298,7 @@
   function loaded(instrument = false): void {
     if (instrument) plan = null;
     pending = null;
+    confirmScale = false;
     fitBounds();
     version += 1;
     loadToken += 1;
@@ -265,7 +308,7 @@
   function applyProject(p: Project): boolean {
     let bounds = p.optimization.bounds;
     let ignored = false;
-    const expected = defaultHoleBounds(p.optimization.mode, p.whistle.holes.length, p.optimization.profile);
+    const expected = startBounds(p.optimization.mode, p.whistle, p.optimization.profile);
     if (bounds === null) bounds = expected;
     else if (bounds.lowerBound.length !== expected.lowerBound.length) {
       bounds = expected;
@@ -421,6 +464,29 @@
     <p>{t.keyNote} <a href="#optimize">{t.keyOptimizeLink}</a></p>
     {#if offPlan !== null}
       <p class="off-plan" role="status">{t.keyOffPlan(t.plans[offPlan], keyText(PLANS[offPlan].midi))}</p>
+    {/if}
+    {#if scaled !== null}
+      <p>
+        <button type="button" class="scale" disabled={scaledLoaded} onclick={(e) => requestScale(e.currentTarget)}
+          >{t.scaleButton(t.plans[scalePlan])}</button
+        >
+      </p>
+      <p class="muted">{t.scaleHelp(formatNumber(scaleRatio(PLANS[scalePlan].midi, keyMidi), t.locale, 3))}</p>
+      {#if scaledLoaded}<p role="status">{t.scaleDone} <a href="#optimize">{t.keyOptimizeLink}</a></p>{/if}
+      {#if confirmScale}
+        <div
+          class="confirm"
+          role="alertdialog"
+          tabindex="-1"
+          aria-label={t.scaleTitle}
+          aria-describedby="scale-confirm-text"
+          onkeydown={(e) => e.key === 'Escape' && cancelScale()}
+        >
+          <p id="scale-confirm-text">{t.scaleConfirm}</p>
+          <button type="button" onclick={applyScale}>{t.scaleAccept}</button>
+          <button type="button" onclick={cancelScale} {@attach focus}>{t.planCancel}</button>
+        </div>
+      {/if}
     {/if}
     <div class="settings">
       <label class="inline">

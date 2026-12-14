@@ -4,6 +4,7 @@
   import type { Design } from '../engine/design/design.ts';
   import { defaultHoleBounds, type HoleOptimizerMode, type OptimizeHolesResult } from '../engine/design/optimize.ts';
   import type { Air } from '../engine/design/provisional.ts';
+  import { boundsForStart } from '../engine/design/scaledStart.ts';
   import type { Progress } from '../engine/design/study.ts';
   import { toDesign, type Dim, type WhistleDimensions } from '../engine/design/whistle.ts';
   import type { WhistleBoundProfile, WhistleBounds } from '../engine/optimization/whistleDefaults.ts';
@@ -64,7 +65,7 @@
 
   /** Puts the bounds of the profile back and re-creates the fields (mode change, "default" button). */
   function resetBounds(): void {
-    bounds = defaultHoleBounds(mode, holeCount, profile);
+    bounds = boundsForStart(defaultHoleBounds(mode, holeCount, profile), mode, whistle);
     boundsVersion += 1;
   }
 

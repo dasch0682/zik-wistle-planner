@@ -88,6 +88,13 @@ export interface Messages {
   keyOptimizeLink: string;
   /** The dimensions are still those of a plan made for another key. */
   keyOffPlan: (plan: string, planKey: string) => string;
+  /** Scaled starting dimensions for a key other than the plan's (not a WIDesigner rule). */
+  scaleButton: (plan: string) => string;
+  scaleHelp: (ratio: string) => string;
+  scaleDone: string;
+  scaleTitle: string;
+  scaleConfirm: string;
+  scaleAccept: string;
   planHelp: string;
   airNote: (temperature: string, pressure: string, humidity: string, co2: string, level: string) => string;
   holeToggle: (note: number, hole: number, open: boolean) => string;
@@ -380,6 +387,13 @@ const fr: Messages = {
   keyNote: 'La tonalité fixe l’accord visé. Elle ne recalcule pas les cotes : ni les trous ni la longueur ne changent.',
   keyOptimizeLink: 'Adapter les cotes : optimisation des trous (étape 2)',
   keyOffPlan: (plan, planKey) => `Les cotes sont encore celles du plan ${plan}, prévu pour ${planKey}.`,
+  scaleButton: (plan) => `Partir du plan ${plan} mis à l’échelle`,
+  scaleHelp: (ratio) =>
+    `Point de départ pour l’optimisation : longueur et positions des trous du plan × ${ratio} (rapport des fréquences). Tube, diamètres et fenêtre inchangés. Règle propre à cette page, absente de WIDesigner.`,
+  scaleDone: 'Cotes mises à l’échelle. Ce ne sont pas des cotes finies : lancez l’optimisation.',
+  scaleTitle: 'Remplacer la longueur et les positions',
+  scaleConfirm: 'La longueur et les positions des trous affichées seront remplacées.',
+  scaleAccept: 'Remplacer',
   planHelp: 'Plans publiés par Guido Gonzato (« The Low-Tech Whistle »), en RÉ et en DO graves. En charger un remplace les cotes, la tonalité et l’accord visé.',
   keyChangeNote: 'Changer la tonalité ou le tempérament remplace l’accord visé ; une confirmation est demandée si des modifications ou des mesures seraient perdues.',
   airNote: (t, p, h, c, level) =>
@@ -731,6 +745,13 @@ const en: Messages = {
   keyNote: 'The key sets the target tuning. It does not recalculate the dimensions: neither the holes nor the length change.',
   keyOptimizeLink: 'Adapt the dimensions: hole optimization (step 2)',
   keyOffPlan: (plan, planKey) => `The dimensions are still those of the plan ${plan}, made for ${planKey}.`,
+  scaleButton: (plan) => `Start from the plan ${plan}, scaled`,
+  scaleHelp: (ratio) =>
+    `Starting point for the optimization: length and hole positions of the plan × ${ratio} (frequency ratio). Tube, diameters and window unchanged. A rule of this page, not of WIDesigner.`,
+  scaleDone: 'Dimensions scaled. They are not finished dimensions: run the optimization.',
+  scaleTitle: 'Replace the length and positions',
+  scaleConfirm: 'The length and hole positions shown will be replaced.',
+  scaleAccept: 'Replace',
   planHelp: 'Plans published by Guido Gonzato (“The Low-Tech Whistle”), for low D and low C. Loading one replaces the dimensions, the key and the target tuning.',
   keyChangeNote: 'Changing the key or the temperament replaces the target tuning; you are asked first if edits or measures would be lost.',
   airNote: (t, p, h, c, level) =>

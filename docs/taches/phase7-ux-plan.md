@@ -67,5 +67,5 @@ Ordre prévu : U3 et U13 en parallèle (fichiers distincts), puis U1, U2, U6, U5
 - U12 : les mentions `print-only` des planches repliées ne servent plus. Si un navigateur n'envoie pas `afterprint`, Ctrl+P resterait sur le gabarit après une impression du gabarit.
 - U14, C4 : les planches repliées et le tableau d'accord ne s'impriment plus ; à faire valider par l'utilisateur.
 - U14, restent : M2, M3, M6 à M10 ; l'import XML d'un accord et « Ouvrir un projet » remplacent sans confirmation.
-- U16 : choisir une tonalité éloignée ne donne pas de point de départ à la bonne échelle ; l'optimisation depuis le plan RÉ laisse des écarts inutilisables (SOL3 : -122 à +387 cents ; RÉ5 : -158 à +211, `phase7-u16.md`). À décider.
+- U16 : choisir une tonalité éloignée ne donne pas de point de départ à la bonne échelle ; l'optimisation depuis le plan RÉ laisse des écarts inutilisables (SOL3 : -122 à +387 cents ; RÉ5 : -158 à +211, `phase7-u16.md`). Fait le 14/12/2026 : départ mis à l'échelle (`point-de-depart.md`).
 - U16 : la liste française des tonalités montre deux « SOL », distingués par les Hz seulement.
