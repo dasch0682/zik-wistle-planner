@@ -1,6 +1,6 @@
 # Plan
 
-État au 13/12/2026 : phases 0, 1 et 2 faites. Intégration continue écrite, pas encore exécutée (rien n'est poussé). Phase 3 faite et validée le 14/12/2026. État courant et reprise : `docs/passation.md`. Questions ouvertes : `docs/questions.md`.
+État au 13/12/2026 : phases 0, 1 et 2 faites. Intégration continue écrite, pas encore exécutée (rien n'est poussé). Phase 3 faite et validée le 14/12/2026. Phase 4 faite et validée le 14/12/2026. État courant et reprise : `docs/passation.md`. Questions ouvertes : `docs/questions.md`.
 
 ## Périmètre de la première version
 1. Saisir l'instrument : tonalité, diamètres, longueur, fenêtre, canal d'air, trous, doigtés, accord visé.
@@ -18,7 +18,7 @@ Vue d'ensemble, bec en coupe, fenêtre et canal d'air, corps et trous, découpes
 - [x] 1. Analyse : `eclaireur` puis `analyste`. Produit `docs/analyse-java.md` et `docs/modele.md`. **Arrêt pour validation.**
 - [x] 2. Référence : faire tourner la version Java, produire `fixtures/` par script.
 - [x] 3. Tranche verticale : une flûte, l'accord prédit, une planche. **Arrêt pour validation.**
-- [ ] 4. Moteur : accord, optimisation, calibration.
+- [x] 4. Moteur : accord, optimisation, calibration. **Arrêt pour validation.**
 - [ ] 5. Interface et planches.
 - [ ] 6. Relecture, README, publication. **Accord requis avant.**
 

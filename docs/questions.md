@@ -41,6 +41,8 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 
 **Pour trancher.** Votre choix. Aucune mesure nécessaire.
 
+**Décision du 14/12/2026.** Option 2 : corriger. Chaque écart garde la case de son doigté ; un doigté sans fréquence visée vaut 0. Même correction dans `FminmaxEvaluator`. La fixture `optimization/index-shift.json` reste la sortie fautive du Java : le test vérifie l'écart attendu (norme 168 501,8 au lieu de 155 628,2). En usage normal (fréquences déduites de la tonalité), aucun écart avec le Java.
+
 ### A2. Quels paramètres de l'air par défaut ?
 
 **Contexte.** La vitesse du son dépend de la température, de la pression, de l'humidité et du CO2 de l'air dans le tube. Elle fixe la hauteur de toutes les notes. Un mauvais réglage décale tout l'accord prédit.

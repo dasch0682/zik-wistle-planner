@@ -1,6 +1,6 @@
 # Données de référence (fixtures)
 
-État au 13/12/2026, phase 2.
+État au 13/12/2026, phase 2. Complété le 14/12/2026 : `math/bobyqa.json`, `branches/`.
 
 ## À quoi elles servent
 
@@ -25,7 +25,7 @@ Reproductibilité : trois passages, dont deux après suppression de `build/` et 
 | Chemin | Contenu |
 |---|---|
 | `scripts/make-fixtures.sh` | Script unique. |
-| `tools/java-fixtures/src/zik/fixtures/` | Programme Java autonome : `MakeFixtures`, `OptimizationFixtures`, `Json`. |
+| `tools/java-fixtures/src/zik/fixtures/` | Programme Java autonome : `MakeFixtures`, `OptimizationFixtures`, `BobyqaFixtures`, `BranchFixtures`, `Json`. |
 | `tools/java-fixtures/stubs/` | Constante XMLUnit pour la compilation (voir plus bas). |
 | `fixtures/inputs/` | XML d'exemple copiés de WWIDesigner. Chacun commence par un commentaire : source, commit, chemin d'origine, licence GPL v3 ou ultérieure. Contenu inchangé sinon. |
 | `fixtures/java/` | Sorties JSON (et un XML dérivé). |
@@ -96,6 +96,35 @@ Cas de l'anomalie A1. **Comportement fautif du Java, conservé tel quel.** Voir 
 ### `optimization/whistle-optimization-test.json` et `calibration/whistle-optimization-test-calibration.json`
 Reprise de `T/optimization/WhistleOptimizationTest.java` : `optimizationTest`, `roughCutTest`, `calibrationTest`. Mêmes perturbations, même niveau de souffle (4), mêmes comparaisons, avec les tolérances du test. `boreOptimizationTest` n'est pas repris (fonctions de perce, hors v1).
 
+### `branches/<cas>.json`
+Branches de la chaîne d'accord prédit que les 5 cas de base n'atteignent pas (ajouté le 14/12/2026, `BranchFixtures.java`). Air souffle seulement. Chaque cas modifie SamplePVC (instrument ou accord), la modification est écrite en clair dans `case.modifications`, et le code Java touché dans `case.javaBranches` (fichier et lignes). L'instrument dérivé est écrit à côté, `branches/<cas>-instrument.xml` (et `<cas>-tuning.xml` pour `open-end-false`), avec un commentaire d'origine.
+Contenu : `geometry` (comme `bricks/`), `impedance` (Z, gain, réflectance), `chains` (chaîne pas à pas, doigté 0 et doigté le plus ouvert), `results.linearV5` et `results.simple` (comme `tuning/`). Même flux Java que `loadInstrument` : `updateComponents` sur l'instrument en unité du fichier, puis conversion en mètres et `updateComponents` dans `setInstrument`.
+
+| Cas | Modification | Branche Java |
+|---|---|---|
+| `no-headspace` | point de perce -5,4 mm déplacé à 0 (embouchure à 0) | `SimpleFippleMouthpieceCalculator` l. 63-64, 85-86 (`headspace.size() > 0` faux) ; `Instrument.processPosition` l. 529-540 et `addSection` l. 566-577 (section de longueur nulle portée à 1e-5 m) |
+| `mouthpiece-offset` | position du mouthpiece 10 mm | `Instrument.processMouthpiece` l. 486-517 (perce coupée à la position, diamètre interpolé, headspace conique) |
+| `hole-on-bore-point` | point (158,5 ; 12,1) mm ajouté sous le trou T3 | `Instrument.processPosition` l. 529-551 (`rightPosition > thisPosition` faux, pas de nouveau point) |
+| `holes-same-position` | T2 déplacé de 139,5 à 117,0 mm (position de T1) | `processPosition` (`thisPosition == leftPosition`), `addSection` (longueur nulle), `SortedPositionList.PositionComparator` l. 100-118 (égalité : renvoie 1) |
+| `bore-step` | points (175 ; 11,9) puis (175 ; 12,6) mm ajoutés | `addSection` l. 566-577 ; tri des points de perce égaux |
+| `open-end-false` | accord : `openEnd` faux sur les doigtés 0 et 3, vrai sur le 1 | `DefaultInstrumentCalculator` l. 84-88 ; `UnflangedEndCalculator` l. 26-29 ; `InstrumentTuner` l. 265 et `LinearVInstrumentTuner` l. 209 (copie de `openEnd`) |
+| `unit-cm`, `unit-in`, `unit-ft` | SamplePVC converti par `convertToLengthType` | `Constants.LengthType` l. 33-100 ; `Instrument.convertToMetres` l. 239-253, `convertDimensions` ; `Mouthpiece.convertDimensions` l. 365-398 |
+
+Points à retenir :
+- `bore-step` : `updateComponents` modifie le point de perce lui-même (`addSection` l. 566-577 déplace le point de droite de `MINIMUM_CONE_LENGTH`). Appelé d'abord en mm (comme `StudyModel.getInstrument`), il déplace le point de 1e-5 mm. Après conversion, la marche fait donc 1e-8 m, pas 1e-5 m. Sans le premier appel, le résultat est différent (le test échoue). Pour `no-headspace` et `holes-same-position`, le point déplacé est un point créé à la volée : la section fait 1e-5 m.
+- `open-end-false` : une terminaison fermée donne des fréquences sans sens musical (le D prédit à 904 Hz au lieu de 587 Hz). Le but est la branche, pas le réalisme.
+- `unit-*` : l'instrument est SamplePVC à l'arrondi près (écart relatif des fréquences LinearV(5) inférieur à 1e-9, contrôlé par les tests).
+- `index.json` : nouvelle clé `branches` (id, instrument, accord, fixture). Le reste est inchangé.
+
+### `math/bobyqa.json`
+`BOBYQAOptimizer` de commons-math3 3.6.1 (classe utilisée par `ObjectiveFunctionOptimizer`), lancé sur des fonctions tests déterministes par `BobyqaFixtures.java` (ajouté le 14/12/2026). Pas de code WIDesigner dans le calcul, sauf la règle du rayon initial (`BaseObjectiveFunction.getInitialTrustRegionRadius`, l. 360-391, réécrite) et l'enchaînement à deux étapes de `runBobyqa` (l. 494-523).
+- Appel comme WIDesigner : `optimize(GoalType.MINIMIZE, ObjectiveFunction, MaxEval, MaxIter.unlimited(), InitialGuess, SimpleBounds)`.
+- Par cas : `nInterpolationPoints`, `initialTrustRegionRadius` (règle de WIDesigner sur les bornes de la 1re étape), `stoppingTrustRegionRadius` (1e-8 × le précédent), puis une ou deux étapes sur le même optimiseur.
+- Par étape : fonction et formule, `maxEval`, point initial, bornes, exception (`null`, `TooManyEvaluationsException` ou `MathIllegalStateException`), `evaluations` (`optimizer.getEvaluations()`), point et valeur finaux, `evaluatedValues` et `evaluatedPoints` (toutes les évaluations, dans l'ordre).
+- Fonctions : Rosenbrock 2D (5 et 6 points), quadratique couplée 6D (bornes actives, rayon réduit par `setup`), quadratique 4D (départ sur et près des bornes), Powell singulière 4D, Rosenbrock avec MaxEval(30), deux étapes 6D, et cinq polynômes 5D-6D à coefficients k/8 (`poly-a` à `poly-e`), choisis parce qu'ils parcourent des branches que les autres cas ne touchent pas. `poly-e` fait lever `MathIllegalStateException` (« trust region step has failed to reduce Q »).
+- Les fonctions n'utilisent que +, −, × et `abs` : un portage les évalue aux mêmes doubles.
+- Pas d'unité (fonctions sans dimension).
+
 ## Choix faits
 
 - **Air.** « souffle » = 27 °C, 98,4 kPa, 100 %, 0,04 mol/mol (constructeur de `WhistleStudyModel`, tests Java). « ambiant » = 20 °C, 101,325 kPa, 45 %, 390 ppm (préférences par défaut de l'interface). Souffle par défaut. Ambiant seulement pour `tuning/` (question A2).
@@ -155,7 +184,7 @@ Tous les contrôles du test passent avec notre exécution :
 
 - Unité de `gainFactor` : non établie par la lecture (notée « as stored »).
 - « Souffle » reste une interprétation. Le code ne dit pas pourquoi il y a deux jeux d'air (A2).
-- Un résultat d'optimisation dépend de l'implémentation de BOBYQA et de Brent dans commons-math3 3.6.1 (source absente du dépôt). Un portage TypeScript devra comparer les normes finales avec une tolérance, pas les points au bit près.
+- Un résultat d'optimisation dépend de l'implémentation de BOBYQA et de Brent dans commons-math3 3.6.1 (source absente du dépôt). Un portage TypeScript devra comparer les normes finales avec une tolérance, pas les points au bit près. Mise à jour 14/12/2026 : sur les fonctions tests de `math/bobyqa.json`, le portage de BOBYQA est identique au bit près. Sur les optimisations réelles, l'identité dépendra aussi des fonctions objectif portées (non vérifié).
 - Le nombre d'évaluations par optimisation est compté par la fonction objectif (`getNumberOfEvaluations`), pas par l'optimiseur.
 - `validHoleCount` de `StudyModel` n'est pas rejoué. Les cas utilisés ont tous 6 trous des deux côtés.
 - Le fichier bricks de `samplepvc-d5just` est presque redondant avec celui de `samplepvc`.

@@ -33,6 +33,16 @@ They were rewritten in TypeScript on 2026-12-13.
   v0.5, Copyright 2001, 2002 Enthought, Inc.; 2003-2013 SciPy Developers,
   BSD license); that license is reproduced at the end of
   licenses/commons-math3-LICENSE.txt.
+- src/engine/math/BOBYQAOptimizer.ts (rewritten on 2026-12-14):
+  org/apache/commons/math3/optim/nonlinear/scalar/noderiv/BOBYQAOptimizer.java,
+  with parts of optim/nonlinear/scalar/MultivariateOptimizer.java,
+  optim/BaseMultivariateOptimizer.java, optim/BaseOptimizer.java,
+  optim/PointValuePair.java, optim/SimpleBounds.java, util/Incrementor.java,
+  linear/Array2DRowRealMatrix.java, linear/ArrayRealVector.java and the
+  exceptions used. Upstream, BOBYQAOptimizer is documented as translated and
+  adapted from M. J. D. Powell's Fortran BOBYQA code; the Commons Math
+  LICENSE.txt lists no separate license for that code, so the Apache License
+  2.0 alone applies.
 The NOTICE file of Commons Math follows.
 
 Apache Commons Math

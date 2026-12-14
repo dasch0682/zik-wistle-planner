@@ -203,6 +203,62 @@
       "file": "fixtures/java/calibration/whistle-optimization-test-calibration.json"
     }
   ],
+  "branches": [
+    {
+      "id": "no-headspace",
+      "instrument": "fixtures/java/branches/no-headspace-instrument.xml",
+      "tuning": "fixtures/inputs/SamplePVC-tuning.xml",
+      "fixture": "fixtures/java/branches/no-headspace.json"
+    },
+    {
+      "id": "mouthpiece-offset",
+      "instrument": "fixtures/java/branches/mouthpiece-offset-instrument.xml",
+      "tuning": "fixtures/inputs/SamplePVC-tuning.xml",
+      "fixture": "fixtures/java/branches/mouthpiece-offset.json"
+    },
+    {
+      "id": "hole-on-bore-point",
+      "instrument": "fixtures/java/branches/hole-on-bore-point-instrument.xml",
+      "tuning": "fixtures/inputs/SamplePVC-tuning.xml",
+      "fixture": "fixtures/java/branches/hole-on-bore-point.json"
+    },
+    {
+      "id": "holes-same-position",
+      "instrument": "fixtures/java/branches/holes-same-position-instrument.xml",
+      "tuning": "fixtures/inputs/SamplePVC-tuning.xml",
+      "fixture": "fixtures/java/branches/holes-same-position.json"
+    },
+    {
+      "id": "bore-step",
+      "instrument": "fixtures/java/branches/bore-step-instrument.xml",
+      "tuning": "fixtures/inputs/SamplePVC-tuning.xml",
+      "fixture": "fixtures/java/branches/bore-step.json"
+    },
+    {
+      "id": "open-end-false",
+      "instrument": "fixtures/java/branches/open-end-false-instrument.xml",
+      "tuning": "fixtures/java/branches/open-end-false-tuning.xml",
+      "fixture": "fixtures/java/branches/open-end-false.json"
+    },
+    {
+      "id": "unit-cm",
+      "instrument": "fixtures/java/branches/unit-cm-instrument.xml",
+      "tuning": "fixtures/inputs/SamplePVC-tuning.xml",
+      "fixture": "fixtures/java/branches/unit-cm.json"
+    },
+    {
+      "id": "unit-in",
+      "instrument": "fixtures/java/branches/unit-in-instrument.xml",
+      "tuning": "fixtures/inputs/SamplePVC-tuning.xml",
+      "fixture": "fixtures/java/branches/unit-in.json"
+    },
+    {
+      "id": "unit-ft",
+      "instrument": "fixtures/java/branches/unit-ft-instrument.xml",
+      "tuning": "fixtures/inputs/SamplePVC-tuning.xml",
+      "fixture": "fixtures/java/branches/unit-ft.json"
+    }
+  ],
   "files": [
     "fixtures/java/physical-parameters.json",
     "fixtures/java/bricks/tube.json",
@@ -232,6 +288,26 @@
     "fixtures/java/optimization/index-shift-tuning.xml",
     "fixtures/java/optimization/index-shift.json",
     "fixtures/java/optimization/whistle-optimization-test.json",
-    "fixtures/java/calibration/whistle-optimization-test-calibration.json"
+    "fixtures/java/calibration/whistle-optimization-test-calibration.json",
+    "fixtures/java/math/bobyqa.json",
+    "fixtures/java/branches/no-headspace-instrument.xml",
+    "fixtures/java/branches/no-headspace.json",
+    "fixtures/java/branches/mouthpiece-offset-instrument.xml",
+    "fixtures/java/branches/mouthpiece-offset.json",
+    "fixtures/java/branches/hole-on-bore-point-instrument.xml",
+    "fixtures/java/branches/hole-on-bore-point.json",
+    "fixtures/java/branches/holes-same-position-instrument.xml",
+    "fixtures/java/branches/holes-same-position.json",
+    "fixtures/java/branches/bore-step-instrument.xml",
+    "fixtures/java/branches/bore-step.json",
+    "fixtures/java/branches/open-end-false-instrument.xml",
+    "fixtures/java/branches/open-end-false-tuning.xml",
+    "fixtures/java/branches/open-end-false.json",
+    "fixtures/java/branches/unit-cm-instrument.xml",
+    "fixtures/java/branches/unit-cm.json",
+    "fixtures/java/branches/unit-in-instrument.xml",
+    "fixtures/java/branches/unit-in.json",
+    "fixtures/java/branches/unit-ft-instrument.xml",
+    "fixtures/java/branches/unit-ft.json"
   ]
 }

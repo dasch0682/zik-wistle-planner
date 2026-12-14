@@ -22,9 +22,10 @@
 // Ported from WIDesigner (https://github.com/edwardkort/WWIDesigner), commit 786ca5b,
 // com/wwidesigner/geometry/Instrument.java.
 // Modified 2026-12-13: rewritten in TypeScript for zik-wistle-planner.
+// Modified 2026-12-14: sortList ported (used by the hole objective functions).
 // License: GPL-3.0-or-later.
 //
-// Not ported: checkValidity (input validation); sortList, positionIndex,
+// Not ported: checkValidity (input validation); positionIndex,
 // getLowestBorePoint and getNextLowestBorePoint (only used by the optimization and
 // the sketch); InstrumentInterface.
 
@@ -309,5 +310,21 @@ export class Instrument {
   /** The supplied positions, sorted by increasing position. */
   static makePositionList<P extends PositionInterface>(positions: Iterable<P>): SortedPositionList<P> {
     return new SortedPositionList<P>(positions);
+  }
+
+  /**
+   * A copy of the supplied positions, sorted by increasing position. Positions that
+   * are equal keep their order (Java Arrays.sort on objects is stable).
+   */
+  static sortList<P extends PositionInterface>(positions: Iterable<P>): P[] {
+    return [...positions].sort((first, second) => {
+      if (first.getBorePosition() < second.getBorePosition()) {
+        return -1;
+      }
+      if (first.getBorePosition() > second.getBorePosition()) {
+        return 1;
+      }
+      return 0;
+    });
   }
 }

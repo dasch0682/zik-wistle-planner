@@ -26,6 +26,7 @@
 // Ported from WIDesigner (https://github.com/edwardkort/WWIDesigner), commit 786ca5b,
 // com/wwidesigner/modelling/CentDeviationEvaluator.java.
 // Modified 2026-12-13: rewritten in TypeScript for zik-wistle-planner.
+// Modified 2026-12-14: error index kept per fingering (decision A1, see calculateErrorVector).
 // License: GPL-3.0-or-later.
 
 import type { Fingering } from '../note/Fingering.ts';
@@ -78,13 +79,15 @@ export class CentDeviationEvaluator implements EvaluatorInterface {
         } catch {
           // Keep 1200.
         }
-        // Java defect (anomaly A1, docs/questions.md, not decided), reproduced:
-        // the index only advances for fingerings with a target frequency. After
-        // a fingering without one, errors are shifted towards the start, the
-        // last values stay 0, and BaseObjectiveFunction applies the weight of
-        // fingering i to error i.
-        errorValues[index++] = centDeviation;
+        // Deliberate deviation from Java (decision A1, docs/questions.md, 2026-12-14).
+        // Java writes errorValues[index++], advancing only for fingerings with a
+        // target frequency: after a fingering without one, errors were shifted
+        // towards the start, the last values stayed 0, and BaseObjectiveFunction
+        // applied the weight of fingering i to error i. Here each deviation stays
+        // at the index of its fingering; one without a target frequency keeps 0.
+        errorValues[index] = centDeviation;
       }
+      index++;
     }
 
     return errorValues;

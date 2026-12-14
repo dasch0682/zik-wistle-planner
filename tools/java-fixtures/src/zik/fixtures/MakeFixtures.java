@@ -18,7 +18,7 @@
  *   l. 75-113), re-implemented step by step to expose each transfer matrix.
  * Those files are Copyright (C) 2014, Edward Kort, Antoine Lefebvre,
  * Burton Patkau, GPL v3 or later; WWIDesigner commit 786ca5b.
- * Adapted, 2026-12-13.
+ * Adapted, 2026-12-13. Modified 2026-12-14: calls BobyqaFixtures and BranchFixtures.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -231,6 +231,14 @@ public final class MakeFixtures
 		Arr optimizationEntries = Json.arr();
 		new OptimizationFixtures(this, inputsDir, outputDir).run(written, optimizationEntries);
 
+		// BOBYQA of commons-math3 on test functions (added 2026-12-14).
+		new BobyqaFixtures(this, outputDir).run(written);
+
+		// Branches of the predicted-tuning chain not reached by the cases above
+		// (added 2026-12-14).
+		Arr branchEntries = Json.arr();
+		new BranchFixtures(this, inputsDir, outputDir).run(written, branchEntries);
+
 		Arr files = Json.arr();
 		for (String w : written)
 		{
@@ -239,6 +247,7 @@ public final class MakeFixtures
 		Json.write(new File(outputDir, "index.json"), Json.obj()
 				.with("header", header(AIRS)).with("cases", cases)
 				.with("optimizationAndCalibration", optimizationEntries)
+				.with("branches", branchEntries)
 				.with("files", files));
 	}
 

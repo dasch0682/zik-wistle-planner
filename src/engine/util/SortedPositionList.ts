@@ -3,6 +3,7 @@
 // Ported from WIDesigner (https://github.com/edwardkort/WWIDesigner), commit 786ca5b,
 // com/wwidesigner/util/SortedPositionList.java.
 // Modified 2026-12-13: rewritten in TypeScript for zik-wistle-planner.
+// Modified 2026-12-14: get(index) added (used by BorePoint and the bore length adjusters).
 // License: GPL-3.0-or-later.
 //
 // The Java class extends LinkedList; only the methods used by Instrument are provided.
@@ -55,6 +56,15 @@ export class SortedPositionList<T extends PositionInterface> implements Iterable
 
   size(): number {
     return this.elements.length;
+  }
+
+  /** Element at the given index (Java LinkedList.get). */
+  get(index: number): T {
+    const element = this.elements[index];
+    if (element === undefined) {
+      throw new RangeError(`SortedPositionList index ${index} out of range, size ${this.elements.length}`);
+    }
+    return element;
   }
 
   getLast(): T {

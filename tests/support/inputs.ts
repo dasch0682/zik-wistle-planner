@@ -4,6 +4,7 @@
 // only knows the elements present in fixtures/inputs/. Numbers are parsed with
 // Number(), which rounds decimal strings like Java Double.parseDouble.
 // Instruments are returned in the file unit (mm), not yet converted to metres.
+// Modified 2026-12-14: also reads the derived XML of fixtures/java/branches/.
 
 import { readFileSync } from 'node:fs';
 import { BorePoint } from '../../src/engine/geometry/BorePoint.ts';
@@ -41,6 +42,10 @@ export function getCase(id: string): FixtureCase {
 }
 
 function readInput(file: string): string {
+  // Derived inputs written by the Java program (fixtures/java/branches/*.xml).
+  if (file.startsWith('fixtures/java/')) {
+    return readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+  }
   const name = file.replace(/^fixtures\/inputs\//, '');
   const withExt = name.endsWith('.xml') ? name : `${name}.xml`;
   return readFileSync(new URL(`../../fixtures/inputs/${withExt}`, import.meta.url), 'utf8');

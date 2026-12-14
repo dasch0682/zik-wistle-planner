@@ -59,19 +59,18 @@ describe('CentDeviationEvaluator against the Java tuning fixtures', () => {
     }
   }
 
-  // Anomaly A1 (docs/questions.md), read in the Java code: expected values are the
-  // Java ones of the full tuning, shifted past the fingering without a frequency.
-  it('shifts the following errors when a fingering has no frequency, as Java', () => {
+  // Decision A1 (docs/questions.md, 2026-12-14): deliberate deviation from Java. Each
+  // error stays at the index of its fingering; one without a frequency is 0.
+  // Expected values are the Java ones of the full tuning, with fingering 2 set to 0.
+  it('keeps each error at its fingering index when a fingering has no frequency (A1)', () => {
     const c = cases[0]!;
     const data = loadFixture(c.tuningFixture.replace(/^fixtures\/java\//, ''));
     const air = data.header.air[0];
     const full: number[] = data.results[air.id].evaluators.centDeviation_simple;
     const { calculator, tuning } = readyCalculator(c.id, air);
     tuning.getFingering()[2]!.getNote()!.setFrequency(null);
-    expectCents(
-      new CentDeviationEvaluator(calculator).calculateErrorVector(tuning.getFingering()),
-      [...full.slice(0, 2), ...full.slice(3), 0],
-      'index shift',
-    );
+    const expected = [...full];
+    expected[2] = 0;
+    expectCents(new CentDeviationEvaluator(calculator).calculateErrorVector(tuning.getFingering()), expected, 'A1');
   });
 });
