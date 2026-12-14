@@ -7,7 +7,7 @@
   import type { Progress } from '../engine/design/study.ts';
   import { toDesign, type Dim, type WhistleDimensions } from '../engine/design/whistle.ts';
   import type { CalibrateReply, CalibrateRequest } from './calibrateWorker.ts';
-  import { formatNumber, type Messages } from './i18n.ts';
+  import { describeEngineError, formatNumber, type EngineErrorInfo, type Messages } from './i18n.ts';
   import type { EditableNote } from './TuningTable.svelte';
 
   let {
@@ -51,7 +51,7 @@
   let resultKey = $state('');
   /** Window height and beta of the design the result was computed from (the fields change on Apply). */
   let startValues = $state({ windowHeight: 0, beta: 0 });
-  let errorMessage = $state('');
+  let errorInfo = $state<EngineErrorInfo>({ message: '' });
   let previous = $state<Snapshot | null>(null);
   let applied = $state(false);
   let worker: Worker | null = null;
@@ -108,14 +108,14 @@
         status = 'idle';
       } else {
         status = m.invalid ? 'invalid' : 'failed';
-        errorMessage = m.message;
+        errorInfo = m;
       }
     };
     w.onerror = (event) => {
       w.terminate();
       worker = null;
       status = 'failed';
-      errorMessage = event.message;
+      errorInfo = { message: event.message };
     };
     w.postMessage(req);
   }
@@ -240,8 +240,8 @@
 <p class="muted">{t.optimizeStopNote}</p>
 {#if !valid}<p class="warning">{t.optimizeInvalid}</p>{/if}
 {#if status === 'stopped'}<p class="warning" role="status">{t.optimizeStopped}</p>{/if}
-{#if status === 'invalid'}<p class="error" role="alert">{t.optimizeInvalid} {errorMessage}</p>{/if}
-{#if status === 'failed'}<p class="error" role="alert">{t.calibrateFailed} {errorMessage}</p>{/if}
+{#if status === 'invalid'}<p class="error" role="alert">{t.optimizeInvalid} {describeEngineError(errorInfo, t)}</p>{/if}
+{#if status === 'failed'}<p class="error" role="alert">{t.calibrateFailed} {describeEngineError(errorInfo, t)}</p>{/if}
 
 {#if result !== null}
   <h4>{t.resultTitle}</h4>

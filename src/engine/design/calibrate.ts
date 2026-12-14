@@ -15,9 +15,13 @@
 import type { Design } from './design.ts';
 import { predictTuning, type PredictedNote } from './predictTuning.ts';
 import { getWhistleCalibrationDefaultBounds, type WhistleBounds } from '../optimization/whistleDefaults.ts';
-import { buildObjective, checkInputs, instrumentToDesign, resolveOptions, runStudy, type RunOptions } from './study.ts';
+import { buildObjective, checkInputs, instrumentToDesign, resolveOptions, RunError, runStudy, type RunOptions } from './study.ts';
 
-/** 'window' = window height ("1.1"), 'beta' = beta ("1.2"), 'both' = "Whistle Calibrator". */
+/**
+ * 'window' = window height only, 'beta' = beta only, 'both' = "Whistle Calibrator".
+ * The Java menu (WhistleStudyModel, addSub) offers only the combined calibrator; the two
+ * single modes are objective functions of the Java code used here directly, not menu entries.
+ */
 export type CalibrationMode = 'window' | 'beta' | 'both';
 
 const FUNCTION_OF_MODE = {
@@ -79,7 +83,7 @@ export function calibrate(design: Design, options: CalibrateOptions): CalibrateR
   const { air, blowingLevel } = resolveOptions(options);
   checkInputs(design, air, blowingLevel);
   if (options.measured.length !== design.tuning.length) {
-    throw new RangeError(`Expected ${design.tuning.length} measures, got ${options.measured.length}`);
+    throw new RunError('measures', `Expected ${design.tuning.length} measures, got ${options.measured.length}`);
   }
   const measuredDesign: Design = {
     ...design,
@@ -98,7 +102,7 @@ export function calibrate(design: Design, options: CalibrateOptions): CalibrateR
     bounds.upperBound.length !== objective.getNrDimensions() ||
     bounds.lowerBound.some((v, i) => !(v < bounds.upperBound[i]!))
   ) {
-    throw new RangeError(`Bounds must give ${objective.getNrDimensions()} values, lower below upper`);
+    throw new RunError('bounds', `Bounds must give ${objective.getNrDimensions()} values, lower below upper`);
   }
   const metres =
     options.bounds === undefined

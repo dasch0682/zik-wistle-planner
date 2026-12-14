@@ -19,7 +19,7 @@ import {
   type WhistleBounds,
   type WhistleHoleObjectiveName,
 } from '../optimization/whistleDefaults.ts';
-import { buildObjective, checkInputs, instrumentToDesign, resolveOptions, runStudy, type RunOptions } from './study.ts';
+import { buildObjective, checkInputs, instrumentToDesign, resolveOptions, RunError, runStudy, type RunOptions } from './study.ts';
 
 /**
  * What to optimize, as in the Java menu: 'size' = "Hole Size" (diameters), 'position' =
@@ -90,7 +90,7 @@ export function optimizeHoles(design: Design, options: OptimizeHolesOptions): Op
     bounds.upperBound.length !== objective.getNrDimensions() ||
     bounds.lowerBound.some((v, i) => !(v < bounds.upperBound[i]!))
   ) {
-    throw new RangeError(`Bounds must give ${objective.getNrDimensions()} values, lower below upper`);
+    throw new RunError('bounds', `Bounds must give ${objective.getNrDimensions()} values, lower below upper`);
   }
   // The default bounds are exact metres in whistleDefaults; avoid the mm round trip for them.
   const metres =

@@ -1,13 +1,13 @@
 <!-- Hole optimization: mode, bounds, run in a Web Worker, result, apply and undo. SPDX-License-Identifier: GPL-3.0-or-later -->
 <script lang="ts">
-  import { onDestroy, untrack } from 'svelte';
+  import { onDestroy } from 'svelte';
   import type { Design } from '../engine/design/design.ts';
   import { defaultHoleBounds, type HoleOptimizerMode, type OptimizeHolesResult } from '../engine/design/optimize.ts';
   import type { Air } from '../engine/design/provisional.ts';
   import type { Progress } from '../engine/design/study.ts';
   import { toDesign, type Dim, type WhistleDimensions } from '../engine/design/whistle.ts';
-  import type { WhistleBounds } from '../engine/optimization/whistleDefaults.ts';
-  import { formatNumber, type Messages } from './i18n.ts';
+  import type { WhistleBoundProfile, WhistleBounds } from '../engine/optimization/whistleDefaults.ts';
+  import { describeEngineError, formatNumber, type EngineErrorInfo, type Messages } from './i18n.ts';
   import type { OptimizeReply, OptimizeRequest } from './optimizeWorker.ts';
   import type { EditableNote } from './TuningTable.svelte';
 
@@ -22,6 +22,7 @@
     mode = $bindable('both'),
     bounds = $bindable({ lowerBound: [], upperBound: [] }),
     loadToken = 0,
+    profile = 'lowWhistle',
   }: {
     whistle: WhistleDimensions;
     tuning: EditableNote[];
@@ -36,10 +37,13 @@
     bounds?: WhistleBounds;
     /** Changes when a project was loaded: the bound fields are re-created. */
     loadToken?: number;
+    /** Bound profile of the opened project (the page keeps the bounds in step with the number of holes). */
+    profile?: WhistleBoundProfile;
   } = $props();
 
   const MODES: readonly HoleOptimizerMode[] = ['size', 'position', 'both'];
   const ROUND = 100; // applied values are rounded to 0.01 mm
+  const UNCHANGED = 1e-9; // mm: below this, the optimizer did not change a value (float noise only)
 
   type State = 'idle' | 'running' | 'stopped' | 'failed' | 'invalid';
   interface Snapshot {
@@ -53,24 +57,16 @@
   let progress = $state<Progress | null>(null);
   let result = $state<OptimizeHolesResult | null>(null);
   let resultKey = $state('');
-  let errorMessage = $state('');
+  let errorInfo = $state<EngineErrorInfo>({ message: '' });
   let previous = $state<Snapshot | null>(null);
   let applied = $state(false);
   let worker: Worker | null = null;
 
-  /** Resets the bounds to the profile when the mode or the number of holes changes. */
-  $effect(() => {
-    const n = expectedCount(mode, holeCount);
-    // Bounds of the right shape (for example just loaded from a project) are kept.
-    if (bounds.lowerBound.length !== n || bounds.upperBound.length !== n) {
-      bounds = defaultHoleBounds(mode, holeCount);
-      untrack(() => (boundsVersion += 1));
-    }
-  });
-  $effect(() => {
-    void loadToken;
-    untrack(() => (boundsVersion += 1));
-  });
+  /** Puts the bounds of the profile back and re-creates the fields (mode change, "default" button). */
+  function resetBounds(): void {
+    bounds = defaultHoleBounds(mode, holeCount, profile);
+    boundsVersion += 1;
+  }
 
   /** Number of bounds the mode needs (size: n, position: n + 1, both: 2n + 1). */
   const expectedCount = (m: HoleOptimizerMode, n: number): number => (m === 'size' ? n : m === 'position' ? n + 1 : 2 * n + 1);
@@ -126,14 +122,14 @@
         status = 'idle';
       } else {
         status = m.invalid ? 'invalid' : 'failed';
-        errorMessage = m.message;
+        errorInfo = m;
       }
     };
     w.onerror = (event) => {
       w.terminate();
       worker = null;
       status = 'failed';
-      errorMessage = event.message;
+      errorInfo = { message: event.message };
     };
     w.postMessage(req);
   }
@@ -159,6 +155,9 @@
     };
     const design = result.design;
     const set = (dim: Dim, value: number): void => {
+      // A value the optimizer left as it was (up to the mm to m round trip) is not touched,
+      // so that its origin and its digits stay as the user entered them.
+      if (Math.abs(value - dim.value) <= UNCHANGED) return;
       const v = rounded(value);
       if (v === dim.value) return;
       dim.value = v;
@@ -229,10 +228,7 @@
     <select
       bind:value={mode}
       disabled={status === 'running'}
-      onchange={() => {
-        bounds = defaultHoleBounds(mode, holeCount);
-        boundsVersion += 1;
-      }}
+      onchange={resetBounds}
     >
       {#each MODES as m (m)}<option value={m}>{t.optimizeModes[m]}</option>{/each}
     </select>
@@ -241,8 +237,8 @@
 
 <details>
   <summary>{t.boundsTitle}</summary>
-  <p>{t.boundsHelp}</p>
-  {#key boundsVersion}
+  <p>{profile === 'java' ? t.boundsHelpJava : t.boundsHelp}</p>
+  {#key `${boundsVersion}-${loadToken}`}
     <div class="scroll">
       <table class="bounds">
         <thead><tr><th></th><th>{t.boundMin}</th><th>{t.boundMax}</th></tr></thead>
@@ -259,7 +255,12 @@
                     value={bounds[side][i]}
                     aria-label="{label} · {side === 'lowerBound' ? t.boundMin : t.boundMax}"
                     disabled={status === 'running'}
-                    onchange={(e) => (bounds[side][i] = e.currentTarget.valueAsNumber)}
+                    onchange={(e) => {
+                      // An empty or unreadable field keeps the last valid value (shown again).
+                      const v = e.currentTarget.valueAsNumber;
+                      if (Number.isFinite(v)) bounds[side][i] = v;
+                      else e.currentTarget.value = String(bounds[side][i]);
+                    }}
                   />
                 </td>
               {/each}
@@ -272,10 +273,7 @@
   <p>
     <button
       type="button"
-      onclick={() => {
-        bounds = defaultHoleBounds(mode, holeCount);
-        boundsVersion += 1;
-      }}
+      onclick={resetBounds}
       disabled={status === 'running'}>{t.boundsDefault}</button
     >
   </p>
@@ -297,8 +295,8 @@
 <p class="muted">{t.optimizeStopNote}</p>
 {#if !valid}<p class="warning">{t.optimizeInvalid}</p>{/if}
 {#if status === 'stopped'}<p class="warning" role="status">{t.optimizeStopped}</p>{/if}
-{#if status === 'invalid'}<p class="error" role="alert">{t.optimizeInvalid} {errorMessage}</p>{/if}
-{#if status === 'failed'}<p class="error" role="alert">{t.optimizeFailed} {errorMessage}</p>{/if}
+{#if status === 'invalid'}<p class="error" role="alert">{t.optimizeInvalid} {describeEngineError(errorInfo, t)}</p>{/if}
+{#if status === 'failed'}<p class="error" role="alert">{t.optimizeFailed} {describeEngineError(errorInfo, t)}</p>{/if}
 
 {#if result !== null}
   <h4>{t.resultTitle}</h4>

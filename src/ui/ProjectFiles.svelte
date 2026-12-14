@@ -14,7 +14,7 @@
     WhistleXmlError,
     type LostCode,
   } from '../engine/design/whistleXml.ts';
-  import type { WhistleBounds } from '../engine/optimization/whistleDefaults.ts';
+  import type { WhistleBoundProfile, WhistleBounds } from '../engine/optimization/whistleDefaults.ts';
   import type { Messages } from './i18n.ts';
   import type { EditableNote } from './TuningTable.svelte';
 
@@ -28,6 +28,7 @@
     blowingLevel = $bindable(),
     optMode = $bindable(),
     optBounds = $bindable(),
+    optProfile = $bindable(),
     t,
     onloaded,
   }: {
@@ -40,6 +41,7 @@
     blowingLevel: number;
     optMode: HoleOptimizerMode;
     optBounds: WhistleBounds;
+    optProfile: WhistleBoundProfile;
     t: Messages;
     /** Called after a load replaced the state, so that the fields are re-created. */
     onloaded: () => void;
@@ -104,7 +106,7 @@
 
   function currentProject(): Project {
     const w = plain(whistle);
-    const defaults = defaultHoleBounds(optMode, w.holes.length);
+    const defaults = defaultHoleBounds(optMode, w.holes.length, optProfile);
     const bounds = plain(optBounds);
     return {
       name,
@@ -114,7 +116,7 @@
       tuning: plain(tuning),
       air: plain(air),
       blowingLevel,
-      optimization: { mode: optMode, profile: 'lowWhistle', bounds: sameBounds(bounds, defaults) ? null : bounds },
+      optimization: { mode: optMode, profile: optProfile, bounds: sameBounds(bounds, defaults) ? null : bounds },
     };
   }
 
@@ -166,6 +168,7 @@
       blowingLevel = p.blowingLevel;
       optMode = p.optimization.mode;
       optBounds = bounds;
+      optProfile = p.optimization.profile;
       onloaded();
       notice = ignored
         ? { kind: 'warn', text: `${t.projectOpened(read.file)} ${t.projectBoundsIgnored}` }

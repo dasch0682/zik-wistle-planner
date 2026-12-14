@@ -7,7 +7,7 @@ import { DesignError } from '../engine/design/predictTuning.ts';
 import { optimizeHoles, type HoleOptimizerMode, type OptimizeHolesResult } from '../engine/design/optimize.ts';
 import type { Design } from '../engine/design/design.ts';
 import type { Air } from '../engine/design/provisional.ts';
-import type { Progress } from '../engine/design/study.ts';
+import { RunError, type Progress, type RunErrorCode } from '../engine/design/study.ts';
 import type { WhistleBounds } from '../engine/optimization/whistleDefaults.ts';
 
 export interface OptimizeRequest {
@@ -22,7 +22,7 @@ export interface OptimizeRequest {
 export type OptimizeReply =
   | { type: 'progress'; progress: Progress }
   | { type: 'done'; result: OptimizeHolesResult }
-  | { type: 'error'; invalid: boolean; message: string };
+  | { type: 'error'; invalid: boolean; message: string; code?: RunErrorCode | undefined; issues?: string[] | undefined };
 
 self.onmessage = (event: MessageEvent<OptimizeRequest>): void => {
   const { design, mode, bounds, air, blowingLevel } = event.data;
@@ -41,6 +41,8 @@ self.onmessage = (event: MessageEvent<OptimizeRequest>): void => {
       type: 'error',
       invalid: e instanceof DesignError || e instanceof RangeError,
       message: e instanceof Error ? e.message : String(e),
+      code: e instanceof RunError ? e.code : undefined,
+      issues: e instanceof DesignError ? e.issues.map((i) => i.code) : undefined,
     });
   }
 };

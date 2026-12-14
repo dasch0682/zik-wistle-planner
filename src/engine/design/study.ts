@@ -57,6 +57,20 @@ export interface RunOptions {
   shouldCancel?: () => boolean;
 }
 
+/** Machine-readable cause of a RunError, translated by the interface. */
+export type RunErrorCode = 'blowingLevel' | 'bounds' | 'measures';
+
+/** RangeError of the optimization and calibration facades, with a code for the interface. */
+export class RunError extends RangeError {
+  readonly code: RunErrorCode;
+
+  constructor(code: RunErrorCode, message: string) {
+    super(message);
+    this.name = 'RunError';
+    this.code = code;
+  }
+}
+
 /** Thrown inside the optimizer to stop it; never escapes the facades. */
 class CancelledError extends Error {
   constructor() {
@@ -77,7 +91,7 @@ export interface StudyOutcome {
 
 export function checkInputs(design: Design, air: Air, blowingLevel: number): void {
   if (!Number.isInteger(blowingLevel) || blowingLevel < 0 || blowingLevel > 10) {
-    throw new RangeError(`Blowing level must be an integer from 0 to 10: ${blowingLevel}`);
+    throw new RunError('blowingLevel', `Blowing level must be an integer from 0 to 10: ${blowingLevel}`);
   }
   const issues = [...validateDesign(design), ...validateAir(air)];
   if (issues.length > 0) throw new DesignError(issues);

@@ -30,6 +30,15 @@ Deux agents en parallèle au plus, sur des fichiers distincts. Pas d'équipe d'a
 Si le porteur échoue deux fois sur une tâche, la confier à un agent en opus.
 Le dépôt est public : ne committer aucune donnée personnelle. Demander avant de publier l'application.
 
+## Orchestration
+- Chaque tâche d'un plan de phase porte un niveau de complexité, qui fixe le modèle de l'agent :
+  - faible : haiku ou sonnet, effort bas (texte, configuration, tests à lancer) ;
+  - moyen : sonnet, effort moyen (composant, portage simple) ;
+  - élevé : opus, effort élevé (solveur, formule, relecture, tâche échouée deux fois).
+- Une phase découpée, la session principale enchaîne les tâches sans rendre la main. Elle ne s'arrête que pour : un arrêt de validation de `docs/plan.md`, une action qui exige l'accord de l'utilisateur (push, publication, réponse à une question), ou un contexte trop grand (alors passation et prompt de reprise).
+- Les points non bloquants vont dans la section « À réviser » du plan de phase. On les règle en cours de route quand c'est possible.
+- Quand l'utilisateur doit intervenir : notification sur son téléphone (remote control actif), puis on continue les tâches qui n'en dépendent pas.
+
 ## Contexte et sessions
 La mémoire du projet est dans les fichiers, pas dans la conversation. `docs/passation.md` donne l'état courant : phase, décisions récentes, prochaine tâche, fichiers à lire. Il est mis à jour à chaque tâche validée.
 Changer de session à chaque arrêt pour validation, et dès qu'une session a couvert une phase entière ou une longue digression. La session principale le signale d'elle-même, avec le prompt de reprise (court, renvoyant à `docs/passation.md`), le modèle et l'effort conseillés.

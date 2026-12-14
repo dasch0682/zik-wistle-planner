@@ -6,7 +6,7 @@ import { DesignError } from '../engine/design/predictTuning.ts';
 import { calibrate, type CalibrateResult, type CalibrationMode, type MeasuredNote } from '../engine/design/calibrate.ts';
 import type { Design } from '../engine/design/design.ts';
 import type { Air } from '../engine/design/provisional.ts';
-import type { Progress } from '../engine/design/study.ts';
+import { RunError, type Progress, type RunErrorCode } from '../engine/design/study.ts';
 
 export interface CalibrateRequest {
   design: Design;
@@ -20,7 +20,7 @@ export interface CalibrateRequest {
 export type CalibrateReply =
   | { type: 'progress'; progress: Progress }
   | { type: 'done'; result: CalibrateResult }
-  | { type: 'error'; invalid: boolean; message: string };
+  | { type: 'error'; invalid: boolean; message: string; code?: RunErrorCode | undefined; issues?: string[] | undefined };
 
 self.onmessage = (event: MessageEvent<CalibrateRequest>): void => {
   const { design, mode, measured, air, blowingLevel } = event.data;
@@ -39,6 +39,8 @@ self.onmessage = (event: MessageEvent<CalibrateRequest>): void => {
       type: 'error',
       invalid: e instanceof DesignError || e instanceof RangeError,
       message: e instanceof Error ? e.message : String(e),
+      code: e instanceof RunError ? e.code : undefined,
+      issues: e instanceof DesignError ? e.issues.map((i) => i.code) : undefined,
     });
   }
 };

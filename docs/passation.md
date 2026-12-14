@@ -1,6 +1,6 @@
 # Passation
 
-État au 14/12/2026 (phase 5 faite, en attente de validation). À lire en premier dans une nouvelle session, avec `CLAUDE.md`.
+État au 14/12/2026 (phase 5 faite ; phase 6 en cours, réponses E1 à E8 attendues). À lire en premier dans une nouvelle session, avec `CLAUDE.md`.
 
 ## Où en est le projet
 - Phases 0, 1, 2 faites. Phase 3 faite et validée le 14/12/2026. Phase 4 faite et validée le 14/12/2026, commitée.
@@ -58,5 +58,10 @@ Découpage et état : `docs/taches/phase5-plan.md`. Faites : tâche 1 (XML, `doc
 - Questions E1 à E8 dans `docs/questions.md`, valeurs provisoires appliquées, à faire valider.
 - Non vérifié : Firefox, Safari, impression papier, sélecteur de fichier réel, arrêt en cours de calibration, écriture XML relue par WIDesigner.
 
+## Phase 6 : en cours
+- Découpage, niveaux et état : `docs/taches/phase6-plan.md`. Règle d'orchestration : `CLAUDE.md`, section Orchestration.
+- Réponses E1 à E8 non reçues (le message ne contenait que `<réponses>`). Valeurs provisoires en place. Tâche 1 bloquée.
+- Tâches 2, 3, 4 faites et commitées. Suivante : tâche 5 (vérifications hors Chromium).
+
 ## Prochaine étape
-Validation de la phase 5 par l'utilisateur (questions E1 à E8). Puis phase 6 (`docs/plan.md`), en commençant par E8 si elle est retenue.
+Suivre `docs/taches/phase6-plan.md`. Appliquer E1 à E8 dès réception. Push et publication : accord de l'utilisateur.

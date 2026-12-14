@@ -23,6 +23,7 @@
   import OptimizePanel from './OptimizePanel.svelte';
   import ProjectFiles from './ProjectFiles.svelte';
   import { defaultHoleBounds, type HoleOptimizerMode } from '../engine/design/optimize.ts';
+  import type { WhistleBoundProfile } from '../engine/optimization/whistleDefaults.ts';
   import TuningTable, { type EditableNote } from './TuningTable.svelte';
   import WindowPlate from './plate/WindowPlate.svelte';
 
@@ -45,6 +46,8 @@
   let projectName = $state('whistle');
   let optMode = $state<HoleOptimizerMode>('both');
   let optBounds = $state(defaultHoleBounds('both', PLANS.D.make().holes.length));
+  // Bound profile of the opened project: kept for the help text and when saving again.
+  let optProfile = $state<WhistleBoundProfile>('lowWhistle');
   // Changes when a project or file was loaded (the optimization bound fields are re-created).
   let loadToken = $state(0);
   // Re-creates the fields on reset, so that they show the plan values again.
@@ -87,7 +90,19 @@
     whistle = PLANS[plan].make();
     keyMidi = PLANS[plan].midi;
     regenerate();
+    optProfile = 'lowWhistle';
+    optBounds = defaultHoleBounds(optMode, whistle.holes.length, optProfile);
+    fitBounds();
     version += 1;
+    loadToken += 1;
+  }
+
+  /** Puts the profile bounds back when the held ones no longer fit the mode and the number of holes. */
+  function fitBounds(): void {
+    const expected = defaultHoleBounds(optMode, whistle.holes.length, optProfile);
+    if (optBounds.lowerBound.length !== expected.lowerBound.length || optBounds.upperBound.length !== expected.upperBound.length) {
+      optBounds = expected;
+    }
   }
 
   /** Prints only the template pages: the page is told through an attribute on <html>. */
@@ -179,7 +194,7 @@
     <TuningTable bind:tuning notes={result.notes} {valid} holeCount={whistle.holes.length} {t} />
     <AirSettings bind:air bind:blowingLevel {t} />
     <div class="optimize">
-      <OptimizePanel {whistle} {tuning} {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} bind:mode={optMode} bind:bounds={optBounds} {loadToken} />
+      <OptimizePanel {whistle} {tuning} {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} bind:mode={optMode} bind:bounds={optBounds} {loadToken} profile={optProfile} />
     </div>
     <div class="calibrate">
       <CalibratePanel {whistle} {tuning} {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} />
@@ -195,8 +210,10 @@
         bind:blowingLevel
         bind:optMode
         bind:optBounds
+        bind:optProfile
         {t}
         onloaded={() => {
+          fitBounds();
           version += 1;
           loadToken += 1;
         }}

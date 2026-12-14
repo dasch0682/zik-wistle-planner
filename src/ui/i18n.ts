@@ -3,6 +3,7 @@
 
 import type { ProjectErrorCode } from '../engine/design/project.ts';
 import type { LostCode, WhistleXmlErrorCode } from '../engine/design/whistleXml.ts';
+import type { RunErrorCode } from '../engine/design/study.ts';
 import type { IssueCode } from '../engine/design/design.ts';
 import type { Temperament } from '../engine/design/targetTuning.ts';
 import type { Caveat, DimensionKey, Origin } from '../engine/design/whistle.ts';
@@ -133,6 +134,7 @@ export interface Messages {
   optimizeModes: Record<'size' | 'position' | 'both', string>;
   boundsTitle: string;
   boundsHelp: string;
+  boundsHelpJava: string;
   boundsDefault: string;
   boundsBad: string;
   boundMin: string;
@@ -147,6 +149,10 @@ export interface Messages {
   optimizeStopNote: string;
   optimizeInvalid: string;
   optimizeFailed: string;
+  engineBlowingLevel: string;
+  engineBounds: string;
+  engineMeasures: string;
+  engineUnexpected: string;
   optimizeNotConverged: string;
   optimizeClamp: string;
   resultTitle: string;
@@ -378,6 +384,7 @@ const fr: Messages = {
   },
   boundsTitle: 'Bornes (mm)',
   boundsHelp: 'Bornes pré-remplies : profil « low whistle » du projet (décision A3), plus larges que celles de WIDesigner. Modifiables.',
+  boundsHelpJava: 'Bornes pré-remplies : profil « java » du projet ouvert (celui de WIDesigner). Modifiables.',
   boundsDefault: 'Bornes par défaut',
   boundsBad: 'Chaque borne basse doit être inférieure à la borne haute.',
   boundMin: 'Min',
@@ -392,6 +399,10 @@ const fr: Messages = {
   optimizeStopNote: 'Arrêter interrompt le calcul et perd tout résultat partiel (valeur provisoire, décision E1).',
   optimizeInvalid: 'Corrigez d’abord les cotes ou l’accord : le calcul est impossible.',
   optimizeFailed: 'L’optimisation a échoué.',
+  engineBlowingLevel: 'Le niveau de souffle doit être un entier de 0 à 10.',
+  engineBounds: 'Les bornes ne conviennent pas : bon nombre de valeurs, minimum inférieur au maximum.',
+  engineMeasures: 'Le nombre de mesures ne correspond pas au nombre de notes.',
+  engineUnexpected: 'Erreur inattendue du calcul (message d’origine, en anglais) :',
   optimizeNotConverged: 'L’optimiseur n’a pas abouti : cotes inchangées.',
   optimizeClamp: 'Une cote hors des bornes est ramenée dans les bornes avant le calcul : l’écart « avant » est celui de ce point.',
   resultTitle: 'Résultat',
@@ -663,6 +674,7 @@ const en: Messages = {
   },
   boundsTitle: 'Bounds (mm)',
   boundsHelp: 'Pre-filled with the project "low whistle" profile (decision A3), wider than WIDesigner’s. Editable.',
+  boundsHelpJava: 'Pre-filled with the "java" profile of the opened project (the WIDesigner one). Editable.',
   boundsDefault: 'Default bounds',
   boundsBad: 'Each lower bound must be below its upper bound.',
   boundMin: 'Min',
@@ -677,6 +689,10 @@ const en: Messages = {
   optimizeStopNote: 'Stop interrupts the calculation and loses any partial result (provisional choice, decision E1).',
   optimizeInvalid: 'Fix the dimensions or the tuning first: the calculation is impossible.',
   optimizeFailed: 'The optimization failed.',
+  engineBlowingLevel: 'The blowing level must be an integer from 0 to 10.',
+  engineBounds: 'The bounds are not valid: right number of values, minimum below maximum.',
+  engineMeasures: 'The number of measures does not match the number of notes.',
+  engineUnexpected: 'Unexpected calculation error (original message, in English):',
   optimizeNotConverged: 'The optimizer did not succeed: dimensions unchanged.',
   optimizeClamp: 'A dimension outside the bounds is moved into them before the calculation: the "before" error is that of this point.',
   resultTitle: 'Result',
@@ -807,4 +823,26 @@ export function formatNumber(value: number, locale: string, decimals?: number): 
       ? { maximumFractionDigits: 3, useGrouping: false }
       : { minimumFractionDigits: decimals, maximumFractionDigits: decimals, useGrouping: false },
   ).format(value);
+}
+
+/** What a worker reports about an error: the code of a RunError, the issue codes of a DesignError. */
+export interface EngineErrorInfo {
+  message: string;
+  code?: RunErrorCode | undefined;
+  issues?: string[] | undefined;
+}
+
+/**
+ * Translates an engine error by its code. Without a known code the English engine message is
+ * shown after a translated lead-in (fallback).
+ */
+export function describeEngineError(info: EngineErrorInfo, t: Messages): string {
+  if (info.code === 'blowingLevel') return t.engineBlowingLevel;
+  if (info.code === 'bounds') return t.engineBounds;
+  if (info.code === 'measures') return t.engineMeasures;
+  if (info.issues !== undefined && info.issues.length > 0) {
+    const known = t.issues as Record<string, string>;
+    return info.issues.map((code) => known[code] ?? code).join(' ');
+  }
+  return `${t.engineUnexpected} ${info.message}`;
 }
