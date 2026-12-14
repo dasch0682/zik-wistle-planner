@@ -70,7 +70,7 @@ Phase 6 : tâches 1 à 6 faites. Tâche 7 : branche `phase-3-tranche` poussée l
 ## Après publication : fait le 14/12/2026
 - Détail : `docs/taches/apres-publication.md`. Trous triés à l'import XML, `vite.config.ts` indépendant du dossier courant, origine `calibration` (marque M, projet JSON v3), sauvegarde automatique et « Reprendre le dernier projet ».
 - Vérifié au navigateur (Chromium, serveur de dev) : reprise après rechargement, marque M après calibration, mobile sombre. Non vérifié : Firefox, Safari, impression.
-- Limite : le sélecteur « Plan » n'est pas dans le projet ; après reprise ou ouverture il ne suit pas (« Revenir au plan » charge le plan affiché).
+- Limite : le sélecteur « Plan » n'est pas dans le projet ; après reprise ou ouverture il ne suit pas (« Réinitialiser les cotes » charge le plan affiché).
 - Livré par pull request depuis la branche `apres-publication`, fusion demandée par l'utilisateur (un push dans `main` republie l'application).
 
 ## Phase 7 : lisibilité (en cours, 14/12/2026)

@@ -223,7 +223,6 @@
     </label>
     <button type="button" onclick={reset}>{t.reset}</button>
     <button type="button" onclick={() => window.print()}>{t.print}</button>
-    <button type="button" onclick={printTemplate} disabled={!valid}>{t.printTemplate}</button>
   </nav>
   {#if resumable !== null}
     <p class="resume">
