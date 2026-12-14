@@ -40,7 +40,7 @@ Le build copie `LICENSE`, `NOTICE` et `licenses/` dans `dist/`.
 ### Limites
 - Des valeurs sont provisoires et certaines cotes ne sont pas modélisées. Voir `docs/passation.md` et `docs/questions.md`.
 - Perce cylindrique seulement.
-- Navigateurs vérifiés : Chromium seulement.
+- Navigateurs vérifiés : Chromium ; Firefox en partie (rendu et calcul). Voir `docs/taches/phase6-verifications.md`.
 
 ### Crédits
 - [WIDesigner](https://github.com/edwardkort/WWIDesigner), d'Edward Kort et des auteurs. Le commit de référence est noté dans `docs/analyse-java.md`.
@@ -64,7 +64,7 @@ Input, predicted tuning, hole optimization, calibration from measurements, dimen
 Node 26 (nvm), then `npm ci` and `npm run dev`. Check with `npm run check`, `npm test`, `npm run build`.
 
 ### Limits
-Some values are provisional and some dimensions are not modeled (see `docs/passation.md`, `docs/questions.md`). Cylindrical bore only. Verified in Chromium only.
+Some values are provisional and some dimensions are not modeled (see `docs/passation.md`, `docs/questions.md`). Cylindrical bore only. Verified in Chromium; partly in Firefox (rendering and calculation).
 
 ### Credits and license
 Based on [WIDesigner](https://github.com/edwardkort/WWIDesigner) by Edward Kort and contributors (commit in `docs/analyse-java.md`), and on Apache Commons Math. GPL 3 or later: see `LICENSE`, `NOTICE`, `docs/licences.md`.

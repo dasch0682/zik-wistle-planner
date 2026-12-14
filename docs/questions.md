@@ -65,7 +65,7 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 
 **Pour trancher.** En phase 2, mesurer l'écart en cents entre les deux jeux sur un exemple. Puis votre choix.
 
-**Appliqué le 14/12/2026 (phase 5, tâche 6), sans décision formelle.** Option 3 : air soufflé par défaut, réglable, bouton « air ambiant » (préférences WIDesigner). Voir `docs/taches/phase5-saisie.md`.
+**Appliqué le 14/12/2026 (phase 5, tâche 6), confirmé par l'utilisateur le 14/12/2026.** Option 3 : air soufflé par défaut, réglable, bouton « air ambiant » (préférences WIDesigner). Voir `docs/taches/phase5-saisie.md`.
 
 **Mise à jour phase 2 (13/12/2026).** Mesuré sur SamplePVC (LinearV, niveau 5) : en air ambiant, les notes prédites sont plus basses de 11,4 cents en moyenne (11,36 à 11,73). Célérité 346,07 m/s (souffle) contre 343,79 m/s (ambiant).
 
@@ -150,7 +150,7 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 
 **Pour trancher.** Votre choix. Plus tard, une calibration sur une flûte réelle peut indiquer le bon niveau.
 
-**Appliqué le 14/12/2026 (phase 5, tâche 6), sans décision formelle.** Option 2 : réglable de 0 à 10, défaut 5, dans les réglages avancés.
+**Appliqué le 14/12/2026 (phase 5, tâche 6), confirmé par l'utilisateur le 14/12/2026.** Option 2 : réglable de 0 à 10, défaut 5, dans les réglages avancés.
 
 ### A7. Quels optimiseurs et calibrateurs dans la première version ?
 
@@ -431,6 +431,8 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 
 **Recommandation.** Option 1 pour la v1. Valeur provisoire appliquée (14/12/2026).
 
+**Décidé le 14/12/2026 par l'utilisateur (recommandation retenue).** Option 1 (marche chez tout hébergeur statique ; GitHub Pages ne permet pas les en-têtes COOP/COEP).
+
 ### E2. Import d'un XML WIDesigner à perce conique
 
 **Contexte.** Le modèle de l'application n'a qu'un diamètre de perce. Des exemples WIDesigner (SamplePVC-Whistle, Optimized-D-Whistle) ont une tête conique.
@@ -444,6 +446,8 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 
 **Recommandation.** Option 2 pour la v1. Valeur provisoire appliquée (14/12/2026), avertissement à afficher.
 
+**Décidé le 14/12/2026 par l'utilisateur (recommandation retenue).** Option 2, avec avertissement.
+
 ### E3. Garder les champs XML non modélisés dans le projet ?
 
 **Contexte.** À l'import XML, certains champs n'ont pas d'équivalent (nom des trous, `fippleFactor`, points de perce intermédiaires, `openEnd`…). Voir aussi D4.
@@ -455,6 +459,8 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 2. Les garder dans un bloc « extras » du projet et les réécrire à l'export.
 
 **Recommandation.** Option 1 pour la v1. Valeur provisoire appliquée (14/12/2026). Option 2 si l'aller-retour avec WIDesigner devient un besoin.
+
+**Décidé le 14/12/2026 par l'utilisateur (recommandation retenue).** Option 1.
 
 ### E4. L'optimisation du plan RÉ pousse des trous à la borne de 16 mm
 
@@ -469,6 +475,8 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 
 **Recommandation.** Options 1 et 3. Valeur provisoire appliquée : borne de 16 mm inchangée (14/12/2026). L'avertissement de borne atteinte est à ajouter.
 
+**Décidé le 14/12/2026 par l'utilisateur (recommandation retenue).** Options 1 et 3 : borne de 16 mm, avertissement affiché ; à revoir après des mesures réelles.
+
 ### E5. Arrondi des cotes appliquées
 
 **Contexte.** « Appliquer » arrondit les cotes optimisées à 0,01 mm avant de les reporter dans les cotes du projet.
@@ -478,6 +486,8 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 **Options.** 1. Arrondi à 0,01 mm. 2. Pas d'arrondi. 3. Arrondi à 0,1 mm (précision d'atelier).
 
 **Recommandation.** Option 1. Valeur provisoire appliquée (14/12/2026).
+
+**Décidé le 14/12/2026 par l'utilisateur (recommandation retenue).** Option 1 (0,01 mm).
 
 ### E6. Origine des valeurs calibrées
 
@@ -491,6 +501,8 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 
 **Recommandation.** Option 2 à terme : le schéma doit montrer l'origine « mesure » (`.claude/agents/schemas.md`). Valeur provisoire appliquée : option 1 (14/12/2026).
 
+**Décidé le 14/12/2026 par l'utilisateur (recommandation retenue).** Option 1 pour la v1, option 2 (origine « calibration ») après la v1.
+
 ### E7. Garder le projet courant dans le navigateur (localStorage) ?
 
 **Contexte.** Le projet s'enregistre en fichier JSON. Un rechargement de page perd les modifications non enregistrées.
@@ -500,6 +512,8 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 **Options.** 1. Rien (fichier JSON seulement). 2. Sauvegarde automatique et bouton « Reprendre le dernier projet » au démarrage.
 
 **Recommandation.** Option 2, après la v1. Valeur provisoire appliquée : option 1 (14/12/2026).
+
+**Décidé le 14/12/2026 par l'utilisateur (recommandation retenue).** Option 1 pour la v1, option 2 après la v1.
 
 ### E8. Garder les mesures de calibration dans le projet ?
 
@@ -512,3 +526,9 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 2. Ajouter les mesures au projet JSON (version 2, lecture de la version 1 gardée) et remplir le tableau depuis les fmin/fmax d'un accord XML importé.
 
 **Recommandation.** Option 2, au début de la phase suivante. Valeur provisoire : option 1 (14/12/2026), signalée par le texte du panneau.
+
+**Décidé le 14/12/2026 par l'utilisateur (recommandation retenue).** Option 2, faite en phase 6 (tâche 1).
+
+## F. Décisions du 14/12/2026 (utilisateur)
+- `FastMath` : non porté. Même optimum que le Java ; trajectoire différente acceptée.
+- Valeurs absentes des plans de Gonzato (paroi, fenêtre, canal, bouchon, beta) : valeurs supposées gardées, marquées « hypothèse ».

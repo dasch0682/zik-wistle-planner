@@ -6,10 +6,9 @@ the terms of the GNU General Public License as published by the Free Software
 Foundation, either version 3 of the License, or (at your option) any later
 version. It is distributed WITHOUT ANY WARRANTY. See the LICENSE file.
 
-The calculation engine is intended to be a TypeScript rewrite of parts of
+The calculation engine is a TypeScript rewrite of parts of
 WIDesigner (https://github.com/edwardkort/WWIDesigner), by Edward Kort and its
-other authors, licensed under the GNU GPL version 3 or later (some legacy files
-under version 2 or later). The ported files are under src/engine; each one names its Java source.
+other authors, licensed under the GNU GPL version 3 or later. The ported files are under src/engine; each one names its Java source.
 
 Every ported file must keep the original copyright notice and state that it
 was modified, with the date.
