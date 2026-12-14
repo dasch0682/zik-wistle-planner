@@ -19,6 +19,7 @@
   import OverviewPlate from './plate/OverviewPlate.svelte';
   import StepsPlate from './plate/StepsPlate.svelte';
   import TemplatePlate from './plate/TemplatePlate.svelte';
+  import CalibratePanel from './CalibratePanel.svelte';
   import OptimizePanel from './OptimizePanel.svelte';
   import TuningTable, { type EditableNote } from './TuningTable.svelte';
   import WindowPlate from './plate/WindowPlate.svelte';
@@ -172,6 +173,9 @@
     <AirSettings bind:air bind:blowingLevel {t} />
     <div class="optimize">
       <OptimizePanel {whistle} {tuning} {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} />
+    </div>
+    <div class="calibrate">
+      <CalibratePanel {whistle} {tuning} {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} />
     </div>
   </section>
 

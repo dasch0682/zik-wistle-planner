@@ -172,6 +172,35 @@
   }
 
   const num = (v: number, d?: number): string => formatNumber(v, t.locale, d);
+
+  const TOUCH = 0.01; // mm: a value within 0.01 mm of a bound counts as touching it (E4, provisional)
+  /**
+   * Values of the optimized design in the layout of the bounds (mm): bore length, gaps (hole to next
+   * hole, last hole to foot, as in HolePositionObjectiveFunction.getGeometryPoint), diameters.
+   * Only a re-reading of the result, nothing is optimized or rounded here.
+   */
+  function layoutValues(design: Design, m: HoleOptimizerMode): number[] {
+    const end = design.bore[design.bore.length - 1]!.position;
+    const pos = design.holes.map((h) => h.position);
+    const gaps = pos.map((p, i) => (i === pos.length - 1 ? end : pos[i + 1]!) - p);
+    const diameters = design.holes.map((h) => h.diameter);
+    return m === 'size' ? diameters : m === 'position' ? [end, ...gaps] : [end, ...gaps, ...diameters];
+  }
+  /** Bounds touched by the result (lower or upper, within TOUCH). */
+  const touched = $derived.by(() => {
+    if (result === null || !result.succeeded || stale) return [];
+    const values = layoutValues(result.design, mode);
+    const found: { label: string; side: 'min' | 'max'; value: number; bound: number }[] = [];
+    values.forEach((v, i) => {
+      const lo = result!.bounds.lowerBound[i];
+      const hi = result!.bounds.upperBound[i];
+      const label = rows[i];
+      if (lo === undefined || hi === undefined || label === undefined) return;
+      if (Math.abs(v - hi) <= TOUCH) found.push({ label, side: 'max', value: v, bound: hi });
+      else if (Math.abs(v - lo) <= TOUCH) found.push({ label, side: 'min', value: v, bound: lo });
+    });
+    return found;
+  });
   const signed = (v: number | null): string =>
     v === null ? '–' : `${v > 0 ? '+' : ''}${formatNumber(v, t.locale, 0)}`;
 </script>
@@ -285,6 +314,14 @@
       </tbody>
     </table>
   </div>
+  {#if touched.length > 0}
+    <ul class="warning bound-warnings" role="status">
+      {#each touched as w (w.label + w.side)}
+        <li>{t.boundTouched(w.label, w.side, num(w.value, 2), num(w.bound, 2))}</li>
+      {/each}
+    </ul>
+    <p class="muted">{t.boundTouchedNote}</p>
+  {/if}
   {#if stale}<p class="warning" role="status">{t.optimizeStale}</p>{/if}
   <p class="actions">
     <button type="button" onclick={apply} disabled={!result.succeeded || stale || applied}>{t.optimizeApply}</button>

@@ -160,6 +160,36 @@ export interface Messages {
   optimizeApplied: string;
   optimizeStale: string;
   optimizeRounding: string;
+  boundTouched: (label: string, side: 'min' | 'max', value: string, bound: string) => string;
+  boundTouchedNote: string;
+  calibrateTitle: string;
+  calibrateIntro: string;
+  calibrateMode: string;
+  calibrateModes: Record<'window' | 'beta' | 'both', string>;
+  calibrateModeUses: Record<'window' | 'beta' | 'both', string>;
+  calibrateBounds: (window: string, beta: string) => string;
+  measuresTitle: string;
+  measuresHelp: string;
+  measuredMin: string;
+  measuredMax: string;
+  measuredNone: string;
+  calibrateFailed: string;
+  calibrateNotConverged: string;
+  calibrateParams: string;
+  paramBefore: string;
+  paramAfter: string;
+  paramWindowHeight: string;
+  paramBeta: string;
+  fminBefore: string;
+  fminAfter: string;
+  fmaxBefore: string;
+  fmaxAfter: string;
+  calibrateApply: string;
+  calibrateApplied: string;
+  calibrateUndo: string;
+  calibrateStale: string;
+  calibrateRounding: string;
+  calibrateOrigin: string;
 }
 
 const fr: Messages = {
@@ -342,6 +372,45 @@ const fr: Messages = {
   optimizeApplied: 'Cotes appliquées (origine « calcul »).',
   optimizeStale: 'Les cotes ou l’accord ont changé depuis ce calcul : relancez-le.',
   optimizeRounding: 'Les cotes appliquées sont arrondies à 0,01 mm.',
+  boundTouched: (label, side, value, bound) =>
+    `${label} : ${value} mm, à la borne ${side === 'max' ? 'haute' : 'basse'} (${bound} mm).`,
+  boundTouchedNote:
+    'Une valeur à la borne (à 0,01 mm près) peut venir d’un modèle ou de bornes à revoir (valeur provisoire, décision E4).',
+  calibrateTitle: 'Calibration depuis des mesures',
+  calibrateIntro:
+    'Ajuste la hauteur de fenêtre et/ou beta pour que les limites de jeu prédites approchent celles que vous avez mesurées sur le sifflet réel.',
+  calibrateMode: 'Que calibrer',
+  calibrateModes: { window: 'Hauteur de fenêtre', beta: 'Beta', both: 'Les deux (combiné)' },
+  calibrateModeUses: {
+    window: 'Utilise la fréquence maximale mesurée de chaque note.',
+    beta: 'Utilise la fréquence minimale mesurée de chaque note.',
+    both: 'Utilise les fréquences minimale et maximale mesurées.',
+  },
+  calibrateBounds: (window, beta) => `Bornes du moteur : hauteur de fenêtre ${window} mm, beta ${beta}.`,
+  measuresTitle: 'Fréquences mesurées',
+  measuresHelp:
+    'En Hz, par note. Un champ vide = note non mesurée, ignorée. Les colonnes inutilisées par le choix ci-dessus sont grisées.',
+  measuredMin: 'Min. mesurée (Hz)',
+  measuredMax: 'Max. mesurée (Hz)',
+  measuredNone: 'Saisissez au moins une fréquence mesurée utile au choix ci-dessus.',
+  calibrateFailed: 'La calibration a échoué.',
+  calibrateNotConverged: 'Le calibrateur n’a pas abouti : valeurs inchangées.',
+  calibrateParams: 'Valeurs calibrées',
+  paramBefore: 'Avant',
+  paramAfter: 'Après',
+  paramWindowHeight: 'Hauteur de fenêtre (mm)',
+  paramBeta: 'Beta (sans unité)',
+  fminBefore: 'Min. avant (Hz)',
+  fminAfter: 'Min. après (Hz)',
+  fmaxBefore: 'Max. avant (Hz)',
+  fmaxAfter: 'Max. après (Hz)',
+  calibrateApply: 'Appliquer',
+  calibrateApplied: 'Valeurs appliquées (origine « calcul »).',
+  calibrateUndo: 'Revenir aux valeurs d’avant',
+  calibrateStale: 'Les cotes, l’accord, l’air ou les mesures ont changé depuis ce calcul : relancez-le.',
+  calibrateRounding: 'Appliqué : hauteur de fenêtre arrondie à 0,01 mm, beta à 0,001 (choix de l’interface).',
+  calibrateOrigin:
+    'Le moteur n’a pas d’origine « mesure » : les valeurs calibrées sont marquées « calcul » (elles sont déduites de vos mesures).',
 };
 
 const en: Messages = {
@@ -522,6 +591,44 @@ const en: Messages = {
   optimizeApplied: 'Dimensions applied (origin "computed").',
   optimizeStale: 'The dimensions or the tuning changed since this run: run it again.',
   optimizeRounding: 'Applied dimensions are rounded to 0.01 mm.',
+  boundTouched: (label, side, value, bound) =>
+    `${label}: ${value} mm, at the ${side === 'max' ? 'upper' : 'lower'} bound (${bound} mm).`,
+  boundTouchedNote:
+    'A value at a bound (within 0.01 mm) may mean the model or the bounds need a second look (provisional, decision E4).',
+  calibrateTitle: 'Calibration from measurements',
+  calibrateIntro:
+    'Fits the window height and/or beta so that the predicted playing limits approach those you measured on the real whistle.',
+  calibrateMode: 'What to calibrate',
+  calibrateModes: { window: 'Window height', beta: 'Beta', both: 'Both (combined)' },
+  calibrateModeUses: {
+    window: 'Uses the measured maximum frequency of each note.',
+    beta: 'Uses the measured minimum frequency of each note.',
+    both: 'Uses the measured minimum and maximum frequencies.',
+  },
+  calibrateBounds: (window, beta) => `Engine bounds: window height ${window} mm, beta ${beta}.`,
+  measuresTitle: 'Measured frequencies',
+  measuresHelp: 'In Hz, per note. An empty field = note not measured, ignored. Columns the choice above does not use are greyed out.',
+  measuredMin: 'Measured min. (Hz)',
+  measuredMax: 'Measured max. (Hz)',
+  measuredNone: 'Enter at least one measured frequency that the choice above uses.',
+  calibrateFailed: 'The calibration failed.',
+  calibrateNotConverged: 'The calibrator did not succeed: values unchanged.',
+  calibrateParams: 'Calibrated values',
+  paramBefore: 'Before',
+  paramAfter: 'After',
+  paramWindowHeight: 'Window height (mm)',
+  paramBeta: 'Beta (no unit)',
+  fminBefore: 'Min. before (Hz)',
+  fminAfter: 'Min. after (Hz)',
+  fmaxBefore: 'Max. before (Hz)',
+  fmaxAfter: 'Max. after (Hz)',
+  calibrateApply: 'Apply',
+  calibrateApplied: 'Values applied (origin "computed").',
+  calibrateUndo: 'Restore previous values',
+  calibrateStale: 'The dimensions, tuning, air or measurements changed since this run: run it again.',
+  calibrateRounding: 'Applied: window height rounded to 0.01 mm, beta to 0.001 (interface choice).',
+  calibrateOrigin:
+    'The engine has no "measured" origin: calibrated values are marked "computed" (they are derived from your measurements).',
 };
 
 export const MESSAGES: Record<Lang, Messages> = { fr, en };

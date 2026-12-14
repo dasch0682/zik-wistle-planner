@@ -478,3 +478,15 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 **Options.** 1. Arrondi à 0,01 mm. 2. Pas d'arrondi. 3. Arrondi à 0,1 mm (précision d'atelier).
 
 **Recommandation.** Option 1. Valeur provisoire appliquée (14/12/2026).
+
+### E6. Origine des valeurs calibrées
+
+**Contexte.** La calibration (tâche 8) tire la hauteur de fenêtre et beta de fréquences mesurées.
+
+**Ce que dit le code.** `Origin` (`src/engine/design/whistle.ts`) vaut `plan`, `hypothese`, `saisie` ou `calcul` ; pas de « mesure ». Les valeurs calibrées sont marquées `calcul` ; l'écran le dit. L'interface arrondit la fenêtre à 0,01 mm et beta à 0,001 (voir E5).
+
+**Options.**
+1. Garder `calcul`.
+2. Ajouter une origine `calibration` (calculée depuis des mesures), distincte sur les planches.
+
+**Recommandation.** Option 2 à terme : le schéma doit montrer l'origine « mesure » (`.claude/agents/schemas.md`). Valeur provisoire appliquée : option 1 (14/12/2026).
