@@ -1,0 +1,467 @@
+{
+  "header": {
+    "generator": "tools/java-fixtures (zik.fixtures.MakeFixtures), scripts/make-fixtures.sh",
+    "license": "GPL-3.0-or-later",
+    "java": {
+      "version": "1.8.0_514",
+      "vmName": "OpenJDK 64-Bit Server VM",
+      "vmVersion": "25.514-b01"
+    },
+    "widesigner": {
+      "repository": "https://github.com/edwardkort/WWIDesigner",
+      "commit": "786ca5b35443cb3c1a14c6f4117b87345aa94d64",
+      "build": "javac 8 from WWIDesigner/src/main, packages gui, view and wizard excluded; XMLUnit constant stubbed at compile time (tools/java-fixtures/stubs)"
+    },
+    "commonsMath3Version": "3.6.1",
+    "brentSolverDefaults": {
+      "source": "new BrentSolver() as in PlayingRange l. 269 (commons-math3 defaults)",
+      "absoluteAccuracy": 1.0E-6,
+      "relativeAccuracy": 1.0E-14,
+      "functionValueAccuracy": 1.0E-15
+    },
+    "air": [
+      {
+        "id": "blown",
+        "description": "WhistleStudyModel constructor values (WhistleStudyModel.java l. 150-151) and Java tests",
+        "temperature": 27.0,
+        "pressure": 98.4,
+        "relativeHumidity": 100.0,
+        "xCO2": 0.04
+      }
+    ],
+    "units": {
+      "temperature": "degree Celsius",
+      "pressure": "kPa",
+      "relativeHumidity": "percent of saturation",
+      "xCO2": "mol/mol",
+      "xv": "mol/mol (molar fraction of water vapour)",
+      "speedOfSound": "m/s",
+      "rho": "kg/m^3",
+      "eta": "kg/(m.s)",
+      "specificHeat": "J/(kg.K)",
+      "gamma": "dimensionless",
+      "kappa": "W/(m.K)",
+      "prandtl": "dimensionless",
+      "alphaConstant": "m^0.5 (sqrt(eta/(2 rho c)) * (1 + (gamma-1)/sqrt(Pr)), PhysicalParameters l. 201-202)",
+      "epsilonConstant": "m.s^-0.5 (sqrt(eta/rho)/(2 sqrt(pi)) * (1 + (gamma-1)/sqrt(Pr)), PhysicalParameters l. 198-200)",
+      "waveNumber1": "rad/m per Hz (2 pi / c)",
+      "frequency, frequencyMin, frequencyMax, f, fLow, fHigh": "Hz",
+      "waveNumber": "rad/m",
+      "cents": "cents (1200 per octave), Note.cents(target, predicted)",
+      "errorVector": "cents (evaluator output; 1200 or 400 are evaluator fallback values)",
+      "length, position, diameter, radius, height, borePosition, boreDiameter, airstreamLength, window*, windway*": "m (instrument converted to metres by Instrument.convertToMetres)",
+      "Z, windowZ, Z0": "kg/(m^4.s) (acoustic impedance, complex {re, im})",
+      "gain": "dimensionless (loop gain, DefaultInstrumentCalculator.calcGain)",
+      "gainFactor": "as stored in Mouthpiece.getGainFactor",
+      "reflectance": "dimensionless (complex)",
+      "transferMatrix": "[[pp, pu], [up, uu]] complex; pp, uu dimensionless, pu kg/(m^4.s), up m^4.s/kg",
+      "stateVector": "{p, u} complex, as stored (arbitrary scale); Z = p/u",
+      "slope": "m/s per Hz (LinearVInstrumentTuner velocity line)",
+      "intercept": "m/s",
+      "velocity": "m/s"
+    }
+  },
+  "description": "Static functions of geometry/calculation/Tube with the blown air set.",
+  "loads": [
+    {
+      "f": 587.33,
+      "radius": 0.00595,
+      "calcZload": {
+        "re": 3584.638191877758,
+        "im": 138574.90048658763
+      },
+      "calcR": 7166.23112040356,
+      "calcZflanged": {
+        "re": 7166.231120403561,
+        "im": 185490.85205013832
+      }
+    },
+    {
+      "f": 587.33,
+      "radius": 0.006,
+      "calcZload": {
+        "re": 3584.6520776153743,
+        "im": 137419.27289974416
+      },
+      "calcR": 7166.159105540187,
+      "calcZflanged": {
+        "re": 7166.159105540187,
+        "im": 183941.51399432693
+      }
+    },
+    {
+      "f": 1500.0,
+      "radius": 0.00595,
+      "calcZload": {
+        "re": 23409.958375120434,
+        "im": 353198.8382400462
+      },
+      "calcR": 46587.29504040099,
+      "calcZflanged": {
+        "re": 46587.29504040099,
+        "im": 470712.6083255726
+      }
+    },
+    {
+      "f": 1500.0,
+      "radius": 0.006,
+      "calcZload": {
+        "re": 23410.52096668813,
+        "im": 350241.30931909493
+      },
+      "calcR": 46584.183888618034,
+      "calcZflanged": {
+        "re": 46584.183888618034,
+        "im": 466730.3376869922
+      }
+    }
+  ],
+  "matrices": [
+    {
+      "f": 587.33,
+      "waveNumber": 10.663357980275958,
+      "length": 0.05,
+      "sourceRadius": 0.00595,
+      "loadRadius": 0.00595,
+      "calcConeMatrix": [
+        [
+          {
+            "re": 0.8581055885137948,
+            "im": 0.003127546685927966
+          },
+          {
+            "re": 18618.863868315504,
+            "im": 1829386.3157008502
+          }
+        ],
+        [
+          {
+            "re": 1.4670303732453675E-9,
+            "im": 1.4414226928742207E-7
+          },
+          {
+            "re": 0.8581055885137948,
+            "im": 0.003127546685927966
+          }
+        ]
+      ]
+    },
+    {
+      "f": 587.33,
+      "waveNumber": 10.663357980275958,
+      "length": 0.025,
+      "sourceRadius": 0.005,
+      "loadRadius": 0.00595,
+      "calcConeMatrix": [
+        [
+          {
+            "re": 0.9592229359067916,
+            "im": 9.964459983738839E-4
+          },
+          {
+            "re": 13556.489354332854,
+            "im": 1130385.2057474907
+          }
+        ],
+        [
+          {
+            "re": 7.620332801335314E-10,
+            "im": 6.353444966224567E-8
+          },
+          {
+            "re": 0.9676506698434658,
+            "im": 7.907271296880027E-4
+          }
+        ]
+      ]
+    },
+    {
+      "f": 587.33,
+      "waveNumber": 10.663357980275958,
+      "length": 0.025,
+      "sourceRadius": 0.00595,
+      "loadRadius": 0.005,
+      "calcConeMatrix": [
+        [
+          {
+            "re": 0.9676506698434658,
+            "im": 7.907271296880023E-4
+          },
+          {
+            "re": 13556.489354332836,
+            "im": 1130385.2057474903
+          }
+        ],
+        [
+          {
+            "re": 7.620332801335305E-10,
+            "im": 6.353444966224566E-8
+          },
+          {
+            "re": 0.9592229359067916,
+            "im": 9.964459983738828E-4
+          }
+        ]
+      ]
+    },
+    {
+      "f": 587.33,
+      "waveNumber": 10.663357980275958,
+      "length": 0.1,
+      "sourceRadius": 0.006,
+      "loadRadius": 0.0060000001,
+      "calcConeMatrix": [
+        [
+          {
+            "re": 0.47275971213751783,
+            "im": 0.010645018258978305
+          },
+          {
+            "re": 20006.185211760272,
+            "im": 3087446.948134399
+          }
+        ],
+        [
+          {
+            "re": 1.6299991092889594E-9,
+            "im": 2.515489945818207E-7
+          },
+          {
+            "re": 0.4727597236172044,
+            "im": 0.010645018032740943
+          }
+        ]
+      ]
+    },
+    {
+      "f": 587.33,
+      "waveNumber": 10.663357980275958,
+      "length": 0.2475,
+      "sourceRadius": 0.00595,
+      "loadRadius": 0.00595,
+      "calcConeMatrix": [
+        [
+          {
+            "re": -0.8909458605268988,
+            "im": 0.013716722531244457
+          },
+          {
+            "re": -95662.73120224403,
+            "im": 1621335.7657221972
+          }
+        ],
+        [
+          {
+            "re": -7.53752394635217E-9,
+            "im": 1.277494067503858E-7
+          },
+          {
+            "re": -0.8909458605268988,
+            "im": 0.013716722531244457
+          }
+        ]
+      ]
+    },
+    {
+      "f": 587.33,
+      "waveNumber": 10.663357980275958,
+      "length": 0.05,
+      "radius": 0.00595,
+      "calcCylinderMatrix": [
+        [
+          {
+            "re": 0.8581055885137948,
+            "im": 0.003127546685927966
+          },
+          {
+            "re": 18618.863868315504,
+            "im": 1829386.3157008502
+          }
+        ],
+        [
+          {
+            "re": 1.4670303732453675E-9,
+            "im": 1.4414226928742207E-7
+          },
+          {
+            "re": 0.8581055885137948,
+            "im": 0.003127546685927966
+          }
+        ]
+      ]
+    },
+    {
+      "f": 1500.0,
+      "waveNumber": 27.233475167987223,
+      "length": 0.05,
+      "sourceRadius": 0.00595,
+      "loadRadius": 0.00595,
+      "calcConeMatrix": [
+        [
+          {
+            "re": 0.19808000434596865,
+            "im": 0.00954072651193047
+          },
+          {
+            "re": 6868.3003063474835,
+            "im": 3492101.6668045013
+          }
+        ],
+        [
+          {
+            "re": 5.411718584574313E-10,
+            "im": 2.751520848906916E-7
+          },
+          {
+            "re": 0.19808000434596865,
+            "im": 0.00954072651193047
+          }
+        ]
+      ]
+    },
+    {
+      "f": 1500.0,
+      "waveNumber": 27.233475167987223,
+      "length": 0.025,
+      "sourceRadius": 0.005,
+      "loadRadius": 0.00595,
+      "calcConeMatrix": [
+        [
+          {
+            "re": 0.7452738333513218,
+            "im": 0.003777809489408602
+          },
+          {
+            "re": 17391.569977272957,
+            "im": 2685927.405086507
+          }
+        ],
+        [
+          {
+            "re": 9.785883251929086E-10,
+            "im": 1.5100754672022472E-7
+          },
+          {
+            "re": 0.797603574140012,
+            "im": 0.003007594075271195
+          }
+        ]
+      ]
+    },
+    {
+      "f": 1500.0,
+      "waveNumber": 27.233475167987223,
+      "length": 0.025,
+      "sourceRadius": 0.00595,
+      "loadRadius": 0.005,
+      "calcConeMatrix": [
+        [
+          {
+            "re": 0.797603574140012,
+            "im": 0.0030075940752711918
+          },
+          {
+            "re": 17391.56997727293,
+            "im": 2685927.405086506
+          }
+        ],
+        [
+          {
+            "re": 9.785883251929075E-10,
+            "im": 1.5100754672022467E-7
+          },
+          {
+            "re": 0.7452738333513218,
+            "im": 0.0037778094894085987
+          }
+        ]
+      ]
+    },
+    {
+      "f": 1500.0,
+      "waveNumber": 27.233475167987223,
+      "length": 0.1,
+      "sourceRadius": 0.006,
+      "loadRadius": 0.0060000001,
+      "calcConeMatrix": [
+        [
+          {
+            "re": -0.9216447798980761,
+            "im": 0.007499192401968219
+          },
+          {
+            "re": -62324.541973891086,
+            "im": 1361118.315137831
+          }
+        ],
+        [
+          {
+            "re": -5.07787700798489E-9,
+            "im": 1.1089678606031186E-7
+          },
+          {
+            "re": -0.921644744456455,
+            "im": 0.007499192401429986
+          }
+        ]
+      ]
+    },
+    {
+      "f": 1500.0,
+      "waveNumber": 27.233475167987223,
+      "length": 0.2475,
+      "sourceRadius": 0.00595,
+      "loadRadius": 0.00595,
+      "calcConeMatrix": [
+        [
+          {
+            "re": 0.8760547056997005,
+            "im": 0.023330880778934752
+          },
+          {
+            "re": 150252.91661442857,
+            "im": 1726448.076248345
+          }
+        ],
+        [
+          {
+            "re": 1.183883151523427E-8,
+            "im": 1.360314884732277E-7
+          },
+          {
+            "re": 0.8760547056997005,
+            "im": 0.023330880778934752
+          }
+        ]
+      ]
+    },
+    {
+      "f": 1500.0,
+      "waveNumber": 27.233475167987223,
+      "length": 0.05,
+      "radius": 0.00595,
+      "calcCylinderMatrix": [
+        [
+          {
+            "re": 0.19808000434596865,
+            "im": 0.00954072651193047
+          },
+          {
+            "re": 6868.3003063474835,
+            "im": 3492101.6668045013
+          }
+        ],
+        [
+          {
+            "re": 5.411718584574313E-10,
+            "im": 2.751520848906916E-7
+          },
+          {
+            "re": 0.19808000434596865,
+            "im": 0.00954072651193047
+          }
+        ]
+      ]
+    }
+  ]
+}

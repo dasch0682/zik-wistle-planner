@@ -1,0 +1,439 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<script lang="ts">
+  import type { Issue } from '../engine/design/design.ts';
+  import { DesignError, predictTuning, type PredictedNote } from '../engine/design/predictTuning.ts';
+  import { BLOWING_LEVEL, PROVISIONAL_AIR, type Air } from '../engine/design/provisional.ts';
+  import {
+    diatonicTuning,
+    keyLabel,
+    KEYS,
+    referenceFrequency,
+    type Temperament,
+  } from '../engine/design/targetTuning.ts';
+  import { DIMENSION_KEYS, gonzatoLowC, gonzatoLowD, toDesign, type WhistleDimensions } from '../engine/design/whistle.ts';
+  import AirSettings from './AirSettings.svelte';
+  import DimField from './DimField.svelte';
+  import { formatNumber, MESSAGES, type Lang, type PlanId } from './i18n.ts';
+  import BodyPlate from './plate/BodyPlate.svelte';
+  import MouthPlate from './plate/MouthPlate.svelte';
+  import OverviewPlate from './plate/OverviewPlate.svelte';
+  import StepsPlate from './plate/StepsPlate.svelte';
+  import TemplatePlate from './plate/TemplatePlate.svelte';
+  import CalibratePanel from './CalibratePanel.svelte';
+  import OptimizePanel from './OptimizePanel.svelte';
+  import ProjectFiles from './ProjectFiles.svelte';
+  import { defaultHoleBounds, type HoleOptimizerMode } from '../engine/design/optimize.ts';
+  import type { WhistleBoundProfile } from '../engine/optimization/whistleDefaults.ts';
+  import TuningTable, { type EditableNote } from './TuningTable.svelte';
+  import WindowPlate from './plate/WindowPlate.svelte';
+
+  /** Published plans and the key each one is built for (lowest note D4, C4). */
+  const PLANS: Record<PlanId, { make: () => WhistleDimensions; midi: number }> = {
+    D: { make: gonzatoLowD, midi: 62 },
+    C: { make: gonzatoLowC, midi: 60 },
+  };
+  const TEMPERAMENTS: readonly Temperament[] = ['just', 'equal'];
+  const PPM = 1e-6;
+
+  let lang = $state<Lang>(navigator.language.startsWith('fr') ? 'fr' : 'en');
+  let plan = $state<PlanId>('D');
+  let whistle = $state(gonzatoLowD());
+  let keyMidi = $state(PLANS.D.midi);
+  let temperament = $state<Temperament>('just');
+  let tuning = $state<EditableNote[]>(generate(PLANS.D.midi, 'just'));
+  let air = $state<Air>({ ...PROVISIONAL_AIR });
+  let blowingLevel = $state(BLOWING_LEVEL);
+  let projectName = $state('whistle');
+  let optMode = $state<HoleOptimizerMode>('both');
+  let optBounds = $state(defaultHoleBounds('both', PLANS.D.make().holes.length));
+  // Bound profile of the opened project: kept for the help text and when saving again.
+  let optProfile = $state<WhistleBoundProfile>('lowWhistle');
+  // Changes when a project or file was loaded (the optimization bound fields are re-created).
+  let loadToken = $state(0);
+  // Re-creates the fields on reset, so that they show the plan values again.
+  let version = $state(0);
+
+  const t = $derived(MESSAGES[lang]);
+  /** Where the corresponding source is offered (GPL 3, section 6). */
+  const SOURCE_URL = 'https://github.com/dasch0682/zik-wistle-planner';
+  const result = $derived.by((): { notes: PredictedNote[]; issues: Issue[]; failed: boolean } => {
+    try {
+      return { notes: predictTuning(toDesign(whistle, tuning), air, blowingLevel), issues: [], failed: false };
+    } catch (e) {
+      if (e instanceof DesignError) return { notes: [], issues: e.issues, failed: false };
+      console.error(e);
+      return { notes: [], issues: [], failed: true };
+    }
+  });
+  const valid = $derived(result.issues.length === 0 && !result.failed);
+  const outerMismatch = $derived(
+    Math.abs(whistle.outerDiameter.value - whistle.innerDiameter.value - 2 * whistle.wallThickness.value) > 1e-9,
+  );
+
+  $effect(() => {
+    document.documentElement.lang = lang;
+    document.title = t.title;
+  });
+
+  function generate(midi: number, temp: Temperament): EditableNote[] {
+    return diatonicTuning({ midi }, temp).map((n) => ({
+      name: n.name,
+      frequency: n.frequency,
+      openHole: [...n.openHole],
+    }));
+  }
+
+  /** Set when a new target tuning had to drop measured limits (the note count changed). */
+  let measuresDropped = $state(false);
+
+  /**
+   * New target tuning. Measured fmin/fmax are carried over by index when the note count is the
+   * same; otherwise they are dropped and the user is told.
+   */
+  function regenerate(): void {
+    const old = $state.snapshot(tuning) as EditableNote[];
+    const next = generate(keyMidi, temperament);
+    const hadMeasures = old.some((n) => n.frequencyMin != null || n.frequencyMax != null);
+    measuresDropped = false;
+    if (old.length === next.length) {
+      next.forEach((n, i) => {
+        const o = old[i]!;
+        if (o.frequencyMin != null) n.frequencyMin = o.frequencyMin;
+        if (o.frequencyMax != null) n.frequencyMax = o.frequencyMax;
+      });
+    } else if (hadMeasures) {
+      measuresDropped = true;
+    }
+    tuning = next;
+  }
+
+  /** Loads the selected plan: dimensions, its key and the generated target tuning. */
+  function reset(): void {
+    whistle = PLANS[plan].make();
+    keyMidi = PLANS[plan].midi;
+    regenerate();
+    optProfile = 'lowWhistle';
+    optBounds = defaultHoleBounds(optMode, whistle.holes.length, optProfile);
+    fitBounds();
+    version += 1;
+    loadToken += 1;
+  }
+
+  /** Puts the profile bounds back when the held ones no longer fit the mode and the number of holes. */
+  function fitBounds(): void {
+    const expected = defaultHoleBounds(optMode, whistle.holes.length, optProfile);
+    if (optBounds.lowerBound.length !== expected.lowerBound.length || optBounds.upperBound.length !== expected.upperBound.length) {
+      optBounds = expected;
+    }
+  }
+
+  /** Prints only the template pages: the page is told through an attribute on <html>. */
+  function printTemplate(): void {
+    const root = document.documentElement;
+    root.dataset.print = 'template';
+    window.addEventListener('afterprint', () => delete root.dataset.print, { once: true });
+    window.print();
+  }
+
+  const keyText = (midi: number): string =>
+    t.keyName(keyLabel({ midi }), formatNumber(referenceFrequency({ midi }), t.locale, 1));
+</script>
+
+<header>
+  <h1>{t.title}</h1>
+  <p>{t.subtitle}</p>
+  <nav>
+    <button type="button" onclick={() => (lang = lang === 'fr' ? 'en' : 'fr')}>
+      {lang === 'fr' ? 'English' : 'Français'}
+    </button>
+    <label class="inline">
+      {t.planLabel}
+      <select bind:value={plan} onchange={reset}>
+        {#each Object.keys(PLANS) as id (id)}
+          <option value={id}>{t.plans[id as PlanId]}</option>
+        {/each}
+      </select>
+    </label>
+    <button type="button" onclick={reset}>{t.reset}</button>
+    <button type="button" onclick={() => window.print()}>{t.print}</button>
+    <button type="button" onclick={printTemplate} disabled={!valid}>{t.printTemplate}</button>
+  </nav>
+</header>
+
+<main>
+  <section>
+    <h2>{t.dimensions}</h2>
+    <p class="warning">{t.provisionalWarning}</p>
+    {#key version}
+      {#each DIMENSION_KEYS as key (key)}
+        <DimField dim={whistle[key]} label={t.labels[key]} {t} />
+      {/each}
+      <h3>{t.holes}</h3>
+      {#each whistle.holes as hole, i (i)}
+        <DimField dim={hole.position} label="{t.hole} {i + 1} · {t.position}" {t} />
+        <DimField dim={hole.diameter} label="{t.hole} {i + 1} · {t.diameter}" {t} />
+      {/each}
+    {/key}
+    {#if outerMismatch}<p class="warning">{t.outerMismatch}</p>{/if}
+  </section>
+
+  <section>
+    <h2>{t.tuning}</h2>
+    <div class="settings">
+      <label class="inline">
+        {t.keyLabel}
+        <select bind:value={keyMidi} onchange={regenerate}>
+          {#each KEYS as key (key.midi)}
+            <option value={key.midi}>{keyText(key.midi)}</option>
+          {/each}
+        </select>
+      </label>
+      <label class="inline">
+        {t.temperamentLabel}
+        <select bind:value={temperament} onchange={regenerate}>
+          {#each TEMPERAMENTS as temp (temp)}
+            <option value={temp}>{t.temperaments[temp]}</option>
+          {/each}
+        </select>
+      </label>
+    </div>
+    {#if measuresDropped}<p class="warning" role="status">{t.measuresDropped}</p>{/if}
+    <p>{t.tuningSource(keyText(keyMidi), t.temperaments[temperament])} {t.keyChangeNote}</p>
+    <p class="warning">
+      {t.airNote(
+        formatNumber(air.temperature, t.locale),
+        formatNumber(air.pressure, t.locale),
+        formatNumber(air.relativeHumidity, t.locale),
+        formatNumber(air.xCO2 / PPM, t.locale, 0),
+        formatNumber(blowingLevel, t.locale),
+      )}
+    </p>
+    {#each result.issues as issue, i (i)}
+      <p class="error" role="alert">
+        {t.issues[issue.code]}{issue.hole ? ` (${t.hole} ${issue.hole})` : ''}
+      </p>
+    {/each}
+    {#if result.failed}<p class="error" role="alert">{t.calculationFailed}</p>{/if}
+    <TuningTable bind:tuning notes={result.notes} {valid} holeCount={whistle.holes.length} {t} />
+    <AirSettings bind:air bind:blowingLevel {t} />
+    <div class="optimize">
+      <OptimizePanel {whistle} {tuning} {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} bind:mode={optMode} bind:bounds={optBounds} {loadToken} profile={optProfile} />
+    </div>
+    <div class="calibrate">
+      <CalibratePanel {whistle} bind:tuning {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} />
+    </div>
+    <div class="files">
+      <ProjectFiles
+        bind:name={projectName}
+        bind:whistle
+        bind:keyMidi
+        bind:temperament
+        bind:tuning
+        bind:air
+        bind:blowingLevel
+        bind:optMode
+        bind:optBounds
+        bind:optProfile
+        {t}
+        onloaded={() => {
+          fitBounds();
+          version += 1;
+          loadToken += 1;
+        }}
+      />
+    </div>
+  </section>
+
+  <section class="plate">
+    <h2>{t.overviewTitle}</h2>
+    <p>{t.overviewNote}</p>
+    {#if valid}
+      <OverviewPlate {whistle} {t} />
+    {/if}
+  </section>
+
+  <section class="plate">
+    <h2>{t.mouthTitle}</h2>
+    <p>{t.mouthNote}</p>
+    {#if valid}
+      <MouthPlate {whistle} {t} />
+    {/if}
+  </section>
+
+  <section class="plate">
+    <h2>{t.windowTitle}</h2>
+    <p>{t.windowNote}</p>
+    {#if valid}
+      <WindowPlate {whistle} {t} />
+    {/if}
+  </section>
+
+  <section class="plate">
+    <h2>{t.plateTitle}</h2>
+    <p>{t.plateNote}</p>
+    {#if valid}
+      <BodyPlate {whistle} {t} />
+    {:else}
+      {#each result.issues as issue, i (i)}<p class="error">{t.issues[issue.code]}</p>{/each}
+      {#if result.failed}<p class="error">{t.calculationFailed}</p>{/if}
+    {/if}
+  </section>
+
+  <section class="plate">
+    <h2>{t.stepsTitle}</h2>
+    <p>{t.stepsNote}</p>
+    {#if valid}
+      <StepsPlate {whistle} {t} />
+    {/if}
+  </section>
+
+  <section class="template-section">
+    <h2>{t.templateTitle}</h2>
+    <p>{t.templateNote}</p>
+    {#if valid}
+      <p class="warning">{t.templateOuterAssumed}</p>
+      <button type="button" onclick={printTemplate}>{t.printTemplate}</button>
+      <TemplatePlate {whistle} {t} />
+    {/if}
+  </section>
+</main>
+
+<footer>
+  <p>
+    {t.footerLicence}
+    <a href={SOURCE_URL}>{t.footerSource}</a> ·
+    <a href="./LICENSE">{t.footerLicenceText}</a> ·
+    <a href="https://github.com/edwardkort/WWIDesigner">WIDesigner</a>
+  </p>
+</footer>
+
+<style>
+  footer {
+    margin-top: 2rem;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  footer a {
+    color: inherit;
+  }
+  :global(:root) {
+    --paper: #fff;
+    --ink: #111;
+    --muted: #555;
+    --rule: #999;
+    --cut: #e4e4e4;
+    --alert: #9a4a00;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root) {
+      --paper: #16181b;
+      --ink: #e8e8e8;
+      --muted: #aaa;
+      --rule: #666;
+      --cut: #3a3f46;
+      --alert: #ffb366;
+    }
+  }
+  :global(body) {
+    margin: 0 auto;
+    padding: 0.75rem;
+    max-width: 76rem;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: system-ui, sans-serif;
+  }
+  h1 {
+    font-size: 1.4rem;
+    margin: 0;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  button {
+    font: inherit;
+    padding: 0.35rem 0.75rem;
+  }
+  main {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .inline {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  .settings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin: 0.5rem 0;
+  }
+  select {
+    font: inherit;
+    color: inherit;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+  }
+  /* Lets a grid column shrink below its content, so the table scrolls instead. */
+  main > section {
+    min-width: 0;
+  }
+  .warning,
+  .error {
+    color: var(--alert);
+  }
+  .error {
+    font-weight: bold;
+  }
+  @media print {
+    :global(:root) {
+      --paper: #fff;
+      --ink: #000;
+      --muted: #333;
+      --rule: #777;
+      --cut: #ddd;
+      --alert: #000;
+      color-scheme: light;
+    }
+    :global(body) {
+      padding: 0;
+      font-size: 10pt;
+    }
+    nav {
+      display: none;
+    }
+    main {
+      display: block;
+    }
+    .plate {
+      break-before: page;
+    }
+    .plate h2 {
+      margin-top: 0;
+    }
+    /* The ordinary print leaves the template out; the template print leaves everything else out. */
+    .template-section {
+      display: none;
+    }
+    :global(html[data-print='template']) header,
+    :global(html[data-print='template']) footer,
+    :global(html[data-print='template']) main > section:not(.template-section),
+    :global(html[data-print='template']) .template-section > :not(:global(.sheets)) {
+      display: none;
+    }
+    :global(html[data-print='template']) .template-section {
+      display: block;
+    }
+    :global(html[data-print='template'] body) {
+      max-width: none;
+      margin: 0;
+      padding: 0;
+    }
+  }
+</style>

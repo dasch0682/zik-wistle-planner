@@ -1,0 +1,6392 @@
+{
+  "header": {
+    "generator": "tools/java-fixtures (zik.fixtures.MakeFixtures), scripts/make-fixtures.sh",
+    "license": "GPL-3.0-or-later",
+    "java": {
+      "version": "1.8.0_514",
+      "vmName": "OpenJDK 64-Bit Server VM",
+      "vmVersion": "25.514-b01"
+    },
+    "widesigner": {
+      "repository": "https://github.com/edwardkort/WWIDesigner",
+      "commit": "786ca5b35443cb3c1a14c6f4117b87345aa94d64",
+      "build": "javac 8 from WWIDesigner/src/main, packages gui, view and wizard excluded; XMLUnit constant stubbed at compile time (tools/java-fixtures/stubs)"
+    },
+    "commonsMath3Version": "3.6.1",
+    "brentSolverDefaults": {
+      "source": "new BrentSolver() as in PlayingRange l. 269 (commons-math3 defaults)",
+      "absoluteAccuracy": 1.0E-6,
+      "relativeAccuracy": 1.0E-14,
+      "functionValueAccuracy": 1.0E-15
+    },
+    "air": [
+      {
+        "id": "blown",
+        "description": "WhistleStudyModel constructor values (WhistleStudyModel.java l. 150-151) and Java tests",
+        "temperature": 27.0,
+        "pressure": 98.4,
+        "relativeHumidity": 100.0,
+        "xCO2": 0.04
+      }
+    ],
+    "units": {
+      "temperature": "degree Celsius",
+      "pressure": "kPa",
+      "relativeHumidity": "percent of saturation",
+      "xCO2": "mol/mol",
+      "xv": "mol/mol (molar fraction of water vapour)",
+      "speedOfSound": "m/s",
+      "rho": "kg/m^3",
+      "eta": "kg/(m.s)",
+      "specificHeat": "J/(kg.K)",
+      "gamma": "dimensionless",
+      "kappa": "W/(m.K)",
+      "prandtl": "dimensionless",
+      "alphaConstant": "m^0.5 (sqrt(eta/(2 rho c)) * (1 + (gamma-1)/sqrt(Pr)), PhysicalParameters l. 201-202)",
+      "epsilonConstant": "m.s^-0.5 (sqrt(eta/rho)/(2 sqrt(pi)) * (1 + (gamma-1)/sqrt(Pr)), PhysicalParameters l. 198-200)",
+      "waveNumber1": "rad/m per Hz (2 pi / c)",
+      "frequency, frequencyMin, frequencyMax, f, fLow, fHigh": "Hz",
+      "waveNumber": "rad/m",
+      "cents": "cents (1200 per octave), Note.cents(target, predicted)",
+      "errorVector": "cents (evaluator output; 1200 or 400 are evaluator fallback values)",
+      "length, position, diameter, radius, height, borePosition, boreDiameter, airstreamLength, window*, windway*": "m (instrument converted to metres by Instrument.convertToMetres)",
+      "Z, windowZ, Z0": "kg/(m^4.s) (acoustic impedance, complex {re, im})",
+      "gain": "dimensionless (loop gain, DefaultInstrumentCalculator.calcGain)",
+      "gainFactor": "as stored in Mouthpiece.getGainFactor",
+      "reflectance": "dimensionless (complex)",
+      "transferMatrix": "[[pp, pu], [up, uu]] complex; pp, uu dimensionless, pu kg/(m^4.s), up m^4.s/kg",
+      "stateVector": "{p, u} complex, as stored (arbitrary scale); Z = p/u",
+      "slope": "m/s per Hz (LinearVInstrumentTuner velocity line)",
+      "intercept": "m/s",
+      "velocity": "m/s"
+    }
+  },
+  "case": {
+    "id": "hole-on-bore-point",
+    "base": "fixtures/inputs/SamplePVC-Whistle.xml and fixtures/inputs/SamplePVC-tuning.xml",
+    "modifications": [
+      "Bore point (158.5 mm, 12.1 mm) added, at the position of hole T3. The bore tapers from 11.9 mm at 19.6 mm to 12.1 mm at 158.5 mm, then to 11.9 mm at 267.5 mm."
+    ],
+    "javaBranches": [
+      "geometry/Instrument.java l. 529-551 (processPosition): rightPosition > thisPosition false, so no new bore point is created; hole bore diameter interpolated at the end of the section",
+      "geometry/Instrument.java l. 405-417 (makeSections via headList, strictly before the hole) with a bore point at the hole position"
+    ]
+  },
+  "instrument": "fixtures/java/branches/hole-on-bore-point-instrument.xml",
+  "tuning": "fixtures/inputs/SamplePVC-tuning.xml",
+  "description": "Branch case. Blown air set. geometry = instrument after conversion to metres and updateComponents; impedance, chains = as bricks/<case>.json; linearV5 and simple = as tuning/<case>.json (blown air, blowing level 5).",
+  "fingerings": [
+    {
+      "index": 0,
+      "name": "D",
+      "openHole": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 587.33,
+      "frequencyMin": 560.0,
+      "frequencyMax": 589.0
+    },
+    {
+      "index": 1,
+      "name": "E",
+      "openHole": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 660.74,
+      "frequencyMin": 624.0,
+      "frequencyMax": 663.0
+    },
+    {
+      "index": 2,
+      "name": "F#",
+      "openHole": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 734.16,
+      "frequencyMin": 691.0,
+      "frequencyMax": 740.0
+    },
+    {
+      "index": 3,
+      "name": "G",
+      "openHole": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 783.1,
+      "frequencyMin": 736.0,
+      "frequencyMax": 791.0
+    },
+    {
+      "index": 4,
+      "name": "A",
+      "openHole": [
+        false,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 880.99,
+      "frequencyMin": 830.0,
+      "frequencyMax": 895.0
+    },
+    {
+      "index": 5,
+      "name": "B",
+      "openHole": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 978.88,
+      "frequencyMin": 900.0,
+      "frequencyMax": 1001.0
+    },
+    {
+      "index": 6,
+      "name": "C-nat",
+      "openHole": [
+        true,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 1044.1,
+      "frequencyMin": 980.0,
+      "frequencyMax": 1086.0
+    },
+    {
+      "index": 7,
+      "name": "C#",
+      "openHole": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 1101.2,
+      "frequencyMin": 1030.0,
+      "frequencyMax": 1149.0
+    },
+    {
+      "index": 8,
+      "name": "D",
+      "openHole": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 1174.7,
+      "frequencyMin": 1130.0,
+      "frequencyMax": 1207.0
+    },
+    {
+      "index": 9,
+      "name": "E",
+      "openHole": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 1321.5,
+      "frequencyMin": 1265.0,
+      "frequencyMax": 1334.0
+    },
+    {
+      "index": 10,
+      "name": "F#",
+      "openHole": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 1468.3,
+      "frequencyMin": 1417.0,
+      "frequencyMax": 1493.0
+    },
+    {
+      "index": 11,
+      "name": "G",
+      "openHole": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 1566.2,
+      "frequencyMin": 1512.0,
+      "frequencyMax": 1595.0
+    },
+    {
+      "index": 12,
+      "name": "A",
+      "openHole": [
+        false,
+        false,
+        true,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 1762.0,
+      "frequencyMin": 1698.0,
+      "frequencyMax": 1803.0
+    },
+    {
+      "index": 13,
+      "name": "B",
+      "openHole": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 1957.8,
+      "frequencyMin": 1897.0,
+      "frequencyMax": 2009.0
+    },
+    {
+      "index": 14,
+      "name": "C-nat",
+      "openHole": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 2088.3,
+      "frequencyMin": 2029.0,
+      "frequencyMax": 2097.0
+    },
+    {
+      "index": 15,
+      "name": "C#",
+      "openHole": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 2202.5,
+      "frequencyMin": 2142.0,
+      "frequencyMax": 2246.0
+    },
+    {
+      "index": 16,
+      "name": "D",
+      "openHole": [
+        true,
+        false,
+        false,
+        true,
+        true,
+        true
+      ],
+      "openEnd": null,
+      "optimizationWeight": 1,
+      "frequency": 2349.3,
+      "frequencyMin": 2333.0,
+      "frequencyMax": 2470.0
+    }
+  ],
+  "geometry": {
+    "lengthType": "MM",
+    "lengthTypeNote": "lengthType of the XML file; all lengths below are in metres after Instrument.convertToMetres",
+    "mouthpiece": {
+      "position": 0.0,
+      "boreDiameter": 0.0104104,
+      "beta": 0.415,
+      "gainFactor": 1139.107394659952,
+      "airstreamLength": 0.0054,
+      "isPressureNode": false,
+      "fipple": {
+        "windowLength": 0.0054,
+        "windowWidth": 0.006500000000000001,
+        "windowHeight": 0.00196,
+        "windwayLength": 0.021,
+        "windwayHeight": 0.0016,
+        "fippleFactor": null
+      },
+      "headspace": [
+        {
+          "type": "boreSection",
+          "length": 0.0054,
+          "leftRadius": 0.005,
+          "rightRadius": 0.0052052,
+          "rightBorePosition": 0.0
+        }
+      ]
+    },
+    "components": [
+      {
+        "type": "boreSection",
+        "length": 0.019600000000000003,
+        "leftRadius": 0.0052052,
+        "rightRadius": 0.00595,
+        "rightBorePosition": 0.019600000000000003
+      },
+      {
+        "type": "boreSection",
+        "length": 0.0974,
+        "leftRadius": 0.00595,
+        "rightRadius": 0.006020122390208783,
+        "rightBorePosition": 0.117
+      },
+      {
+        "type": "hole",
+        "name": "T1",
+        "borePosition": 0.117,
+        "diameter": 0.00555,
+        "height": 0.0019,
+        "boreDiameter": 0.012040244780417566,
+        "ratio": 0.4609540836766544
+      },
+      {
+        "type": "boreSection",
+        "length": 0.022500000000000006,
+        "leftRadius": 0.006020122390208783,
+        "rightRadius": 0.006036321094312454,
+        "rightBorePosition": 0.1395
+      },
+      {
+        "type": "hole",
+        "name": "T2",
+        "borePosition": 0.1395,
+        "diameter": 0.005900000000000001,
+        "height": 0.0019,
+        "boreDiameter": 0.012072642188624909,
+        "ratio": 0.48870826351161983
+      },
+      {
+        "type": "boreSection",
+        "length": 0.01899999999999999,
+        "leftRadius": 0.006036321094312454,
+        "rightRadius": 0.00605,
+        "rightBorePosition": 0.1585
+      },
+      {
+        "type": "hole",
+        "name": "T3",
+        "borePosition": 0.1585,
+        "diameter": 0.00592,
+        "height": 0.0019,
+        "boreDiameter": 0.0121,
+        "ratio": 0.48925619834710743
+      },
+      {
+        "type": "boreSection",
+        "length": 0.027999999999999997,
+        "leftRadius": 0.00605,
+        "rightRadius": 0.006024311926605504,
+        "rightBorePosition": 0.1865
+      },
+      {
+        "type": "hole",
+        "name": "B1",
+        "borePosition": 0.1865,
+        "diameter": 0.00597,
+        "height": 0.0019,
+        "boreDiameter": 0.012048623853211008,
+        "ratio": 0.4954922713774461
+      },
+      {
+        "type": "boreSection",
+        "length": 0.016500000000000015,
+        "leftRadius": 0.006024311926605504,
+        "rightRadius": 0.006009174311926605,
+        "rightBorePosition": 0.203
+      },
+      {
+        "type": "hole",
+        "name": "B2",
+        "borePosition": 0.203,
+        "diameter": 0.00795,
+        "height": 0.0019,
+        "boreDiameter": 0.01201834862385321,
+        "ratio": 0.6614885496183207
+      },
+      {
+        "type": "boreSection",
+        "length": 0.024499999999999994,
+        "leftRadius": 0.006009174311926605,
+        "rightRadius": 0.005986697247706422,
+        "rightBorePosition": 0.2275
+      },
+      {
+        "type": "hole",
+        "name": "B3",
+        "borePosition": 0.2275,
+        "diameter": 0.00757,
+        "height": 0.0019,
+        "boreDiameter": 0.011973394495412844,
+        "ratio": 0.6322350777718183
+      },
+      {
+        "type": "boreSection",
+        "length": 0.04000000000000001,
+        "leftRadius": 0.005986697247706422,
+        "rightRadius": 0.00595,
+        "rightBorePosition": 0.2675
+      }
+    ],
+    "termination": {
+      "borePosition": 0.2675,
+      "boreDiameter": 0.0119,
+      "flangeDiameter": 0.0159
+    }
+  },
+  "impedance": [
+    {
+      "index": 0,
+      "name": "D",
+      "points": [
+        {
+          "f": 587.33,
+          "Z": {
+            "re": 138985.91819466933,
+            "im": 5939.403513126876
+          },
+          "gain": 5.5062083714882055,
+          "reflectance": {
+            "re": -0.9420131088133714,
+            "im": 0.0024060336223368064
+          }
+        },
+        {
+          "f": 250.0,
+          "Z": {
+            "re": 773356.740678345,
+            "im": 1.0867078480186652E7
+          },
+          "gain": 0.029927310647764133,
+          "reflectance": {
+            "re": 0.6575141036971051,
+            "im": 0.6856305614172002
+          }
+        },
+        {
+          "f": 500.0,
+          "Z": {
+            "re": 180698.36986808703,
+            "im": -2003617.188898035
+          },
+          "gain": 0.3241407803481916,
+          "reflectance": {
+            "re": -0.6431665496372487,
+            "im": -0.6808329375336284
+          }
+        },
+        {
+          "f": 750.0,
+          "Z": {
+            "re": 233381.579468348,
+            "im": 3494302.585185445
+          },
+          "gain": 0.2793004953951199,
+          "reflectance": {
+            "re": -0.2604563967014714,
+            "im": 0.9010038106786837
+          }
+        },
+        {
+          "f": 1000.0,
+          "Z": {
+            "re": 1874289.7480417255,
+            "im": -1.0488524377909262E7
+          },
+          "gain": 0.12240445597792368,
+          "reflectance": {
+            "re": 0.6017641089206252,
+            "im": -0.6397221485178395
+          }
+        },
+        {
+          "f": 1500.0,
+          "Z": {
+            "re": 1863241.2266471514,
+            "im": 1.1457516592324799E7
+          },
+          "gain": 0.1685272733332388,
+          "reflectance": {
+            "re": 0.6507631555488156,
+            "im": 0.6138788407345807
+          }
+        },
+        {
+          "f": 2000.0,
+          "Z": {
+            "re": 490946.9027233287,
+            "im": 4563106.348190802
+          },
+          "gain": 0.5683392562276293,
+          "reflectance": {
+            "re": -0.012804897066272603,
+            "im": 0.8980991870766877
+          }
+        },
+        {
+          "f": 3000.0,
+          "Z": {
+            "re": 904721.5378233807,
+            "im": -786045.4761922729
+          },
+          "gain": 3.2645455622146167,
+          "reflectance": {
+            "re": -0.6417253026692874,
+            "im": -0.23211227339336835
+          }
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "E",
+      "points": [
+        {
+          "f": 660.74,
+          "Z": {
+            "re": 132157.37758423624,
+            "im": -52150.30739424835
+          },
+          "gain": 6.065285201893055,
+          "reflectance": {
+            "re": -0.9445554867743415,
+            "im": -0.02118375621114082
+          }
+        },
+        {
+          "f": 250.0,
+          "Z": {
+            "re": 319149.0300224077,
+            "im": 7161753.312086907
+          },
+          "gain": 0.04548071693366838,
+          "reflectance": {
+            "re": 0.3909367842412152,
+            "im": 0.8769327061584933
+          }
+        },
+        {
+          "f": 500.0,
+          "Z": {
+            "re": 283196.2777960868,
+            "im": -4281493.765728694
+          },
+          "gain": 0.15197220838501926,
+          "reflectance": {
+            "re": -0.07625328618557507,
+            "im": -0.9331357215964916
+          }
+        },
+        {
+          "f": 750.0,
+          "Z": {
+            "re": 142270.4499810316,
+            "im": 1497859.329219932
+          },
+          "gain": 0.6500959092544636,
+          "reflectance": {
+            "re": -0.7682951555273696,
+            "im": 0.5521219814806991
+          }
+        },
+        {
+          "f": 1000.0,
+          "Z": {
+            "re": 1854874.4450909405,
+            "im": 1.3544714523608265E7
+          },
+          "gain": 0.09539661612239031,
+          "reflectance": {
+            "re": 0.7316382650153709,
+            "im": 0.5583678194521337
+          }
+        },
+        {
+          "f": 1500.0,
+          "Z": {
+            "re": 273703.19425341825,
+            "im": 2999198.672054065
+          },
+          "gain": 0.6495648594613902,
+          "reflectance": {
+            "re": -0.3784837759717744,
+            "im": 0.8388370247762282
+          }
+        },
+        {
+          "f": 2000.0,
+          "Z": {
+            "re": 424647.7384274128,
+            "im": -99588.35223001262
+          },
+          "gain": 5.980155563722511,
+          "reflectance": {
+            "re": -0.8320987859566081,
+            "im": -0.0359192368098585
+          }
+        },
+        {
+          "f": 3000.0,
+          "Z": {
+            "re": 2.2036338713096753E7,
+            "im": 1.0617114025836166E7
+          },
+          "gain": 0.15995238925895588,
+          "reflectance": {
+            "re": 0.6988494433370023,
+            "im": 0.11978995902124084
+          }
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "F#",
+      "points": [
+        {
+          "f": 734.16,
+          "Z": {
+            "re": 129963.76150527419,
+            "im": -90265.23008071793
+          },
+          "gain": 6.050969399596348,
+          "reflectance": {
+            "re": -0.9449856730939672,
+            "im": -0.03669118269389442
+          }
+        },
+        {
+          "f": 250.0,
+          "Z": {
+            "re": 192074.8843677937,
+            "im": 5533705.774621355
+          },
+          "gain": 0.05888435654434879,
+          "reflectance": {
+            "re": 0.16612791758387657,
+            "im": 0.9520049101530386
+          }
+        },
+        {
+          "f": 500.0,
+          "Z": {
+            "re": 595831.0556811773,
+            "im": -8067976.9456800325
+          },
+          "gain": 0.08060494663538022,
+          "reflectance": {
+            "re": 0.47244919869927043,
+            "im": -0.8105952358308777
+          }
+        },
+        {
+          "f": 750.0,
+          "Z": {
+            "re": 128861.58063952906,
+            "im": 164937.56480418646
+          },
+          "gain": 4.673191035698842,
+          "reflectance": {
+            "re": -0.9438154114222078,
+            "im": 0.06701923387347196
+          }
+        },
+        {
+          "f": 1000.0,
+          "Z": {
+            "re": 300065.1040944247,
+            "im": 4951006.682236298
+          },
+          "gain": 0.26293461963328335,
+          "reflectance": {
+            "re": 0.05979518880493789,
+            "im": 0.939441976582479
+          }
+        },
+        {
+          "f": 1500.0,
+          "Z": {
+            "re": 244522.266693037,
+            "im": 225477.55555775718
+          },
+          "gain": 5.881522504844088,
+          "reflectance": {
+            "re": -0.8961685842191568,
+            "im": 0.08726295428421418
+          }
+        },
+        {
+          "f": 2000.0,
+          "Z": {
+            "re": 1.7152819834497873E7,
+            "im": -2.7047796875072412E7
+          },
+          "gain": 0.0814395859240514,
+          "reflectance": {
+            "re": 0.8318132344359528,
+            "im": -0.2085990010687178
+          }
+        },
+        {
+          "f": 3000.0,
+          "Z": {
+            "re": 8553786.099325757,
+            "im": 7724197.831581803
+          },
+          "gain": 0.3394765785564872,
+          "reflectance": {
+            "re": 0.4747781116950696,
+            "im": 0.3071387076593527
+          }
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "G",
+      "points": [
+        {
+          "f": 783.1,
+          "Z": {
+            "re": 127674.06952331359,
+            "im": -104165.75066288222
+          },
+          "gain": 6.19812575467346,
+          "reflectance": {
+            "re": -0.945686358160259,
+            "im": -0.042377024729353424
+          }
+        },
+        {
+          "f": 250.0,
+          "Z": {
+            "re": 149752.6266679664,
+            "im": 4860663.945343817
+          },
+          "gain": 0.06704645829459595,
+          "reflectance": {
+            "re": 0.042383933982203886,
+            "im": 0.9687672225803217
+          }
+        },
+        {
+          "f": 500.0,
+          "Z": {
+            "re": 1218802.73753407,
+            "im": -1.290997117594891E7
+          },
+          "gain": 0.05028695669070879,
+          "reflectance": {
+            "re": 0.7281666409673622,
+            "im": -0.5974636514050629
+          }
+        },
+        {
+          "f": 750.0,
+          "Z": {
+            "re": 132883.51819365035,
+            "im": -633133.954375872
+          },
+          "gain": 1.5119671267237842,
+          "reflectance": {
+            "re": -0.9110727119187487,
+            "im": -0.2527159784020516
+          }
+        },
+        {
+          "f": 1000.0,
+          "Z": {
+            "re": 189709.18203264853,
+            "im": 3307125.149981166
+          },
+          "gain": 0.3937072795373706,
+          "reflectance": {
+            "re": -0.31084718927065863,
+            "im": 0.8948256116917757
+          }
+        },
+        {
+          "f": 1500.0,
+          "Z": {
+            "re": 334001.52406021144,
+            "im": -1844019.1603619307
+          },
+          "gain": 1.0438875022225538,
+          "reflectance": {
+            "re": -0.6418028276942419,
+            "im": -0.6068426751464315
+          }
+        },
+        {
+          "f": 2000.0,
+          "Z": {
+            "re": 1246545.5202437553,
+            "im": 1.0430055711084899E7
+          },
+          "gain": 0.24831392529745183,
+          "reflectance": {
+            "re": 0.6174283846751597,
+            "im": 0.6761396741965799
+          }
+        },
+        {
+          "f": 3000.0,
+          "Z": {
+            "re": 7461992.23282227,
+            "im": 1.0818679664042164E7
+          },
+          "gain": 0.2977014176832531,
+          "reflectance": {
+            "re": 0.5724777001388726,
+            "im": 0.38171530444446405
+          }
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "A",
+      "points": [
+        {
+          "f": 880.99,
+          "Z": {
+            "re": 126961.29603955646,
+            "im": -221696.16390836737
+          },
+          "gain": 4.497354030725888,
+          "reflectance": {
+            "re": -0.9427238503962039,
+            "im": -0.09006719958628844
+          }
+        },
+        {
+          "f": 250.0,
+          "Z": {
+            "re": 100117.85702615183,
+            "im": 3904271.932482
+          },
+          "gain": 0.08348234776915572,
+          "reflectance": {
+            "re": -0.169474456527048,
+            "im": 0.9602249785188305
+          }
+        },
+        {
+          "f": 500.0,
+          "Z": {
+            "re": 8.148235103476827E7,
+            "im": -9.267901440755735E7
+          },
+          "gain": 0.005284148224499863,
+          "reflectance": {
+            "re": 0.9499075528878806,
+            "im": -0.05389671993324484
+          }
+        },
+        {
+          "f": 750.0,
+          "Z": {
+            "re": 174667.05925764632,
+            "im": -2479685.3625034527
+          },
+          "gain": 0.3934842746790668,
+          "reflectance": {
+            "re": -0.5255221648201807,
+            "im": -0.7832516874668675
+          }
+        },
+        {
+          "f": 1000.0,
+          "Z": {
+            "re": 131028.86569775206,
+            "im": 1354580.0560285978
+          },
+          "gain": 0.9583197224855535,
+          "reflectance": {
+            "re": -0.8009756719340744,
+            "im": 0.5097305612356489
+          }
+        },
+        {
+          "f": 1500.0,
+          "Z": {
+            "re": 5747088.1922599515,
+            "im": -2.1533908385944653E7
+          },
+          "gain": 0.08777380229347803,
+          "reflectance": {
+            "re": 0.8306692002820175,
+            "im": -0.35054185646450403
+          }
+        },
+        {
+          "f": 2000.0,
+          "Z": {
+            "re": 302897.7987631332,
+            "im": 3224993.908485346
+          },
+          "gain": 0.8052512625262744,
+          "reflectance": {
+            "re": -0.3194977379521631,
+            "im": 0.85830831858702
+          }
+        },
+        {
+          "f": 3000.0,
+          "Z": {
+            "re": 1387068.7780444075,
+            "im": 4917092.749920511
+          },
+          "gain": 0.7658148758692916,
+          "reflectance": {
+            "re": 0.07305213817977653,
+            "im": 0.7543637068131598
+          }
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "B",
+      "points": [
+        {
+          "f": 978.88,
+          "Z": {
+            "re": 128288.95767746477,
+            "im": -312440.7780904748
+          },
+          "gain": 3.7797866977083374,
+          "reflectance": {
+            "re": -0.9380899008593958,
+            "im": -0.12659556078411136
+          }
+        },
+        {
+          "f": 250.0,
+          "Z": {
+            "re": 76147.08345132152,
+            "im": 3308296.7510935757
+          },
+          "gain": 0.09852761880521939,
+          "reflectance": {
+            "re": -0.3215906593903864,
+            "im": 0.9241414980935695
+          }
+        },
+        {
+          "f": 500.0,
+          "Z": {
+            "re": 2352077.7940793484,
+            "im": 2.2479256551732805E7
+          },
+          "gain": 0.028851013465889044,
+          "reflectance": {
+            "re": 0.8823355501871577,
+            "im": 0.3774788632415118
+          }
+        },
+        {
+          "f": 750.0,
+          "Z": {
+            "re": 291386.56645035645,
+            "im": -5027647.6327802995
+          },
+          "gain": 0.19422525667668725,
+          "reflectance": {
+            "re": 0.07425029375708776,
+            "im": -0.9409655244983062
+          }
+        },
+        {
+          "f": 1000.0,
+          "Z": {
+            "re": 126507.09234358431,
+            "im": -43215.00672731864
+          },
+          "gain": 9.755644308072263,
+          "reflectance": {
+            "re": -0.9469253874082478,
+            "im": -0.01759634852179561
+          }
+        },
+        {
+          "f": 1500.0,
+          "Z": {
+            "re": 834873.1927827095,
+            "im": 1.0173418653798945E7
+          },
+          "gain": 0.19164800699347023,
+          "reflectance": {
+            "re": 0.6175456934935393,
+            "im": 0.7087403820754319
+          }
+        },
+        {
+          "f": 2000.0,
+          "Z": {
+            "re": 304796.67445380084,
+            "im": 86053.59114299473
+          },
+          "gain": 8.23575619650422,
+          "reflectance": {
+            "re": -0.8765272307805922,
+            "im": 0.032558421289337745
+          }
+        },
+        {
+          "f": 3000.0,
+          "Z": {
+            "re": 1472203.7914655567,
+            "im": 1772407.2155641173
+          },
+          "gain": 1.6980874635832888,
+          "reflectance": {
+            "re": -0.4021242957520462,
+            "im": 0.40559295600722844
+          }
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "C-nat",
+      "points": [
+        {
+          "f": 1044.1,
+          "Z": {
+            "re": 137959.2268107326,
+            "im": -523778.7034302824
+          },
+          "gain": 2.514007686525733,
+          "reflectance": {
+            "re": -0.9195083671152626,
+            "im": -0.20976719426713106
+          }
+        },
+        {
+          "f": 250.0,
+          "Z": {
+            "re": 59045.73594268996,
+            "im": 2874942.725892631
+          },
+          "gain": 0.11338528150707855,
+          "reflectance": {
+            "re": -0.43952556658845693,
+            "im": 0.8779267943425763
+          }
+        },
+        {
+          "f": 500.0,
+          "Z": {
+            "re": 581167.1972363781,
+            "im": 1.181731504831117E7
+          },
+          "gain": 0.05511427243584159,
+          "reflectance": {
+            "re": 0.70821132466313,
+            "im": 0.658532034238399
+          }
+        },
+        {
+          "f": 750.0,
+          "Z": {
+            "re": 615864.6969962105,
+            "im": -9282904.901908066
+          },
+          "gain": 0.10513834299851443,
+          "reflectance": {
+            "re": 0.5693786933440833,
+            "im": -0.7584041351342544
+          }
+        },
+        {
+          "f": 1000.0,
+          "Z": {
+            "re": 145557.18099847191,
+            "im": -1151280.187082322
+          },
+          "gain": 1.1238615850421634,
+          "reflectance": {
+            "re": -0.8338809634756209,
+            "im": -0.4398088646481261
+          }
+        },
+        {
+          "f": 1500.0,
+          "Z": {
+            "re": 1480409.8166973111,
+            "im": 1.0383367283501819E7
+          },
+          "gain": 0.18651796090669462,
+          "reflectance": {
+            "re": 0.6073079882849804,
+            "im": 0.6645832750729291
+          }
+        },
+        {
+          "f": 2000.0,
+          "Z": {
+            "re": 1312214.6545998375,
+            "im": 1.0292943903136233E7
+          },
+          "gain": 0.2513778111856676,
+          "reflectance": {
+            "re": 0.6075364456071856,
+            "im": 0.676970985449423
+          }
+        },
+        {
+          "f": 3000.0,
+          "Z": {
+            "re": 1721827.5961531426,
+            "im": 7899524.160950512
+          },
+          "gain": 0.4839258848523406,
+          "reflectance": {
+            "re": 0.4239859328720523,
+            "im": 0.7135623793961089
+          }
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "C#",
+      "points": [
+        {
+          "f": 1101.2,
+          "Z": {
+            "re": 132984.0106897988,
+            "im": -523573.88963968825
+          },
+          "gain": 2.6585835692148363,
+          "reflectance": {
+            "re": -0.9214735695748688,
+            "im": -0.21011795513435733
+          }
+        },
+        {
+          "f": 250.0,
+          "Z": {
+            "re": 57332.48915440888,
+            "im": 2764557.1763541633
+          },
+          "gain": 0.11791213646783845,
+          "reflectance": {
+            "re": -0.46979275443458124,
+            "im": 0.8622819005770074
+          }
+        },
+        {
+          "f": 500.0,
+          "Z": {
+            "re": 441058.18282505206,
+            "im": 1.026823740454211E7
+          },
+          "gain": 0.06344702739768612,
+          "reflectance": {
+            "re": 0.6389547334835128,
+            "im": 0.7274890005276526
+          }
+        },
+        {
+          "f": 750.0,
+          "Z": {
+            "re": 982498.084074427,
+            "im": -1.261256543450755E7
+          },
+          "gain": 0.07731817191250742,
+          "reflectance": {
+            "re": 0.7250081880993781,
+            "im": -0.6152331494223772
+          }
+        },
+        {
+          "f": 1000.0,
+          "Z": {
+            "re": 157309.63604730368,
+            "im": -1925044.7275071975
+          },
+          "gain": 0.6752294744765907,
+          "reflectance": {
+            "re": -0.6677445833517076,
+            "im": -0.6671450136307947
+          }
+        },
+        {
+          "f": 1500.0,
+          "Z": {
+            "re": 210101.4977195886,
+            "im": 4034148.633080027
+          },
+          "gain": 0.48427117224005684,
+          "reflectance": {
+            "re": -0.13394450973804545,
+            "im": 0.9402756716375412
+          }
+        },
+        {
+          "f": 2000.0,
+          "Z": {
+            "re": 1439122.6011606217,
+            "im": -8708486.431919772
+          },
+          "gain": 0.29551134453486505,
+          "reflectance": {
+            "re": 0.49780784141189527,
+            "im": -0.7176358719945836
+          }
+        },
+        {
+          "f": 3000.0,
+          "Z": {
+            "re": 2780106.804486965,
+            "im": 1362141.8354991768
+          },
+          "gain": 1.2637922498255985,
+          "reflectance": {
+            "re": -0.21150087482135088,
+            "im": 0.22195303164878188
+          }
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "D",
+      "points": [
+        {
+          "f": 1174.7,
+          "Z": {
+            "re": 205802.92829248268,
+            "im": -541286.8331792088
+          },
+          "gain": 2.6455603231759173,
+          "reflectance": {
+            "re": -0.8918603948550741,
+            "im": -0.2106744867410782
+          }
+        },
+        {
+          "f": 250.0,
+          "Z": {
+            "re": 59955.718407226756,
+            "im": 2943210.973585721
+          },
+          "gain": 0.11075567045959067,
+          "reflectance": {
+            "re": -0.42089179129175697,
+            "im": 0.8869687038829277
+          }
+        },
+        {
+          "f": 500.0,
+          "Z": {
+            "re": 766527.5855089346,
+            "im": 1.3452176022776613E7
+          },
+          "gain": 0.04839617006593519,
+          "reflectance": {
+            "re": 0.7600532828703377,
+            "im": 0.5953724564941579
+          }
+        },
+        {
+          "f": 750.0,
+          "Z": {
+            "re": 433731.7814062751,
+            "im": -6191253.065432547
+          },
+          "gain": 0.1576003034899007,
+          "reflectance": {
+            "re": 0.26236973509147044,
+            "im": -0.8974514839891442
+          }
+        },
+        {
+          "f": 1000.0,
+          "Z": {
+            "re": 1.4444298488446968E7,
+            "im": 1.1945870784197783E7
+          },
+          "gain": 0.06957811638589938,
+          "reflectance": {
+            "re": 0.6496202748896946,
+            "im": 0.2191493728240663
+          }
+        },
+        {
+          "f": 1500.0,
+          "Z": {
+            "re": 252055.37419699968,
+            "im": 4111884.9032507455
+          },
+          "gain": 0.47486846953460904,
+          "reflectance": {
+            "re": -0.11461212908371385,
+            "im": 0.934000552670033
+          }
+        },
+        {
+          "f": 2000.0,
+          "Z": {
+            "re": 703994.8196557366,
+            "im": 1689916.210024258
+          },
+          "gain": 1.4247959031300022,
+          "reflectance": {
+            "re": -0.580132668835069,
+            "im": 0.4982857639068331
+          }
+        },
+        {
+          "f": 3000.0,
+          "Z": {
+            "re": 8863665.375124713,
+            "im": -1.0372299074351385E7
+          },
+          "gain": 0.2867663382289891,
+          "reflectance": {
+            "re": 0.5665140493158588,
+            "im": -0.3325963394587722
+          }
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "name": "E",
+      "points": [
+        {
+          "f": 1321.5,
+          "Z": {
+            "re": 251114.47319131295,
+            "im": -314960.7914654586
+          },
+          "gain": 4.2785884358794295,
+          "reflectance": {
+            "re": -0.8898424504961069,
+            "im": -0.12132429999153024
+          }
+        },
+        {
+          "f": 250.0,
+          "Z": {
+            "re": 319149.0300224077,
+            "im": 7161753.312086907
+          },
+          "gain": 0.04548071693366838,
+          "reflectance": {
+            "re": 0.3909367842412152,
+            "im": 0.8769327061584933
+          }
+        },
+        {
+          "f": 500.0,
+          "Z": {
+            "re": 283196.2777960868,
+            "im": -4281493.765728694
+          },
+          "gain": 0.15197220838501926,
+          "reflectance": {
+            "re": -0.07625328618557507,
+            "im": -0.9331357215964916
+          }
+        },
+        {
+          "f": 750.0,
+          "Z": {
+            "re": 142270.4499810316,
+            "im": 1497859.329219932
+          },
+          "gain": 0.6500959092544636,
+          "reflectance": {
+            "re": -0.7682951555273696,
+            "im": 0.5521219814806991
+          }
+        },
+        {
+          "f": 1000.0,
+          "Z": {
+            "re": 1854874.4450909405,
+            "im": 1.3544714523608265E7
+          },
+          "gain": 0.09539661612239031,
+          "reflectance": {
+            "re": 0.7316382650153709,
+            "im": 0.5583678194521337
+          }
+        },
+        {
+          "f": 1500.0,
+          "Z": {
+            "re": 273703.19425341825,
+            "im": 2999198.672054065
+          },
+          "gain": 0.6495648594613902,
+          "reflectance": {
+            "re": -0.3784837759717744,
+            "im": 0.8388370247762282
+          }
+        },
+        {
+          "f": 2000.0,
+          "Z": {
+            "re": 424647.7384274128,
+            "im": -99588.35223001262
+          },
+          "gain": 5.980155563722511,
+          "reflectance": {
+            "re": -0.8320987859566081,
+            "im": -0.0359192368098585
+          }
+        },
+        {
+          "f": 3000.0,
+          "Z": {
+            "re": 2.2036338713096753E7,
+            "im": 1.0617114025836166E7
+          },
+          "gain": 0.15995238925895588,
+          "reflectance": {
+            "re": 0.6988494433370023,
+            "im": 0.11978995902124084
+          }
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "name": "F#",
+      "points": [
+        {
+          "f": 1468.3,
+          "Z": {
+            "re": 260550.4853832537,
+            "im": -364869.5936500118
+          },
+          "gain": 4.271068399559885,
+          "reflectance": {
+            "re": -0.8836101110893922,
+            "im": -0.1398169734612324
+          }
+        },
+        {
+          "f": 250.0,
+          "Z": {
+            "re": 192074.8843677937,
+            "im": 5533705.774621355
+          },
+          "gain": 0.05888435654434879,
+          "reflectance": {
+            "re": 0.16612791758387657,
+            "im": 0.9520049101530386
+          }
+        },
+        {
+          "f": 500.0,
+          "Z": {
+            "re": 595831.0556811773,
+            "im": -8067976.9456800325
+          },
+          "gain": 0.08060494663538022,
+          "reflectance": {
+            "re": 0.47244919869927043,
+            "im": -0.8105952358308777
+          }
+        },
+        {
+          "f": 750.0,
+          "Z": {
+            "re": 128861.58063952906,
+            "im": 164937.56480418646
+          },
+          "gain": 4.673191035698842,
+          "reflectance": {
+            "re": -0.9438154114222078,
+            "im": 0.06701923387347196
+          }
+        },
+        {
+          "f": 1000.0,
+          "Z": {
+            "re": 300065.1040944247,
+            "im": 4951006.682236298
+          },
+          "gain": 0.26293461963328335,
+          "reflectance": {
+            "re": 0.05979518880493789,
+            "im": 0.939441976582479
+          }
+        },
+        {
+          "f": 1500.0,
+          "Z": {
+            "re": 244522.266693037,
+            "im": 225477.55555775718
+          },
+          "gain": 5.881522504844088,
+          "reflectance": {
+            "re": -0.8961685842191568,
+            "im": 0.08726295428421418
+          }
+        },
+        {
+          "f": 2000.0,
+          "Z": {
+            "re": 1.7152819834497873E7,
+            "im": -2.7047796875072412E7
+          },
+          "gain": 0.0814395859240514,
+          "reflectance": {
+            "re": 0.8318132344359528,
+            "im": -0.2085990010687178
+          }
+        },
+        {
+          "f": 3000.0,
+          "Z": {
+            "re": 8553786.099325757,
+            "im": 7724197.831581803
+          },
+          "gain": 0.3394765785564872,
+          "reflectance": {
+            "re": 0.4747781116950696,
+            "im": 0.3071387076593527
+          }
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "name": "G",
+      "points": [
+        {
+          "f": 1566.2,
+          "Z": {
+            "re": 262465.3355388883,
+            "im": -383816.80830674665
+          },
+          "gain": 4.392921193792645,
+          "reflectance": {
+            "re": -0.8817867841872815,
+            "im": -0.14687790427436892
+          }
+        },
+        {
+          "f": 250.0,
+          "Z": {
+            "re": 149752.6266679664,
+            "im": 4860663.945343817
+          },
+          "gain": 0.06704645829459595,
+          "reflectance": {
+            "re": 0.042383933982203886,
+            "im": 0.9687672225803217
+          }
+        },
+        {
+          "f": 500.0,
+          "Z": {
+            "re": 1218802.73753407,
+            "im": -1.290997117594891E7
+          },
+          "gain": 0.05028695669070879,
+          "reflectance": {
+            "re": 0.7281666409673622,
+            "im": -0.5974636514050629
+          }
+        },
+        {
+          "f": 750.0,
+          "Z": {
+            "re": 132883.51819365035,
+            "im": -633133.954375872
+          },
+          "gain": 1.5119671267237842,
+          "reflectance": {
+            "re": -0.9110727119187487,
+            "im": -0.2527159784020516
+          }
+        },
+        {
+          "f": 1000.0,
+          "Z": {
+            "re": 189709.18203264853,
+            "im": 3307125.149981166
+          },
+          "gain": 0.3937072795373706,
+          "reflectance": {
+            "re": -0.31084718927065863,
+            "im": 0.8948256116917757
+          }
+        },
+        {
+          "f": 1500.0,
+          "Z": {
+            "re": 334001.52406021144,
+            "im": -1844019.1603619307
+          },
+          "gain": 1.0438875022225538,
+          "reflectance": {
+            "re": -0.6418028276942419,
+            "im": -0.6068426751464315
+          }
+        },
+        {
+          "f": 2000.0,
+          "Z": {
+            "re": 1246545.5202437553,
+            "im": 1.0430055711084899E7
+          },
+          "gain": 0.24831392529745183,
+          "reflectance": {
+            "re": 0.6174283846751597,
+            "im": 0.6761396741965799
+          }
+        },
+        {
+          "f": 3000.0,
+          "Z": {
+            "re": 7461992.23282227,
+            "im": 1.0818679664042164E7
+          },
+          "gain": 0.2977014176832531,
+          "reflectance": {
+            "re": 0.5724777001388726,
+            "im": 0.38171530444446405
+          }
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "name": "A",
+      "points": [
+        {
+          "f": 1762.0,
+          "Z": {
+            "re": 290411.06101690955,
+            "im": -438825.9823842529
+          },
+          "gain": 4.366932906044995,
+          "reflectance": {
+            "re": -0.8678452965157079,
+            "im": -0.16574261723137004
+          }
+        },
+        {
+          "f": 250.0,
+          "Z": {
+            "re": 100117.85702615183,
+            "im": 3904271.932482
+          },
+          "gain": 0.08348234776915572,
+          "reflectance": {
+            "re": -0.169474456527048,
+            "im": 0.9602249785188305
+          }
+        },
+        {
+          "f": 500.0,
+          "Z": {
+            "re": 8.148235103476827E7,
+            "im": -9.267901440755735E7
+          },
+          "gain": 0.005284148224499863,
+          "reflectance": {
+            "re": 0.9499075528878806,
+            "im": -0.05389671993324484
+          }
+        },
+        {
+          "f": 750.0,
+          "Z": {
+            "re": 174667.05925764632,
+            "im": -2479685.3625034527
+          },
+          "gain": 0.3934842746790668,
+          "reflectance": {
+            "re": -0.5255221648201807,
+            "im": -0.7832516874668675
+          }
+        },
+        {
+          "f": 1000.0,
+          "Z": {
+            "re": 131028.86569775206,
+            "im": 1354580.0560285978
+          },
+          "gain": 0.9583197224855535,
+          "reflectance": {
+            "re": -0.8009756719340744,
+            "im": 0.5097305612356489
+          }
+        },
+        {
+          "f": 1500.0,
+          "Z": {
+            "re": 5747088.1922599515,
+            "im": -2.1533908385944653E7
+          },
+          "gain": 0.08777380229347803,
+          "reflectance": {
+            "re": 0.8306692002820175,
+            "im": -0.35054185646450403
+          }
+        },
+        {
+          "f": 2000.0,
+          "Z": {
+            "re": 302897.7987631332,
+            "im": 3224993.908485346
+          },
+          "gain": 0.8052512625262744,
+          "reflectance": {
+            "re": -0.3194977379521631,
+            "im": 0.85830831858702
+          }
+        },
+        {
+          "f": 3000.0,
+          "Z": {
+            "re": 1387068.7780444075,
+            "im": 4917092.749920511
+          },
+          "gain": 0.7658148758692916,
+          "reflectance": {
+            "re": 0.07305213817977653,
+            "im": 0.7543637068131598
+          }
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "name": "B",
+      "points": [
+        {
+          "f": 1957.8,
+          "Z": {
+            "re": 328658.57002196694,
+            "im": -639711.9969820433
+          },
+          "gain": 3.550229312323696,
+          "reflectance": {
+            "re": -0.8378226242283795,
+            "im": -0.23590825247325095
+          }
+        },
+        {
+          "f": 250.0,
+          "Z": {
+            "re": 76147.08345132152,
+            "im": 3308296.7510935757
+          },
+          "gain": 0.09852761880521939,
+          "reflectance": {
+            "re": -0.3215906593903864,
+            "im": 0.9241414980935695
+          }
+        },
+        {
+          "f": 500.0,
+          "Z": {
+            "re": 2352077.7940793484,
+            "im": 2.2479256551732805E7
+          },
+          "gain": 0.028851013465889044,
+          "reflectance": {
+            "re": 0.8823355501871577,
+            "im": 0.3774788632415118
+          }
+        },
+        {
+          "f": 750.0,
+          "Z": {
+            "re": 291386.56645035645,
+            "im": -5027647.6327802995
+          },
+          "gain": 0.19422525667668725,
+          "reflectance": {
+            "re": 0.07425029375708776,
+            "im": -0.9409655244983062
+          }
+        },
+        {
+          "f": 1000.0,
+          "Z": {
+            "re": 126507.09234358431,
+            "im": -43215.00672731864
+          },
+          "gain": 9.755644308072263,
+          "reflectance": {
+            "re": -0.9469253874082478,
+            "im": -0.01759634852179561
+          }
+        },
+        {
+          "f": 1500.0,
+          "Z": {
+            "re": 834873.1927827095,
+            "im": 1.0173418653798945E7
+          },
+          "gain": 0.19164800699347023,
+          "reflectance": {
+            "re": 0.6175456934935393,
+            "im": 0.7087403820754319
+          }
+        },
+        {
+          "f": 2000.0,
+          "Z": {
+            "re": 304796.67445380084,
+            "im": 86053.59114299473
+          },
+          "gain": 8.23575619650422,
+          "reflectance": {
+            "re": -0.8765272307805922,
+            "im": 0.032558421289337745
+          }
+        },
+        {
+          "f": 3000.0,
+          "Z": {
+            "re": 1472203.7914655567,
+            "im": 1772407.2155641173
+          },
+          "gain": 1.6980874635832888,
+          "reflectance": {
+            "re": -0.4021242957520462,
+            "im": 0.40559295600722844
+          }
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "name": "C-nat",
+      "points": [
+        {
+          "f": 2088.3,
+          "Z": {
+            "re": 478923.3648784498,
+            "im": -68790.70857956045
+          },
+          "gain": 5.628981997094004,
+          "reflectance": {
+            "re": -0.8131010104356523,
+            "im": -0.02429436934151034
+          }
+        },
+        {
+          "f": 250.0,
+          "Z": {
+            "re": 58309.977561209664,
+            "im": 2837681.239080248
+          },
+          "gain": 0.11487411488221448,
+          "reflectance": {
+            "re": -0.449752873328385,
+            "im": 0.8728409250350636
+          }
+        },
+        {
+          "f": 500.0,
+          "Z": {
+            "re": 525793.0358378775,
+            "im": 1.1249619514657209E7
+          },
+          "gain": 0.05790229458895802,
+          "reflectance": {
+            "re": 0.6855653934860814,
+            "im": 0.682771096650495
+          }
+        },
+        {
+          "f": 750.0,
+          "Z": {
+            "re": 707272.3611815805,
+            "im": -1.0207212745422615E7
+          },
+          "gain": 0.09559858170476175,
+          "reflectance": {
+            "re": 0.6244793865900027,
+            "im": -0.7148174902864737
+          }
+        },
+        {
+          "f": 1000.0,
+          "Z": {
+            "re": 151539.4612834986,
+            "im": -1352805.0418308342
+          },
+          "gain": 0.9580636950520277,
+          "reflectance": {
+            "re": -0.7947696874895251,
+            "im": -0.5051436235718779
+          }
+        },
+        {
+          "f": 1500.0,
+          "Z": {
+            "re": 257785.63682110645,
+            "im": 4109075.3190010535
+          },
+          "gain": 0.47515099278184686,
+          "reflectance": {
+            "re": -0.11501130432412823,
+            "im": 0.932607559431655
+          }
+        },
+        {
+          "f": 2000.0,
+          "Z": {
+            "re": 674924.055249418,
+            "im": -2766952.2700951584
+          },
+          "gain": 0.9158315254195865,
+          "reflectance": {
+            "re": -0.3759214712716457,
+            "im": -0.7142946614389242
+          }
+        },
+        {
+          "f": 3000.0,
+          "Z": {
+            "re": 1.0266608506262554E7,
+            "im": -9809257.177089904
+          },
+          "gain": 0.27554133118587515,
+          "reflectance": {
+            "re": 0.5643472414386052,
+            "im": -0.28639277572881383
+          }
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "name": "C#",
+      "points": [
+        {
+          "f": 2202.5,
+          "Z": {
+            "re": 411927.83203263785,
+            "im": -666791.365111513
+          },
+          "gain": 3.6649223780876925,
+          "reflectance": {
+            "re": -0.8061256312883953,
+            "im": -0.23768209968691267
+          }
+        },
+        {
+          "f": 250.0,
+          "Z": {
+            "re": 57332.48915440888,
+            "im": 2764557.1763541633
+          },
+          "gain": 0.11791213646783845,
+          "reflectance": {
+            "re": -0.46979275443458124,
+            "im": 0.8622819005770074
+          }
+        },
+        {
+          "f": 500.0,
+          "Z": {
+            "re": 441058.18282505206,
+            "im": 1.026823740454211E7
+          },
+          "gain": 0.06344702739768612,
+          "reflectance": {
+            "re": 0.6389547334835128,
+            "im": 0.7274890005276526
+          }
+        },
+        {
+          "f": 750.0,
+          "Z": {
+            "re": 982498.084074427,
+            "im": -1.261256543450755E7
+          },
+          "gain": 0.07731817191250742,
+          "reflectance": {
+            "re": 0.7250081880993781,
+            "im": -0.6152331494223772
+          }
+        },
+        {
+          "f": 1000.0,
+          "Z": {
+            "re": 157309.63604730368,
+            "im": -1925044.7275071975
+          },
+          "gain": 0.6752294744765907,
+          "reflectance": {
+            "re": -0.6677445833517076,
+            "im": -0.6671450136307947
+          }
+        },
+        {
+          "f": 1500.0,
+          "Z": {
+            "re": 210101.4977195886,
+            "im": 4034148.633080027
+          },
+          "gain": 0.48427117224005684,
+          "reflectance": {
+            "re": -0.13394450973804545,
+            "im": 0.9402756716375412
+          }
+        },
+        {
+          "f": 2000.0,
+          "Z": {
+            "re": 1439122.6011606217,
+            "im": -8708486.431919772
+          },
+          "gain": 0.29551134453486505,
+          "reflectance": {
+            "re": 0.49780784141189527,
+            "im": -0.7176358719945836
+          }
+        },
+        {
+          "f": 3000.0,
+          "Z": {
+            "re": 2780106.804486965,
+            "im": 1362141.8354991768
+          },
+          "gain": 1.2637922498255985,
+          "reflectance": {
+            "re": -0.21150087482135088,
+            "im": 0.22195303164878188
+          }
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "name": "D",
+      "points": [
+        {
+          "f": 2349.3,
+          "Z": {
+            "re": 522910.5206671797,
+            "im": -1857566.4784015648
+          },
+          "gain": 1.5877120919346166,
+          "reflectance": {
+            "re": -0.592998620352862,
+            "im": -0.5714897226714092
+          }
+        },
+        {
+          "f": 250.0,
+          "Z": {
+            "re": 59045.73594268996,
+            "im": 2874942.725892631
+          },
+          "gain": 0.11338528150707855,
+          "reflectance": {
+            "re": -0.43952556658845693,
+            "im": 0.8779267943425763
+          }
+        },
+        {
+          "f": 500.0,
+          "Z": {
+            "re": 581167.1972363781,
+            "im": 1.181731504831117E7
+          },
+          "gain": 0.05511427243584159,
+          "reflectance": {
+            "re": 0.70821132466313,
+            "im": 0.658532034238399
+          }
+        },
+        {
+          "f": 750.0,
+          "Z": {
+            "re": 615864.6969962105,
+            "im": -9282904.901908066
+          },
+          "gain": 0.10513834299851443,
+          "reflectance": {
+            "re": 0.5693786933440833,
+            "im": -0.7584041351342544
+          }
+        },
+        {
+          "f": 1000.0,
+          "Z": {
+            "re": 145557.18099847191,
+            "im": -1151280.187082322
+          },
+          "gain": 1.1238615850421634,
+          "reflectance": {
+            "re": -0.8338809634756209,
+            "im": -0.4398088646481261
+          }
+        },
+        {
+          "f": 1500.0,
+          "Z": {
+            "re": 1480409.8166973111,
+            "im": 1.0383367283501819E7
+          },
+          "gain": 0.18651796090669462,
+          "reflectance": {
+            "re": 0.6073079882849804,
+            "im": 0.6645832750729291
+          }
+        },
+        {
+          "f": 2000.0,
+          "Z": {
+            "re": 1312214.6545998375,
+            "im": 1.0292943903136233E7
+          },
+          "gain": 0.2513778111856676,
+          "reflectance": {
+            "re": 0.6075364456071856,
+            "im": 0.676970985449423
+          }
+        },
+        {
+          "f": 3000.0,
+          "Z": {
+            "re": 1721827.5961531426,
+            "im": 7899524.160950512
+          },
+          "gain": 0.4839258848523406,
+          "reflectance": {
+            "re": 0.4239859328720523,
+            "im": 0.7135623793961089
+          }
+        }
+      ]
+    }
+  ],
+  "chains": [
+    {
+      "fingeringIndex": 0,
+      "name": "D",
+      "f": 500.0,
+      "waveNumber": 9.07782505599574,
+      "termination": {
+        "isOpenEnd": true,
+        "stateVector": {
+          "p": {
+            "re": 0.9999998133968434,
+            "im": 8.47176390980091E-6
+          },
+          "u": {
+            "re": 1.8660315657007115E-7,
+            "im": -8.47176390980091E-6
+          },
+          "Z": {
+            "re": 2597.726908820676,
+            "im": 117981.93150772534
+          }
+        }
+      },
+      "steps": [
+        {
+          "componentIndex": 13,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9334761014405581,
+                "im": 0.0016041104785556313
+              },
+              {
+                "re": 14808.77391033613,
+                "im": 1272434.1756360738
+              }
+            ],
+            [
+              {
+                "re": 1.1812758387280917E-9,
+                "im": 1.0150032610309354E-7
+              },
+              {
+                "re": 0.9329297261993079,
+                "im": 0.0016172548791070231
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 11.71600120436889,
+              "im": 0.11359581570771117
+            },
+            "u": {
+              "re": 1.8896904901611016E-7,
+              "im": -7.80175828276002E-6
+            },
+            "Z": {
+              "re": 21800.42728185435,
+              "im": 1501184.883443222
+            }
+          }
+        },
+        {
+          "componentIndex": 12,
+          "type": "hole",
+          "name": "B3",
+          "open": false,
+          "transferMatrix": [
+            [
+              {
+                "re": 1.0000055262401832,
+                "im": -0.0
+              },
+              {
+                "re": -0.0,
+                "im": -13702.213721560238
+              }
+            ],
+            [
+              {
+                "re": 0.0,
+                "im": 8.066222823800558E-10
+              },
+              {
+                "re": 1.0000055262401832,
+                "im": -0.0
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 11.609164590411202,
+              "im": 0.11100714916909385
+            },
+            "u": {
+              "re": 1.8887846438832725E-7,
+              "im": -7.792351009518307E-6
+            },
+            "Z": {
+              "re": 21853.07730363758,
+              "im": 1489285.7111483368
+            }
+          }
+        },
+        {
+          "componentIndex": 11,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9748297457176069,
+                "im": 6.082873799992043E-4
+              },
+              {
+                "re": 9334.799301030913,
+                "im": 782644.9823302731
+              }
+            ],
+            [
+              {
+                "re": 7.595026635894999E-10,
+                "im": 6.367795495511562E-8
+              },
+              {
+                "re": 0.9747037715171825,
+                "im": 6.113291857345476E-4
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 17.417299002129564,
+              "im": 0.19035952897675745
+            },
+            "u": {
+              "re": 1.9061272637926387E-7,
+              "im": -6.855786280965181E-6
+            },
+            "Z": {
+              "re": 42835.33863472073,
+              "im": 2539334.4144613715
+            }
+          }
+        },
+        {
+          "componentIndex": 10,
+          "type": "hole",
+          "name": "B2",
+          "open": false,
+          "transferMatrix": [
+            [
+              {
+                "re": 1.0000059039402172,
+                "im": -0.0
+              },
+              {
+                "re": -0.0,
+                "im": -15534.041802070136
+              }
+            ],
+            [
+              {
+                "re": 0.0,
+                "im": 7.601315511761984E-10
+              },
+              {
+                "re": 1.0000059039402172,
+                "im": -0.0
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 17.310903762147046,
+              "im": 0.18739966678845427
+            },
+            "u": {
+              "re": 1.9046915346136276E-7,
+              "im": -6.842587318609738E-6
+            },
+            "Z": {
+              "re": 43000.67383695071,
+              "im": 2528679.9648350826
+            }
+          }
+        },
+        {
+          "componentIndex": 9,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9885488613825336,
+                "im": 2.765238612441507E-4
+              },
+              {
+                "re": 6315.856944992441,
+                "im": 526205.0668911169
+              }
+            ],
+            [
+              {
+                "re": 5.203502608795275E-10,
+                "im": 4.3352936018833087E-8
+              },
+              {
+                "re": 0.9885103981766064,
+                "im": 2.7745231865009353E-4
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 20.714429476716663,
+              "im": 0.24704963617699974
+            },
+            "u": {
+              "re": 1.9106263797002997E-7,
+              "im": -6.013339852074811E-6
+            },
+            "Z": {
+              "re": 68297.82669818152,
+              "im": 3442576.142879634
+            }
+          }
+        },
+        {
+          "componentIndex": 8,
+          "type": "hole",
+          "name": "B1",
+          "open": false,
+          "transferMatrix": [
+            [
+              {
+                "re": 1.0000025861521897,
+                "im": -0.0
+              },
+              {
+                "re": -0.0,
+                "im": -6727.79033407989
+              }
+            ],
+            [
+              {
+                "re": 0.0,
+                "im": 7.687978981047833E-10
+              },
+              {
+                "re": 1.0000025861521897,
+                "im": -0.0
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 20.674026557651487,
+              "im": 0.24576484571601873
+            },
+            "u": {
+              "re": 1.908732008460691E-7,
+              "im": -5.997430193644697E-6
+            },
+            "Z": {
+              "re": 68660.43098209503,
+              "im": 3444962.334586611
+            }
+          }
+        },
+        {
+          "componentIndex": 7,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9671832017829631,
+                "im": 7.869652735164735E-4
+              },
+              {
+                "re": 10379.385720842252,
+                "im": 880512.4438734138
+              }
+            ],
+            [
+              {
+                "re": 8.667982478928379E-10,
+                "im": 7.353292593760572E-8
+              },
+              {
+                "re": 0.9669966988847756,
+                "im": 7.914327110389964E-4
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 25.27817085471799,
+              "im": 0.3597859585631933
+            },
+            "u": {
+              "re": 1.8916871936010214E-7,
+              "im": -4.278909443517951E-6
+            },
+            "Z": {
+              "re": 176744.2920425363,
+              "im": 5899806.176450155
+            }
+          }
+        },
+        {
+          "componentIndex": 6,
+          "type": "hole",
+          "name": "T3",
+          "open": false,
+          "transferMatrix": [
+            [
+              {
+                "re": 1.0000024615090928,
+                "im": -0.0
+              },
+              {
+                "re": -0.0,
+                "im": -6454.309782769384
+              }
+            ],
+            [
+              {
+                "re": 0.0,
+                "im": 7.62749915993554E-10
+              },
+              {
+                "re": 1.0000024615090928,
+                "im": -0.0
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 25.250615670084517,
+              "im": 0.35856589066364186
+            },
+            "u": {
+              "re": 1.888947582909552E-7,
+              "im": -4.259639053396546E-6
+            },
+            "Z": {
+              "re": 178344.93490784563,
+              "im": 5919968.084292316
+            }
+          }
+        },
+        {
+          "componentIndex": 5,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9847785963011927,
+                "im": 3.6575113745187767E-4
+              },
+              {
+                "re": 7150.767319078122,
+                "im": 599864.7435334981
+              }
+            ],
+            [
+              {
+                "re": 5.995520263592786E-10,
+                "im": 5.02953185220539E-8
+              },
+              {
+                "re": 0.9848244426967868,
+                "im": 3.6465006830889164E-4
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 27.422692740219695,
+              "im": 0.4451950738948509
+            },
+            "u": {
+              "re": 1.846863248437732E-7,
+              "im": -2.9247250394530114E-6
+            },
+            "Z": {
+              "re": 438107.6077468767,
+              "im": 9348495.973957382
+            }
+          }
+        },
+        {
+          "componentIndex": 4,
+          "type": "hole",
+          "name": "T2",
+          "open": false,
+          "transferMatrix": [
+            [
+              {
+                "re": 1.00000245318141,
+                "im": -0.0
+              },
+              {
+                "re": -0.0,
+                "im": -6449.157407652425
+              }
+            ],
+            [
+              {
+                "re": 0.0,
+                "im": 7.607767229394118E-10
+              },
+              {
+                "re": 1.00000245318141,
+                "im": -0.0
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 27.403898000906203,
+              "im": 0.4440050948591717
+            },
+            "u": {
+              "re": 1.843480838634455E-7,
+              "im": -2.903869668017029E-6
+            },
+            "Z": {
+              "re": 444404.22521568934,
+              "im": 9408815.152569942
+            }
+          }
+        },
+        {
+          "componentIndex": 3,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9786687244765147,
+                "im": 5.132913036834074E-4
+              },
+              {
+                "re": 8478.32910818618,
+                "im": 712452.0890566527
+              }
+            ],
+            [
+              {
+                "re": 7.038574299380304E-10,
+                "im": 5.9146641150839146E-8
+              },
+              {
+                "re": 0.9787449604315525,
+                "im": 5.114581639790959E-4
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 28.88954097332984,
+              "im": 0.5553192971071668
+            },
+            "u": {
+              "re": 1.7494199309782112E-7,
+              "im": -1.2208924795104623E-6
+            },
+            "Z": {
+              "re": 2876713.9126253114,
+              "im": 2.3250436368700463E7
+            }
+          }
+        },
+        {
+          "componentIndex": 2,
+          "type": "hole",
+          "name": "T1",
+          "open": false,
+          "transferMatrix": [
+            [
+              {
+                "re": 1.0000019548164374,
+                "im": -0.0
+              },
+              {
+                "re": -0.0,
+                "im": -5453.819594591855
+              }
+            ],
+            [
+              {
+                "re": 0.0,
+                "im": 7.168621235289547E-10
+              },
+              {
+                "re": 1.0000019548164374,
+                "im": -0.0
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 28.88293891975176,
+              "im": 0.5543662805845828
+            },
+            "u": {
+              "re": 1.7454424770674396E-7,
+              "im": -1.2001850484412317E-6
+            },
+            "Z": {
+              "re": 2975035.308339967,
+              "im": 2.363274201490389E7
+            }
+          }
+        },
+        {
+          "componentIndex": 1,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.6226046827637675,
+                "im": 0.008556368429390346
+              },
+              {
+                "re": 23967.924058657693,
+                "im": 2747434.6782268328
+              }
+            ],
+            [
+              {
+                "re": 1.93338146401044E-9,
+                "im": 2.216210638734392E-7
+              },
+              {
+                "re": 0.6283747341749828,
+                "im": 0.008427547233611563
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 21.279523146926508,
+              "im": 1.0430670839164145
+            },
+            "u": {
+              "re": 5.2776305294187477E-8,
+              "im": 5.649444471794959E-6
+            },
+            "Z": {
+              "re": 219800.19372376782,
+              "im": -3764604.291798891
+            }
+          }
+        },
+        {
+          "componentIndex": 0,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9822516127783005,
+                "im": 4.621952236841614E-4
+              },
+              {
+                "re": 9428.61669259974,
+                "im": 730175.9135218016
+              }
+            ],
+            [
+              {
+                "re": 5.719749208104403E-10,
+                "im": 4.4294024873077934E-8
+              },
+              {
+                "re": 0.9851479285444149,
+                "im": 3.868082479852692E-4
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 16.776773159067066,
+              "im": 1.126192052754813
+            },
+            "u": {
+              "re": 1.5776930326136048E-8,
+              "im": 6.508711268895609E-6
+            },
+            "Z": {
+              "re": 179275.36923972378,
+              "im": -2577152.9955888735
+            }
+          }
+        }
+      ],
+      "boreStateAtMouthpiece": {
+        "p": {
+          "re": 16.776773159067066,
+          "im": 1.126192052754813
+        },
+        "u": {
+          "re": 1.5776930326136048E-8,
+          "im": 6.508711268895609E-6
+        },
+        "Z": {
+          "re": 179275.36923972378,
+          "im": -2577152.9955888735
+        }
+      },
+      "finalStateVector": {
+        "p": {
+          "re": 13.37174508880812,
+          "im": 1.1929660924805332
+        },
+        "u": {
+          "re": 6.4255774184920544E-9,
+          "im": 6.673222844927177E-6
+        },
+        "Z": {
+          "re": 180698.36986808703,
+          "im": -2003617.188898035
+        }
+      },
+      "Z": {
+        "re": 180698.36986808703,
+        "im": -2003617.188898035
+      },
+      "identicalToCalculatorCalcZ": true
+    },
+    {
+      "fingeringIndex": 0,
+      "name": "D",
+      "f": 1000.0,
+      "waveNumber": 18.15565011199148,
+      "termination": {
+        "isOpenEnd": true,
+        "stateVector": {
+          "p": {
+            "re": 0.9999998133365927,
+            "im": 4.233041579497677E-6
+          },
+          "u": {
+            "re": 1.8666340730595198E-7,
+            "im": -4.233041579497677E-6
+          },
+          "Z": {
+            "re": 10396.057462288458,
+            "im": 235778.27693971538
+          }
+        }
+      },
+      "steps": [
+        {
+          "componentIndex": 13,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.744515556146011,
+                "im": 0.004221959974805688
+              },
+              {
+                "re": 16684.843949879956,
+                "im": 2367977.685631044
+              }
+            ],
+            [
+              {
+                "re": 1.3309291967973356E-9,
+                "im": 1.888903948507905E-7
+              },
+              {
+                "re": 0.7424316801013765,
+                "im": 0.004256056891375957
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 10.771377851721411,
+              "im": 0.37561225578910706
+            },
+            "u": {
+              "re": 1.579310222529737E-7,
+              "im": -2.953059356498668E-6
+            },
+            "Z": {
+              "re": 67683.87273084439,
+              "im": 3643912.014443738
+            }
+          }
+        },
+        {
+          "componentIndex": 12,
+          "type": "hole",
+          "name": "B3",
+          "open": false,
+          "transferMatrix": [
+            [
+              {
+                "re": 1.0000221136018919,
+                "im": -0.0
+              },
+              {
+                "re": -0.0,
+                "im": -27404.654726067674
+              }
+            ],
+            [
+              {
+                "re": 0.0,
+                "im": 1.6138752061381102E-9
+              },
+              {
+                "re": 1.0000221136018919,
+                "im": -0.0
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 10.69068847363262,
+              "im": 0.37129251679361963
+            },
+            "u": {
+              "re": 1.5732832336998653E-7,
+              "im": -2.935740999626802E-6
+            },
+            "Z": {
+              "re": 68483.97615642141,
+              "im": 3637893.808017763
+            }
+          }
+        },
+        {
+          "componentIndex": 11,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9012746838020976,
+                "im": 0.0016715467577893004
+              },
+              {
+                "re": 12202.723570464486,
+                "im": 1520740.2001520153
+              }
+            ],
+            [
+              {
+                "re": 9.928443236955535E-10,
+                "im": 1.2373123550636793E-7
+              },
+              {
+                "re": 0.9007818305728865,
+                "im": 0.001679862330866985
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 14.101045430304161,
+              "im": 0.55593800140622
+            },
+            "u": {
+              "re": 1.1132384337493457E-7,
+              "im": -1.3210571328837189E-6
+            },
+            "Z": {
+              "re": 475286.6781181978,
+              "im": 1.0634009946205463E7
+            }
+          }
+        },
+        {
+          "componentIndex": 10,
+          "type": "hole",
+          "name": "B2",
+          "open": false,
+          "transferMatrix": [
+            [
+              {
+                "re": 1.000023623493961,
+                "im": -0.0
+              },
+              {
+                "re": -0.0,
+                "im": -31068.3588596163
+              }
+            ],
+            [
+              {
+                "re": 0.0,
+                "im": 1.5207609196561977E-9
+              },
+              {
+                "re": 1.000023623493961,
+                "im": -0.0
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 14.06033546918724,
+              "im": 0.5524924854886346
+            },
+            "u": {
+              "re": 1.104810244467859E-7,
+              "im": -1.2996440220522164E-6
+            },
+            "Z": {
+              "re": 491016.408853704,
+              "im": 1.0776864461085616E7
+            }
+          }
+        },
+        {
+          "componentIndex": 9,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.954774400437959,
+                "im": 7.705034041071675E-4
+              },
+              {
+                "re": 8626.276856891585,
+                "im": 1036766.0954351841
+              }
+            ],
+            [
+              {
+                "re": 7.107009527372477E-10,
+                "im": 8.541699323427913E-8
+              },
+              {
+                "re": 0.954622666244508,
+                "im": 7.730844788001815E-4
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 14.772402568312069,
+              "im": 0.6416711091065332
+            },
+            "u": {
+              "re": 6.927287166701336E-8,
+              "im": -3.9199993755943085E-8
+            },
+            "Z": {
+              "re": 1.575556286338977E8,
+              "im": 9.842021275719053E7
+            }
+          }
+        },
+        {
+          "componentIndex": 8,
+          "type": "hole",
+          "name": "B1",
+          "open": false,
+          "transferMatrix": [
+            [
+              {
+                "re": 1.0000103510233442,
+                "im": -0.0
+              },
+              {
+                "re": -0.0,
+                "im": -13455.632908517327
+              }
+            ],
+            [
+              {
+                "re": 0.0,
+                "im": 1.5385492435059806E-9
+              },
+              {
+                "re": 1.0000103510233442,
+                "im": -0.0
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 14.772028017069909,
+              "im": 0.6407456407274927
+            },
+            "u": {
+              "re": 6.828634611262962E-8,
+              "im": -1.6472330719751205E-8
+            },
+            "Z": {
+              "re": 2.0229020351591846E8,
+              "im": 5.818054414354851E7
+            }
+          }
+        },
+        {
+          "componentIndex": 7,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.8717722109420537,
+                "im": 0.0021457339037520575
+              },
+              {
+                "re": 13226.37253945082,
+                "im": 1697594.0473754779
+              }
+            ],
+            [
+              {
+                "re": 1.1045547354494852E-9,
+                "im": 1.4176865803858612E-7
+              },
+              {
+                "re": 0.8710458992197807,
+                "im": 0.0021578319293097405
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 12.905335166123297,
+              "im": 0.7059857107070205
+            },
+            "u": {
+              "re": -1.5005049856277763E-8,
+              "im": 2.080717521454028E-6
+            },
+            "Z": {
+              "re": 294555.7398766613,
+              "im": -6204472.667036572
+            }
+          }
+        },
+        {
+          "componentIndex": 6,
+          "type": "hole",
+          "name": "T3",
+          "open": false,
+          "transferMatrix": [
+            [
+              {
+                "re": 1.0000098522043974,
+                "im": -0.0
+              },
+              {
+                "re": -0.0,
+                "im": -12908.667267317061
+              }
+            ],
+            [
+              {
+                "re": 0.0,
+                "im": 1.5264554777481969E-9
+              },
+              {
+                "re": 1.0000098522043974,
+                "im": -0.0
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 12.9323216022849,
+              "im": 0.7061863614184682
+            },
+            "u": {
+              "re": -1.6082853444416623E-8,
+              "im": 2.100437440664848E-6
+            },
+            "Z": {
+              "re": 289048.92631229316,
+              "im": -6159179.075435889
+            }
+          }
+        },
+        {
+          "componentIndex": 5,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.939994057466059,
+                "im": 0.0010153242864143403
+              },
+              {
+                "re": 9653.507196404771,
+                "im": 1177497.7216762803
+              }
+            ],
+            [
+              {
+                "re": 8.093928571265555E-10,
+                "im": 9.872662834199E-8
+              },
+              {
+                "re": 0.9401745195178648,
+                "im": 0.001012277079510889
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 9.682172890376386,
+              "im": 0.6782805480596615
+            },
+            "u": {
+              "re": -7.649898340070267E-8,
+              "im": 3.2520975718750947E-6
+            },
+            "Z": {
+              "re": 138457.70423753595,
+              "im": -2980465.545628109
+            }
+          }
+        },
+        {
+          "componentIndex": 4,
+          "type": "hole",
+          "name": "T2",
+          "open": false,
+          "transferMatrix": [
+            [
+              {
+                "re": 1.0000098188900959,
+                "im": -0.0
+              },
+              {
+                "re": -0.0,
+                "im": -12898.36231786132
+              }
+            ],
+            [
+              {
+                "re": 0.0,
+                "im": 1.5225093014475296E-9
+              },
+              {
+                "re": 1.0000098188900959,
+                "im": -0.0
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 9.724214691342969,
+              "im": 0.6792739196266674
+            },
+            "u": {
+              "re": -7.75324229792249E-8,
+              "im": 3.266870702147555E-6
+            },
+            "Z": {
+              "re": 137206.93460772396,
+              "im": -2979870.8198133525
+            }
+          }
+        },
+        {
+          "componentIndex": 3,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9161649696571542,
+                "im": 0.00141614350121568
+              },
+              {
+                "re": 11225.775547761152,
+                "im": 1389915.1414781997
+              }
+            ],
+            [
+              {
+                "re": 9.319461359147446E-10,
+                "im": 1.1538855043838144E-7
+              },
+              {
+                "re": 0.9164639497796797,
+                "im": 0.0014111078131023018
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 4.366479492542616,
+              "im": 0.5650075219947817
+            },
+            "u": {
+              "re": -1.4498356600164095E-7,
+              "im": 4.116555904592131E-6
+            },
+            "Z": {
+              "re": 99770.85048553548,
+              "im": -1064225.7090063957
+            }
+          }
+        },
+        {
+          "componentIndex": 2,
+          "type": "hole",
+          "name": "T1",
+          "open": false,
+          "transferMatrix": [
+            [
+              {
+                "re": 1.0000078244491193,
+                "im": -0.0
+              },
+              {
+                "re": -0.0,
+                "im": -10907.671201070158
+              }
+            ],
+            [
+              {
+                "re": 0.0,
+                "im": 1.4346746589911888E-9
+              },
+              {
+                "re": 1.0000078244491193,
+                "im": -0.0
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 4.411415696127349,
+              "im": 0.5665933759348941
+            },
+            "u": {
+              "re": -1.457953023921216E-7,
+              "im": 4.122852591851309E-6
+            },
+            "Z": {
+              "re": 99465.32683704623,
+              "im": -1073508.4931920138
+            }
+          }
+        },
+        {
+          "componentIndex": 1,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": -0.2203228936571608,
+                "im": 0.015143835102970427
+              },
+              {
+                "re": -11453.752195871379,
+                "im": 3441891.675620154
+              }
+            ],
+            [
+              {
+                "re": -9.238266514538794E-10,
+                "im": 2.776424057900889E-7
+              },
+              {
+                "re": -0.20252919434856687,
+                "im": 0.014944837546986485
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": -15.169258380388065,
+              "im": -0.6070615098152847
+            },
+            "u": {
+              "re": -1.9347328847212458E-7,
+              "im": 3.8709573179682077E-7
+            },
+            "Z": {
+              "re": 1.4416527087331861E7,
+              "im": 3.1981870270149507E7
+            }
+          }
+        },
+        {
+          "componentIndex": 0,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9301171755420051,
+                "im": 0.0012810321089249239
+              },
+              {
+                "re": 12688.822876575217,
+                "im": 1431434.417701335
+              }
+            ],
+            [
+              {
+                "re": 7.698450534563904E-10,
+                "im": 8.683722500258122E-8
+              },
+              {
+                "re": 0.9415043319558202,
+                "im": 0.001072711717700441
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": -14.664967196275299,
+              "im": -0.8561031787913234
+            },
+            "u": {
+              "re": -1.4153362295212073E-7,
+              "im": -9.534788790958153E-7
+            },
+            "Z": {
+              "re": 3112361.404498729,
+              "im": -1.491848820421624E7
+            }
+          }
+        }
+      ],
+      "boreStateAtMouthpiece": {
+        "p": {
+          "re": -14.664967196275299,
+          "im": -0.8561031787913234
+        },
+        "u": {
+          "re": -1.4153362295212073E-7,
+          "im": -9.534788790958153E-7
+        },
+        "Z": {
+          "re": 3112361.404498729,
+          "im": -1.491848820421624E7
+        }
+      },
+      "finalStateVector": {
+        "p": {
+          "re": -13.331763364748355,
+          "im": -1.0153203335261511
+        },
+        "u": {
+          "re": -1.2630469846990755E-7,
+          "im": -1.2485103996952346E-6
+        },
+        "Z": {
+          "re": 1874289.7480417255,
+          "im": -1.0488524377909262E7
+        }
+      },
+      "Z": {
+        "re": 1874289.7480417255,
+        "im": -1.0488524377909262E7
+      },
+      "identicalToCalculatorCalcZ": true
+    },
+    {
+      "fingeringIndex": 0,
+      "name": "D",
+      "f": 2000.0,
+      "waveNumber": 36.31130022398296,
+      "termination": {
+        "isOpenEnd": true,
+        "stateVector": {
+          "p": {
+            "re": 0.9999998128963995,
+            "im": 2.110874345309815E-6
+          },
+          "u": {
+            "re": 1.8710360054583426E-7,
+            "im": -2.110874345309815E-6
+          },
+          "Z": {
+            "re": 41662.773287932854,
+            "im": 470044.34925749956
+          }
+        }
+      },
+      "steps": [
+        {
+          "componentIndex": 13,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.11266721838920819,
+                "im": 0.008877133222017443
+              },
+              {
+                "re": 3464.6171941920556,
+                "im": 3519662.1784241316
+              }
+            ],
+            [
+              {
+                "re": 2.7637816098226126E-10,
+                "im": 2.807592184044482E-7
+              },
+              {
+                "re": 0.10564518500763335,
+                "im": 0.008943636032668149
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 7.5428800175145545,
+              "im": 0.6601054641240249
+            },
+            "u": {
+              "re": 3.8921271812246216E-8,
+              "im": 5.9428842222348456E-8
+            },
+            "Z": {
+              "re": 6.594624348118524E7,
+              "im": -8.373322050207241E7
+            }
+          }
+        },
+        {
+          "componentIndex": 12,
+          "type": "hole",
+          "name": "B3",
+          "open": false,
+          "transferMatrix": [
+            [
+              {
+                "re": 1.000088592937675,
+                "im": -0.0
+              },
+              {
+                "re": -0.0,
+                "im": -54811.13127523538
+              }
+            ],
+            [
+              {
+                "re": 0.0,
+                "im": 3.2328054527655596E-9
+              },
+              {
+                "re": 1.000088592937675,
+                "im": -0.0
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 7.546805625486421,
+              "im": 0.6580306258675669
+            },
+            "u": {
+              "re": 3.6790727418233626E-8,
+              "im": 8.381877084824099E-8
+            },
+            "Z": {
+              "re": 3.9718590354714505E7,
+              "im": -7.260342442062125E7
+            }
+          }
+        },
+        {
+          "componentIndex": 11,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.6263790290727176,
+                "im": 0.00425243821072874
+              },
+              {
+                "re": 11979.234151946346,
+                "im": 2735506.1862835684
+              }
+            ],
+            [
+              {
+                "re": 9.7466152351905E-10,
+                "im": 2.2256768782262039E-7
+              },
+              {
+                "re": 0.624533296649639,
+                "im": 0.00427312169697072
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 4.4955165042717535,
+              "im": 0.5459142562745702
+            },
+            "u": {
+              "re": -1.1648190737485474E-7,
+              "im": 1.732821260178138E-6
+            },
+            "Z": {
+              "re": 140017.3178760991,
+              "im": -2603745.748167729
+            }
+          }
+        },
+        {
+          "componentIndex": 10,
+          "type": "hole",
+          "name": "B2",
+          "open": false,
+          "transferMatrix": [
+            [
+              {
+                "re": 1.0000946179086743,
+                "im": -0.0
+              },
+              {
+                "re": -0.0,
+                "im": -62138.92337313331
+              }
+            ],
+            [
+              {
+                "re": 0.0,
+                "im": 3.045510923332071E-9
+              },
+              {
+                "re": 1.0000946179086743,
+                "im": -0.0
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 4.603617508147344,
+              "im": 0.5532039698565369
+            },
+            "u": {
+              "re": -1.1815551648001584E-7,
+              "im": 1.7466763607216616E-6
+            },
+            "Z": {
+              "re": 137796.9569059597,
+              "im": -2644965.6517084665
+            }
+          }
+        },
+        {
+          "componentIndex": 9,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.8240479479575075,
+                "im": 0.002076035113398514
+              },
+              {
+                "re": 10526.13480187054,
+                "im": 1975240.5332093316
+              }
+            ],
+            [
+              {
+                "re": 8.672264049669213E-10,
+                "im": 1.6273594859166467E-7
+              },
+              {
+                "re": 0.8234603490941973,
+                "im": 0.0020829233099719673
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 0.3411034229137355,
+              "im": 0.2504240532123825
+            },
+            "u": {
+              "re": -1.8696836989260798E-7,
+              "im": 2.187726432106509E-6
+            },
+            "Z": {
+              "re": 100409.31665173454,
+              "im": -164498.0761253702
+            }
+          }
+        },
+        {
+          "componentIndex": 8,
+          "type": "hole",
+          "name": "B1",
+          "open": false,
+          "transferMatrix": [
+            [
+              {
+                "re": 1.000041507048076,
+                "im": -0.0
+              },
+              {
+                "re": -0.0,
+                "im": -26911.68503889665
+              }
+            ],
+            [
+              {
+                "re": 0.0,
+                "im": 3.0847499466082966E-9
+              },
+              {
+                "re": 1.000041507048076,
+                "im": -0.0
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 0.39999298580202874,
+              "im": 0.2554660814583843
+            },
+            "u": {
+              "re": -1.8774862598250211E-7,
+              "im": 2.1888694569383245E-6
+            },
+            "Z": {
+              "re": 100299.1598663191,
+              "im": -191342.61932639804
+            }
+          }
+        },
+        {
+          "componentIndex": 7,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.5222176585994193,
+                "im": 0.005280782691837328
+              },
+              {
+                "re": 11180.80859369114,
+                "im": 2953978.7264225455
+              }
+            ],
+            [
+              {
+                "re": 9.33728204490832E-10,
+                "im": 2.466913400440099E-7
+              },
+              {
+                "re": 0.5195487054971784,
+                "im": 0.005309659774739339
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": -6.260438652522311,
+              "im": -0.39461094168572475
+            },
+            "u": {
+              "re": -1.71814492934063E-7,
+              "im": 1.235140753088732E-6
+            },
+            "Z": {
+              "re": 378262.95584423013,
+              "im": 5015985.0843518535
+            }
+          }
+        },
+        {
+          "componentIndex": 6,
+          "type": "hole",
+          "name": "T3",
+          "open": false,
+          "transferMatrix": [
+            [
+              {
+                "re": 1.0000395078182036,
+                "im": -0.0
+              },
+              {
+                "re": -0.0,
+                "im": -25817.717347199585
+              }
+            ],
+            [
+              {
+                "re": 0.0,
+                "im": 3.060580306630872E-9
+              },
+              {
+                "re": 1.0000395078182036,
+                "im": -0.0
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": -6.228797473947217,
+              "im": -0.39019067388834594
+            },
+            "u": {
+              "re": -1.706135424729102E-7,
+              "im": 1.2160289755542804E-6
+            },
+            "Z": {
+              "re": 390118.1901743102,
+              "im": 5067509.205304615
+            }
+          }
+        },
+        {
+          "componentIndex": 5,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.7682772032850539,
+                "im": 0.002694013089840884
+              },
+              {
+                "re": 11162.099329910085,
+                "im": 2209274.2896701614
+              }
+            ],
+            [
+              {
+                "re": 9.358800608080268E-10,
+                "im": 1.852353573058837E-7
+              },
+              {
+                "re": 0.7689698036456202,
+                "im": 0.0026860311469354414
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": -7.472837880824314,
+              "im": -0.6799137382533935
+            },
+            "u": {
+              "re": -6.801525242213951E-8,
+              "im": -2.195274080740153E-7
+            },
+            "Z": {
+              "re": 1.2448828155489856E7,
+              "im": -3.0183600989060942E7
+            }
+          }
+        },
+        {
+          "componentIndex": 4,
+          "type": "hole",
+          "name": "T2",
+          "open": false,
+          "transferMatrix": [
+            [
+              {
+                "re": 1.0000393745045912,
+                "im": -0.0
+              },
+              {
+                "re": -0.0,
+                "im": -25797.10585287536
+              }
+            ],
+            [
+              {
+                "re": 0.0,
+                "im": 3.0526897080357135E-9
+              },
+              {
+                "re": 1.0000393745045912,
+                "im": -0.0
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": -7.4787952918974545,
+              "im": -0.6781859128536581
+            },
+            "u": {
+              "re": -6.594236481789004E-8,
+              "im": -2.423483071455642E-7
+            },
+            "Z": {
+              "re": 1.0423513254904136E7,
+              "im": -2.802348511590484E7
+            }
+          }
+        },
+        {
+          "componentIndex": 3,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.6802027294246211,
+                "im": 0.0036630933681723993
+              },
+              {
+                "re": 11794.635918565577,
+                "im": 2542319.1418321077
+              }
+            ],
+            [
+              {
+                "re": 9.7917237002467E-10,
+                "im": 2.1105932128454445E-7
+              },
+              {
+                "re": 0.6813332963637695,
+                "im": 0.0036503073633837617
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": -4.469263737974754,
+              "im": -0.6592043807985157
+            },
+            "u": {
+              "re": 9.177034577941747E-8,
+              "im": -1.7444942001170497E-6
+            },
+            "Z": {
+              "re": 242434.29895280287,
+              "im": -2574678.675983605
+            }
+          }
+        },
+        {
+          "componentIndex": 2,
+          "type": "hole",
+          "name": "T1",
+          "open": false,
+          "transferMatrix": [
+            [
+              {
+                "re": 1.0000313810084065,
+                "im": -0.0
+              },
+              {
+                "re": -0.0,
+                "im": -21815.599348338415
+              }
+            ],
+            [
+              {
+                "re": 0.0,
+                "im": 2.876978100786067E-9
+              },
+              {
+                "re": 1.0000313810084065,
+                "im": -0.0
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": -4.507461174512939,
+              "im": -0.6612270923923134
+            },
+            "u": {
+              "re": 9.36697421929094E-8,
+              "im": -1.7574069180049992E-6
+            },
+            "Z": {
+              "re": 238867.25347821956,
+              "im": -2577567.985055404
+            }
+          }
+        },
+        {
+          "componentIndex": 1,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": -0.9240043816710384,
+                "im": -0.008975790536024814
+              },
+              {
+                "re": -70079.81219824818,
+                "im": -1426078.0523007016
+              }
+            ],
+            [
+              {
+                "re": -5.652899067286619E-9,
+                "im": -1.1501985512329111E-7
+              },
+              {
+                "re": -0.9052408848633752,
+                "im": -0.00865449637392098
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 1.6462150469140977,
+              "im": 0.64101314126551
+            },
+            "u": {
+              "re": -1.505771734083355E-7,
+              "im": 2.1122513103558947E-6
+            },
+            "Z": {
+              "re": 246661.37376193894,
+              "im": -796949.0235896965
+            }
+          }
+        },
+        {
+          "componentIndex": 0,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.7309323048558203,
+                "im": 0.0033805012591129955
+              },
+              {
+                "re": 14455.8578993565,
+                "im": 2674208.9735346045
+              }
+            ],
+            [
+              {
+                "re": 8.775777292643251E-10,
+                "im": 1.6225575148791596E-7
+              },
+              {
+                "re": 0.774512890486624,
+                "im": 0.0028376506417447907
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": -4.44967331793754,
+              "im": 0.10196182127912001
+            },
+            "u": {
+              "re": -2.2518118039106654E-7,
+              "im": 1.903208980809851E-6
+            },
+            "Z": {
+              "re": 325637.4433646735,
+              "im": 2299456.3067892506
+            }
+          }
+        }
+      ],
+      "boreStateAtMouthpiece": {
+        "p": {
+          "re": -4.44967331793754,
+          "im": 0.10196182127912001
+        },
+        "u": {
+          "re": -2.2518118039106654E-7,
+          "im": 1.903208980809851E-6
+        },
+        "Z": {
+          "re": 325637.4433646735,
+          "im": 2299456.3067892506
+        }
+      },
+      "finalStateVector": {
+        "p": {
+          "re": -7.808818299251101,
+          "im": -0.20692113095934037
+        },
+        "u": {
+          "re": -2.2683974034719557E-7,
+          "im": 1.686888589472607E-6
+        },
+        "Z": {
+          "re": 490946.9027233287,
+          "im": 4563106.348190802
+        }
+      },
+      "Z": {
+        "re": 490946.9027233287,
+        "im": 4563106.348190802
+      },
+      "identicalToCalculatorCalcZ": true
+    },
+    {
+      "fingeringIndex": 7,
+      "name": "C#",
+      "f": 500.0,
+      "waveNumber": 9.07782505599574,
+      "termination": {
+        "isOpenEnd": true,
+        "stateVector": {
+          "p": {
+            "re": 0.9999998133968434,
+            "im": 8.47176390980091E-6
+          },
+          "u": {
+            "re": 1.8660315657007115E-7,
+            "im": -8.47176390980091E-6
+          },
+          "Z": {
+            "re": 2597.726908820676,
+            "im": 117981.93150772534
+          }
+        }
+      },
+      "steps": [
+        {
+          "componentIndex": 13,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9334761014405581,
+                "im": 0.0016041104785556313
+              },
+              {
+                "re": 14808.77391033613,
+                "im": 1272434.1756360738
+              }
+            ],
+            [
+              {
+                "re": 1.1812758387280917E-9,
+                "im": 1.0150032610309354E-7
+              },
+              {
+                "re": 0.9329297261993079,
+                "im": 0.0016172548791070231
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 11.71600120436889,
+              "im": 0.11359581570771117
+            },
+            "u": {
+              "re": 1.8896904901611016E-7,
+              "im": -7.80175828276002E-6
+            },
+            "Z": {
+              "re": 21800.42728185435,
+              "im": 1501184.883443222
+            }
+          }
+        },
+        {
+          "componentIndex": 12,
+          "type": "hole",
+          "name": "B3",
+          "open": true,
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9852900999702948,
+                "im": -7.821233737128215E-5
+              },
+              {
+                "re": -0.5622459211260463,
+                "im": -14271.677570015583
+              }
+            ],
+            [
+              {
+                "re": 1.0879882783014248E-8,
+                "im": -2.04624990701038E-6
+              },
+              {
+                "re": 0.9852900999702948,
+                "im": -7.821233737128215E-5
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 11.432324597561154,
+              "im": 0.10831597794452118
+            },
+            "u": {
+              "re": 5.454932865633338E-7,
+              "im": -3.165964044388951E-5
+            },
+            "Z": {
+              "re": 2799.6472209854246,
+              "im": 361052.6603754772
+            }
+          }
+        },
+        {
+          "componentIndex": 11,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9748297457176069,
+                "im": 6.082873799992043E-4
+              },
+              {
+                "re": 9334.799301030913,
+                "im": 782644.9823302731
+              }
+            ],
+            [
+              {
+                "re": 7.595026635894999E-10,
+                "im": 6.367795495511562E-8
+              },
+              {
+                "re": 0.9747037715171825,
+                "im": 6.113291857345476E-4
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 35.92785499930008,
+              "im": 0.2439349701506956
+            },
+            "u": {
+              "re": 5.52834366982193E-7,
+              "im": -3.0130368152540813E-5
+            },
+            "Z": {
+              "re": 13777.873030835339,
+              "im": 1192160.6113716091
+            }
+          }
+        },
+        {
+          "componentIndex": 10,
+          "type": "hole",
+          "name": "B2",
+          "open": true,
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9817333047522053,
+                "im": -1.0535905998744919E-4
+              },
+              {
+                "re": -0.8670197848380994,
+                "im": -16308.06105993573
+              }
+            ],
+            [
+              {
+                "re": 1.2803089059278786E-8,
+                "im": -2.21974385595391E-6
+              },
+              {
+                "re": 0.9817333047522053,
+                "im": -1.0535905998744919E-4
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 34.78022915897175,
+              "im": 0.22670422637311752
+            },
+            "u": {
+              "re": 1.5410220813215948E-6,
+              "im": -1.0932755641705554E-4
+            },
+            "Z": {
+              "re": 2410.066810853965,
+              "im": 318094.69023651833
+            }
+          }
+        },
+        {
+          "componentIndex": 9,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9885488613825336,
+                "im": 2.765238612441507E-4
+              },
+              {
+                "re": 6315.856944992441,
+                "im": 526205.0668911169
+              }
+            ],
+            [
+              {
+                "re": 5.203502608795275E-10,
+                "im": 4.3352936018833087E-8
+              },
+              {
+                "re": 0.9885103981766064,
+                "im": 2.7745231865009353E-4
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 91.92034025709086,
+              "im": 0.35412218902055365
+            },
+            "u": {
+              "re": 1.5619191427215812E-6,
+              "im": -1.0656305575029682E-4
+            },
+            "Z": {
+              "re": 9318.069811626236,
+              "im": 862454.4926793061
+            }
+          }
+        },
+        {
+          "componentIndex": 8,
+          "type": "hole",
+          "name": "B1",
+          "open": true,
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9952821294852692,
+                "im": -1.7032781841388962E-5
+              },
+              {
+                "re": -0.05783520622940401,
+                "im": -6775.026799451726
+              }
+            ],
+            [
+              {
+                "re": 5.0162466112008395E-9,
+                "im": -1.3894384488677896E-6
+              },
+              {
+                "re": 0.9952821294852692,
+                "im": -1.7032781841388962E-5
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 90.76471037690024,
+              "im": 0.34030994632976674
+            },
+            "u": {
+              "re": 2.5058612255082395E-6,
+              "im": -2.3377621027742204E-4
+            },
+            "Z": {
+              "re": 2705.706252785309,
+              "im": 388225.6887679521
+            }
+          }
+        },
+        {
+          "componentIndex": 7,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9671832017829631,
+                "im": 7.869652735164735E-4
+              },
+              {
+                "re": 10379.385720842252,
+                "im": 880512.4438734138
+              }
+            ],
+            [
+              {
+                "re": 8.667982478928379E-10,
+                "im": 7.353292593760572E-8
+              },
+              {
+                "re": 0.9669966988847756,
+                "im": 7.914327110389964E-4
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 293.65470691018413,
+              "im": 0.1805592714710108
+            },
+            "u": {
+              "re": 2.661828378652009E-6,
+              "im": -2.1938435068955903E-4
+            },
+            "Z": {
+              "re": 15415.440285460078,
+              "im": 1338352.862138478
+            }
+          }
+        },
+        {
+          "componentIndex": 6,
+          "type": "hole",
+          "name": "T3",
+          "open": true,
+          "transferMatrix": [
+            [
+              {
+                "re": 0.995542760693689,
+                "im": -1.586456802322421E-5
+              },
+              {
+                "re": -0.051621663890348404,
+                "im": -6493.289796516743
+              }
+            ],
+            [
+              {
+                "re": 4.875559979975094E-9,
+                "im": -1.3698159036671625E-6
+              },
+              {
+                "re": 0.995542760693689,
+                "im": -1.586456802322421E-5
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 290.9212941692997,
+              "im": 0.15782307245000904
+            },
+            "u": {
+              "re": 4.325547633179439E-6,
+              "im": -6.20658551751965E-4
+            },
+            "Z": {
+              "re": 3012.284506829721,
+              "im": 468709.02458045393
+            }
+          }
+        },
+        {
+          "componentIndex": 5,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9847785963011927,
+                "im": 3.6575113745187767E-4
+              },
+              {
+                "re": 7150.767319078122,
+                "im": 599864.7435334981
+              }
+            ],
+            [
+              {
+                "re": 5.995520263592786E-10,
+                "im": 5.02953185220539E-8
+              },
+              {
+                "re": 0.9848244426967868,
+                "im": 3.6465006830889164E-4
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 658.8351199354183,
+              "im": -1.58161578855254
+            },
+            "u": {
+              "re": 4.652712910228463E-6,
+              "im": -5.966060612446478E-4
+            },
+            "Z": {
+              "re": 11262.40947917867,
+              "im": 1104217.2749688006
+            }
+          }
+        },
+        {
+          "componentIndex": 4,
+          "type": "hole",
+          "name": "T2",
+          "open": true,
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9955698042495891,
+                "im": -1.569206023484899E-5
+              },
+              {
+                "re": -0.050997146313835735,
+                "im": -6485.341233956088
+              }
+            ],
+            [
+              {
+                "re": 4.828520264619647E-9,
+                "im": -1.3631919350899E-6
+              },
+              {
+                "re": 0.9955698042495891,
+                "im": -1.569206023484899E-5
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 652.0471324413556,
+              "im": -1.6150914070740394
+            },
+            "u": {
+              "re": 5.647891343301768E-6,
+              "im": -0.0014920894115319386
+            },
+            "Z": {
+              "re": 2736.5496703025437,
+              "im": 436992.36229866196
+            }
+          }
+        },
+        {
+          "componentIndex": 3,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9786687244765147,
+                "im": 5.132913036834074E-4
+              },
+              {
+                "re": 8478.32910818618,
+                "im": 712452.0890566527
+              }
+            ],
+            [
+              {
+                "re": 7.038574299380304E-10,
+                "im": 5.9146641150839146E-8
+              },
+              {
+                "re": 0.9787449604315525,
+                "im": 5.114581639790959E-4
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 1701.2290674041415,
+              "im": -9.872522428107573
+            },
+            "u": {
+              "re": 6.845461950955019E-6,
+              "im": -0.001421806842428173
+            },
+            "Z": {
+              "re": 12704.171491615141,
+              "im": 1196464.9843549444
+            }
+          }
+        },
+        {
+          "componentIndex": 2,
+          "type": "hole",
+          "name": "T1",
+          "open": true,
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9966201535913187,
+                "im": -1.0880751947775731E-5
+              },
+              {
+                "re": -0.02968199068471268,
+                "im": -5446.651213468931
+              }
+            ],
+            [
+              {
+                "re": 3.988639583058725E-9,
+                "im": -1.2389758754753053E-6
+              },
+              {
+                "re": 0.9966201535913187,
+                "im": -1.0880751947775731E-5
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 1687.734980863047,
+              "im": -9.894908111707549
+            },
+            "u": {
+              "re": 1.3606274929782794E-6,
+              "im": -0.0035248225792665518
+            },
+            "Z": {
+              "re": 2992.0354912331263,
+              "im": 478813.01026177674
+            }
+          }
+        },
+        {
+          "componentIndex": 1,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.6226046827637675,
+                "im": 0.008556368429390346
+              },
+              {
+                "re": 23967.924058657693,
+                "im": 2747434.6782268328
+              }
+            ],
+            [
+              {
+                "re": 1.93338146401044E-9,
+                "im": 2.216210638734392E-7
+              },
+              {
+                "re": 0.6283747341749828,
+                "im": 0.008427547233611563
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 10735.128767119226,
+              "im": -72.46417856017732
+            },
+            "u": {
+              "re": 3.601654830688998E-5,
+              "im": -0.0018408794931447767
+            },
+            "Z": {
+              "re": 153398.07435828782,
+              "im": 5828520.51854547
+            }
+          }
+        },
+        {
+          "componentIndex": 0,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9822516127783005,
+                "im": 4.621952236841614E-4
+              },
+              {
+                "re": 9428.61669259974,
+                "im": 730175.9135218016
+              }
+            ],
+            [
+              {
+                "re": 5.719749208104403E-10,
+                "im": 4.4294024873077934E-8
+              },
+              {
+                "re": 0.9851479285444149,
+                "im": 3.868082479852692E-4
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 11889.13648930192,
+              "im": -57.27486207383588
+            },
+            "u": {
+              "re": 4.554364988336241E-5,
+              "im": -0.0013380640749398403
+            },
+            "Z": {
+              "re": 344834.3985147514,
+              "im": 8873589.609467736
+            }
+          }
+        }
+      ],
+      "boreStateAtMouthpiece": {
+        "p": {
+          "re": 11889.13648930192,
+          "im": -57.27486207383588
+        },
+        "u": {
+          "re": 4.554364988336241E-5,
+          "im": -0.0013380640749398403
+        },
+        "Z": {
+          "re": 344834.3985147514,
+          "im": 8873589.609467736
+        }
+      },
+      "finalStateVector": {
+        "p": {
+          "re": 12491.29373280497,
+          "im": -44.22464875491264
+        },
+        "u": {
+          "re": 4.7857797738611246E-5,
+          "im": -0.0012144426709480088
+        },
+        "Z": {
+          "re": 441058.18282505206,
+          "im": 1.026823740454211E7
+        }
+      },
+      "Z": {
+        "re": 441058.18282505206,
+        "im": 1.026823740454211E7
+      },
+      "identicalToCalculatorCalcZ": true
+    },
+    {
+      "fingeringIndex": 7,
+      "name": "C#",
+      "f": 1000.0,
+      "waveNumber": 18.15565011199148,
+      "termination": {
+        "isOpenEnd": true,
+        "stateVector": {
+          "p": {
+            "re": 0.9999998133365927,
+            "im": 4.233041579497677E-6
+          },
+          "u": {
+            "re": 1.8666340730595198E-7,
+            "im": -4.233041579497677E-6
+          },
+          "Z": {
+            "re": 10396.057462288458,
+            "im": 235778.27693971538
+          }
+        }
+      },
+      "steps": [
+        {
+          "componentIndex": 13,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.744515556146011,
+                "im": 0.004221959974805688
+              },
+              {
+                "re": 16684.843949879956,
+                "im": 2367977.685631044
+              }
+            ],
+            [
+              {
+                "re": 1.3309291967973356E-9,
+                "im": 1.888903948507905E-7
+              },
+              {
+                "re": 0.7424316801013765,
+                "im": 0.004256056891375957
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 10.771377851721411,
+              "im": 0.37561225578910706
+            },
+            "u": {
+              "re": 1.579310222529737E-7,
+              "im": -2.953059356498668E-6
+            },
+            "Z": {
+              "re": 67683.87273084439,
+              "im": 3643912.014443738
+            }
+          }
+        },
+        {
+          "componentIndex": 12,
+          "type": "hole",
+          "name": "B3",
+          "open": true,
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9853617795221706,
+                "im": -1.5491688204834298E-4
+              },
+              {
+                "re": -2.227305511450611,
+                "im": -28544.385707254314
+              }
+            ],
+            [
+              {
+                "re": 1.0775010531873493E-8,
+                "im": -1.0181393901749062E-6
+              },
+              {
+                "re": 0.9853617795221706,
+                "im": -1.5491688204834298E-4
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 10.52946861950848,
+              "im": 0.36394382585358853
+            },
+            "u": {
+              "re": 6.536490572273626E-7,
+              "im": -1.3872573140018769E-5
+            },
+            "Z": {
+              "re": 9507.37386591955,
+              "im": 758565.4101319861
+            }
+          }
+        },
+        {
+          "componentIndex": 11,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9012746838020976,
+                "im": 0.0016715467577893004
+              },
+              {
+                "re": 12202.723570464486,
+                "im": 1520740.2001520153
+              }
+            ],
+            [
+              {
+                "re": 9.928443236955535E-10,
+                "im": 1.2373123550636793E-7
+              },
+              {
+                "re": 0.9007818305728865,
+                "im": 0.001679862330866985
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 30.593891103862546,
+              "im": 1.1703610785785183
+            },
+            "u": {
+              "re": 5.775221112942505E-7,
+              "im": -1.1191878286314563E-5
+            },
+            "Z": {
+              "re": 36388.63780423033,
+              "im": 2731701.960904566
+            }
+          }
+        },
+        {
+          "componentIndex": 10,
+          "type": "hole",
+          "name": "B2",
+          "open": true,
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9818331881043526,
+                "im": -2.0844048574579139E-4
+              },
+              {
+                "re": -3.430592967029002,
+                "im": -32617.766038154292
+              }
+            ],
+            [
+              {
+                "re": 1.266470155903347E-8,
+                "im": -1.1038030837160363E-6
+              },
+              {
+                "re": 0.9818331881043526,
+                "im": -2.0844048574579139E-4
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 29.67328554094067,
+              "im": 1.1239232571623325
+            },
+            "u": {
+              "re": 2.244008203142567E-6,
+              "im": -4.4743486987257095E-5
+            },
+            "Z": {
+              "re": 8120.940255816352,
+              "im": 662779.413970018
+            }
+          }
+        },
+        {
+          "componentIndex": 9,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.954774400437959,
+                "im": 7.705034041071675E-4
+              },
+              {
+                "re": 8626.276856891585,
+                "im": 1036766.0954351841
+              }
+            ],
+            [
+              {
+                "re": 7.107009527372477E-10,
+                "im": 8.541699323427913E-8
+              },
+              {
+                "re": 0.954622666244508,
+                "im": 7.730844788001815E-4
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 74.73831516064334,
+              "im": 3.0364984381176194
+            },
+            "u": {
+              "re": 2.101858276327658E-6,
+              "im": -4.017601043332063E-5
+            },
+            "Z": {
+              "re": 21683.232027147576,
+              "im": 1859137.8107071053
+            }
+          }
+        },
+        {
+          "componentIndex": 8,
+          "type": "hole",
+          "name": "B1",
+          "open": true,
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9952951979440783,
+                "im": -3.38784174686415E-5
+              },
+              {
+                "re": -0.23006990628665802,
+                "im": -13550.142347414103
+              }
+            ],
+            [
+              {
+                "re": 4.988688823776482E-9,
+                "im": -6.927948584429033E-7
+              },
+              {
+                "re": 0.9952951979440783,
+                "im": -3.38784174686415E-5
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 73.84239790968411,
+              "im": 2.9912090626338705
+            },
+            "u": {
+              "re": 4.56712505268183E-6,
+              "im": -9.17502337906247E-5
+            },
+            "Z": {
+              "re": 7442.066868973992,
+              "im": 804449.2750620657
+            }
+          }
+        },
+        {
+          "componentIndex": 7,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.8717722109420537,
+                "im": 0.0021457339037520575
+              },
+              {
+                "re": 13226.37253945082,
+                "im": 1697594.0473754779
+              }
+            ],
+            [
+              {
+                "re": 1.1045547354494852E-9,
+                "im": 1.4176865803858612E-7
+              },
+              {
+                "re": 0.8710458992197807,
+                "im": 0.0021578319293097405
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 220.18238937394324,
+              "im": 9.305700605006976
+            },
+            "u": {
+              "re": 3.833660407923103E-6,
+              "im": -6.94369681953739E-5
+            },
+            "Z": {
+              "re": 40929.9245911931,
+              "im": 3168708.0190980667
+            }
+          }
+        },
+        {
+          "componentIndex": 6,
+          "type": "hole",
+          "name": "T3",
+          "open": true,
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9955548602320282,
+                "im": -3.155829799685037E-5
+              },
+              {
+                "re": -0.20537487686522957,
+                "im": -12986.658334326721
+              }
+            ],
+            [
+              {
+                "re": 4.849308677183303E-9,
+                "im": -6.83048713535486E-7
+              },
+              {
+                "re": 0.9955548602320282,
+                "im": -3.155829799685037E-5
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 218.30218658174047,
+              "im": 9.207614706442559
+            },
+            "u": {
+              "re": 1.1238407137203062E-5,
+              "im": -2.194786037408291E-4
+            },
+            "Z": {
+              "re": 8954.862739483224,
+              "im": 994181.4120800555
+            }
+          }
+        },
+        {
+          "componentIndex": 5,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.939994057466059,
+                "im": 0.0010153242864143403
+              },
+              {
+                "re": 9653.507196404771,
+                "im": 1177497.7216762803
+              }
+            ],
+            [
+              {
+                "re": 8.093928571265555E-10,
+                "im": 9.872662834199E-8
+              },
+              {
+                "re": 0.9401745195178648,
+                "im": 0.001012277079510889
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 463.737455309544,
+              "im": 19.99121113796498
+            },
+            "u": {
+              "re": 1.00558926658511E-5,
+              "im": -1.847771230160568E-4
+            },
+            "Z": {
+              "re": 28308.139057999353,
+              "im": 2508171.921592986
+            }
+          }
+        },
+        {
+          "componentIndex": 4,
+          "type": "hole",
+          "name": "T2",
+          "open": true,
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9955817611954813,
+                "im": -3.1216106311165174E-5
+              },
+              {
+                "re": -0.20289653711159883,
+                "im": -12970.76018493722
+              }
+            ],
+            [
+              {
+                "re": 4.802670893757017E-9,
+                "im": -6.797563634815221E-7
+              },
+              {
+                "re": 0.9955817611954813,
+                "im": -3.1216106311165174E-5
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 459.29247474654903,
+              "im": 19.75801403388466
+            },
+            "u": {
+              "re": 2.582202667203929E-5,
+              "im": -4.990935224903016E-4
+            },
+            "Z": {
+              "re": 8002.709555269403,
+              "im": 919839.2843815865
+            }
+          }
+        },
+        {
+          "componentIndex": 3,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9161649696571542,
+                "im": 0.00141614350121568
+              },
+              {
+                "re": 11225.775547761152,
+                "im": 1389915.1414781997
+              }
+            ],
+            [
+              {
+                "re": 9.319461359147446E-10,
+                "im": 1.1538855043838144E-7
+              },
+              {
+                "re": 0.9164639497796797,
+                "im": 0.0014111078131023018
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 1114.7472122053296,
+              "im": 49.03973837541289
+            },
+            "u": {
+              "re": 2.25174185724118E-5,
+              "im": -4.0434927697423475E-4
+            },
+            "Z": {
+              "re": 32145.574029386364,
+              "im": 2755101.6912802476
+            }
+          }
+        },
+        {
+          "componentIndex": 2,
+          "type": "hole",
+          "name": "T1",
+          "open": true,
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9966282507742863,
+                "im": -2.1658028749045067E-5
+              },
+              {
+                "re": -0.11816341566536838,
+                "im": -10893.346604125354
+              }
+            ],
+            [
+              {
+                "re": 3.969673749300215E-9,
+                "im": -6.180038149191715E-7
+              },
+              {
+                "re": 0.9966282507742863,
+                "im": -2.1658028749045067E-5
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 1106.5849067758304,
+              "im": 48.60500318249876
+            },
+            "u": {
+              "re": 5.7164666219550186E-5,
+              "im": -0.0010917097583468811
+            },
+            "Z": {
+              "re": 8530.681666873379,
+              "im": 1013178.8643903151
+            }
+          }
+        },
+        {
+          "componentIndex": 1,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": -0.2203228936571608,
+                "im": 0.015143835102970427
+              },
+              {
+                "re": -11453.752195871379,
+                "im": 3441891.675620154
+              }
+            ],
+            [
+              {
+                "re": -9.238266514538794E-10,
+                "im": 2.776424057900889E-7
+              },
+              {
+                "re": -0.20252919434856687,
+                "im": 0.014944837546986485
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 3512.3499246346164,
+              "im": 215.30790625085967
+            },
+            "u": {
+              "re": -9.779191453696229E-6,
+              "im": 5.291474076014502E-4
+            },
+            "Z": {
+              "re": 284126.30244341894,
+              "im": -6643004.198162508
+            }
+          }
+        },
+        {
+          "componentIndex": 0,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9301171755420051,
+                "im": 0.0012810321089249239
+              },
+              {
+                "re": 12688.822876575217,
+                "im": 1431434.417701335
+              }
+            ],
+            [
+              {
+                "re": 7.698450534563904E-10,
+                "im": 8.683722500258122E-8
+              },
+              {
+                "re": 0.9415043319558202,
+                "im": 0.001072711717700441
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 2509.0572773687263,
+              "im": 197.47700117169163
+            },
+            "u": {
+              "re": -2.57675496256579E-5,
+              "im": 8.033525606665882E-4
+            },
+            "Z": {
+              "re": 145488.66635421707,
+              "im": -3127899.613233272
+            }
+          }
+        }
+      ],
+      "boreStateAtMouthpiece": {
+        "p": {
+          "re": 2509.0572773687263,
+          "im": 197.47700117169163
+        },
+        "u": {
+          "re": -2.57675496256579E-5,
+          "im": 8.033525606665882E-4
+        },
+        "Z": {
+          "re": 145488.66635421707,
+          "im": -3127899.613233272
+        }
+      },
+      "finalStateVector": {
+        "p": {
+          "re": 1633.1921833192912,
+          "im": 190.11972949914968
+        },
+        "u": {
+          "re": -2.9237593449306327E-5,
+          "im": 8.507810312670135E-4
+        },
+        "Z": {
+          "re": 157309.63604730368,
+          "im": -1925044.7275071975
+        }
+      },
+      "Z": {
+        "re": 157309.63604730368,
+        "im": -1925044.7275071975
+      },
+      "identicalToCalculatorCalcZ": true
+    },
+    {
+      "fingeringIndex": 7,
+      "name": "C#",
+      "f": 2000.0,
+      "waveNumber": 36.31130022398296,
+      "termination": {
+        "isOpenEnd": true,
+        "stateVector": {
+          "p": {
+            "re": 0.9999998128963995,
+            "im": 2.110874345309815E-6
+          },
+          "u": {
+            "re": 1.8710360054583426E-7,
+            "im": -2.110874345309815E-6
+          },
+          "Z": {
+            "re": 41662.773287932854,
+            "im": 470044.34925749956
+          }
+        }
+      },
+      "steps": [
+        {
+          "componentIndex": 13,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.11266721838920819,
+                "im": 0.008877133222017443
+              },
+              {
+                "re": 3464.6171941920556,
+                "im": 3519662.1784241316
+              }
+            ],
+            [
+              {
+                "re": 2.7637816098226126E-10,
+                "im": 2.807592184044482E-7
+              },
+              {
+                "re": 0.10564518500763335,
+                "im": 0.008943636032668149
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 7.5428800175145545,
+              "im": 0.6601054641240249
+            },
+            "u": {
+              "re": 3.8921271812246216E-8,
+              "im": 5.9428842222348456E-8
+            },
+            "Z": {
+              "re": 6.594624348118524E7,
+              "im": -8.373322050207241E7
+            }
+          }
+        },
+        {
+          "componentIndex": 12,
+          "type": "hole",
+          "name": "B3",
+          "open": true,
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9855879276342473,
+                "im": -3.0043123649437734E-4
+              },
+              {
+                "re": -8.638853816423115,
+                "im": -57095.274268552326
+              }
+            ],
+            [
+              {
+                "re": 1.0448021205076006E-8,
+                "im": -5.012049993319923E-7
+              },
+              {
+                "re": 0.9855879276342473,
+                "im": -3.0043123649437734E-4
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 7.437762570967719,
+              "im": 0.6461031255495685
+            },
+            "u": {
+              "re": 4.480345189825358E-7,
+              "im": -3.7150717219711157E-6
+            },
+            "Z": {
+              "re": 66563.49950873782,
+              "im": 1994023.367482412
+            }
+          }
+        },
+        {
+          "componentIndex": 11,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.6263790290727176,
+                "im": 0.00425243821072874
+              },
+              {
+                "re": 11979.234151946346,
+                "im": 2735506.1862835684
+              }
+            ],
+            [
+              {
+                "re": 9.7466152351905E-10,
+                "im": 2.2256768782262039E-7
+              },
+              {
+                "re": 0.624533296649639,
+                "im": 0.00427312169697072
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 14.824079772407185,
+              "im": 1.6174315585182413
+            },
+            "u": {
+              "re": 1.5913505098441219E-7,
+              "im": -6.622361339378038E-7
+            },
+            "Z": {
+              "re": 2776380.166114747,
+              "im": 2.171772217803984E7
+            }
+          }
+        },
+        {
+          "componentIndex": 10,
+          "type": "hole",
+          "name": "B2",
+          "open": true,
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9821463497548091,
+                "im": -4.027842642840793E-4
+              },
+              {
+                "re": -13.258353907005448,
+                "im": -65245.84034393475
+              }
+            ],
+            [
+              {
+                "re": 1.2236448407757862E-8,
+                "im": -5.423877978543644E-7
+              },
+              {
+                "re": 0.9821463497548091,
+                "im": -4.027842642840793E-4
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 14.51685704999043,
+              "im": 1.572209475143486
+            },
+            "u": {
+              "re": 1.2146963996808042E-6,
+              "im": -8.671085263871656E-6
+            },
+            "Z": {
+              "re": 52186.85388205672,
+              "im": 1666857.772312543
+            }
+          }
+        },
+        {
+          "componentIndex": 9,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.8240479479575075,
+                "im": 0.002076035113398514
+              },
+              {
+                "re": 10526.13480187054,
+                "im": 1975240.5332093316
+              }
+            ],
+            [
+              {
+                "re": 8.672264049669213E-10,
+                "im": 1.6273594859166467E-7
+              },
+              {
+                "re": 0.8234603490941973,
+                "im": 0.0020829233099719673
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 29.09958743892089,
+              "im": 3.6337580485502476
+            },
+            "u": {
+              "re": 7.750499283720957E-7,
+              "im": -4.773986814797098E-6
+            },
+            "Z": {
+              "re": 222563.1621537398,
+              "im": 6059314.991481562
+            }
+          }
+        },
+        {
+          "componentIndex": 8,
+          "type": "hole",
+          "name": "B1",
+          "open": true,
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9953379961600666,
+                "im": -6.653981611608206E-5
+              },
+              {
+                "re": -0.9037499624844388,
+                "im": -27100.865984172713
+              }
+            ],
+            [
+              {
+                "re": 4.899084163268498E-9,
+                "im": -3.432463525518309E-7
+              },
+              {
+                "re": 0.9953379961600666,
+                "im": -6.653981611608206E-5
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 28.834786962803157,
+              "im": 3.5938809636278277
+            },
+            "u": {
+              "re": 2.160954506625483E-6,
+              "im": -1.4722307204278304E-5
+            },
+            "Z": {
+              "re": 42456.0146905316,
+              "im": 1952346.2625594148
+            }
+          }
+        },
+        {
+          "componentIndex": 7,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.5222176585994193,
+                "im": 0.005280782691837328
+              },
+              {
+                "re": 11180.80859369114,
+                "im": 2953978.7264225455
+              }
+            ],
+            [
+              {
+                "re": 9.33728204490832E-10,
+                "im": 2.466913400440099E-7
+              },
+              {
+                "re": 0.5195487054971784,
+                "im": 0.005309659774739339
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 58.55259993355262,
+              "im": 8.247864688456785
+            },
+            "u": {
+              "re": 3.412361018911224E-7,
+              "im": -5.208337729389261E-7
+            },
+            "Z": {
+              "re": 4.045420202973055E7,
+              "im": 8.591640568027964E7
+            }
+          }
+        },
+        {
+          "componentIndex": 6,
+          "type": "hole",
+          "name": "T3",
+          "open": true,
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9955945598050374,
+                "im": -6.200339586659852E-5
+              },
+              {
+                "re": -0.8070105550432185,
+                "im": -25973.833381875378
+              }
+            ],
+            [
+              {
+                "re": 4.763780442480387E-9,
+                "im": -3.384742004523903E-7
+              },
+              {
+                "re": 0.9955945598050374,
+                "im": -6.200339586659852E-5
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 58.28163302688602,
+              "im": 8.199035964466898
+            },
+            "u": {
+              "re": 3.4103216494740245E-6,
+              "im": -2.029781385912065E-5
+            },
+            "Z": {
+              "re": 76331.92031632361,
+              "im": 2858500.7739842855
+            }
+          }
+        },
+        {
+          "componentIndex": 5,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.7682772032850539,
+                "im": 0.002694013089840884
+              },
+              {
+                "re": 11162.099329910085,
+                "im": 2209274.2896701614
+              }
+            ],
+            [
+              {
+                "re": 9.358800608080268E-10,
+                "im": 1.852353573058837E-7
+              },
+              {
+                "re": 0.7689698036456202,
+                "im": 0.0026860311469354414
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 89.63586635903377,
+              "im": 13.763913627898905
+            },
+            "u": {
+              "re": 1.2127481912241205E-6,
+              "im": -4.7957532751291834E-6
+            },
+            "Z": {
+              "re": 1744887.110159453,
+              "im": 1.8249428744838856E7
+            }
+          }
+        },
+        {
+          "componentIndex": 4,
+          "type": "hole",
+          "name": "T2",
+          "open": true,
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9956209976387397,
+                "im": -6.133724077673565E-5
+              },
+              {
+                "re": -0.7973520864854776,
+                "im": -25942.03042313902
+              }
+            ],
+            [
+              {
+                "re": 4.718438905310077E-9,
+                "im": -3.3685987250428183E-7
+              },
+              {
+                "re": 0.9956209976387397,
+                "im": -6.133724077673565E-5
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 89.11978238472561,
+              "im": 13.666686074336596
+            },
+            "u": {
+              "re": 6.266594954751406E-6,
+              "im": -3.490460937480493E-5
+            },
+            "Z": {
+              "re": 64763.92520410938,
+              "im": 2541610.8269593674
+            }
+          }
+        },
+        {
+          "componentIndex": 3,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.6802027294246211,
+                "im": 0.0036630933681723993
+              },
+              {
+                "re": 11794.635918565577,
+                "im": 2542319.1418321077
+              }
+            ],
+            [
+              {
+                "re": 9.7917237002467E-10,
+                "im": 2.1105932128454445E-7
+              },
+              {
+                "re": 0.6813332963637695,
+                "im": 0.0036503073633837617
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 149.38202563437426,
+              "im": 25.1425684018971
+            },
+            "u": {
+              "re": 1.599834491589544E-6,
+              "im": -4.935854741378623E-6
+            },
+            "Z": {
+              "re": 4267360.762810749,
+              "im": 2.8881513368474256E7
+            }
+          }
+        },
+        {
+          "componentIndex": 2,
+          "type": "hole",
+          "name": "T1",
+          "open": true,
+          "transferMatrix": [
+            [
+              {
+                "re": 0.9966550264256908,
+                "im": -4.263599528723806E-5
+              },
+              {
+                "re": -0.46523299897777914,
+                "im": -21786.98537726233
+              }
+            ],
+            [
+              {
+                "re": 3.907349861526504E-9,
+                "im": -3.0654806916866103E-7
+              },
+              {
+                "re": 0.9966550264256908,
+                "im": -4.263599528723806E-5
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": 148.77588054520785,
+              "im": 25.01724484930975
+            },
+            "u": {
+              "re": 9.885366277131981E-6,
+              "im": -5.06139433637952E-5
+            },
+            "Z": {
+              "re": 76887.87155109824,
+              "im": 2924407.899000689
+            }
+          }
+        },
+        {
+          "componentIndex": 1,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": -0.9240043816710384,
+                "im": -0.008975790536024814
+              },
+              {
+                "re": -70079.81219824818,
+                "im": -1426078.0523007016
+              }
+            ],
+            [
+              {
+                "re": -5.652899067286619E-9,
+                "im": -1.1501985512329111E-7
+              },
+              {
+                "re": -0.9052408848633752,
+                "im": -0.00865449637392098
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": -210.11721434489456,
+              "im": -35.00171323990974
+            },
+            "u": {
+              "re": -7.350211063438573E-6,
+              "im": 2.8478657824241792E-5
+            },
+            "Z": {
+              "re": 633024.6932130213,
+              "im": 7214678.111217505
+            }
+          }
+        },
+        {
+          "componentIndex": 0,
+          "type": "boreSection",
+          "transferMatrix": [
+            [
+              {
+                "re": 0.7309323048558203,
+                "im": 0.0033805012591129955
+              },
+              {
+                "re": 14455.8578993565,
+                "im": 2674208.9735346045
+              }
+            ],
+            [
+              {
+                "re": 8.775777292643251E-10,
+                "im": 1.6225575148791596E-7
+              },
+              {
+                "re": 0.774512890486624,
+                "im": 0.0028376506417447907
+              }
+            ]
+          ],
+          "stateVectorAfter": {
+            "p": {
+              "re": -229.7272723497918,
+              "im": -45.53850139255306
+            },
+            "u": {
+              "re": -2.7881060081960697E-7,
+              "im": -1.2087212980611928E-5
+            },
+            "Z": {
+              "re": 4203656.225730079,
+              "im": -1.8908845967921887E7
+            }
+          }
+        }
+      ],
+      "boreStateAtMouthpiece": {
+        "p": {
+          "re": -229.7272723497918,
+          "im": -45.53850139255306
+        },
+        "u": {
+          "re": -2.7881060081960697E-7,
+          "im": -1.2087212980611928E-5
+        },
+        "Z": {
+          "re": 4203656.225730079,
+          "im": -1.8908845967921887E7
+        }
+      },
+      "finalStateVector": {
+        "p": {
+          "re": -182.2595096771506,
+          "im": -43.617125929364086
+        },
+        "u": {
+          "re": 1.508755813495225E-6,
+          "im": -2.1178283472082826E-5
+        },
+        "Z": {
+          "re": 1439122.6011606217,
+          "im": -8708486.431919772
+        }
+      },
+      "Z": {
+        "re": 1439122.6011606217,
+        "im": -8708486.431919772
+      },
+      "identicalToCalculatorCalcZ": true
+    }
+  ],
+  "results": {
+    "linearV5": {
+      "blowingLevel": 5,
+      "internals": {
+        "BottomFraction": 0.25,
+        "TopFraction": 0.95,
+        "fLow": 587.0298129453874,
+        "fHigh": 2313.090452845369,
+        "slope": 0.011102484865497024,
+        "intercept": 4.328829261779225
+      },
+      "fingerings": [
+        {
+          "index": 0,
+          "name": "D",
+          "frequency": 580.8988754788388,
+          "frequencyMin": 552.7866637441975,
+          "frequencyMax": 587.0298129453874,
+          "predictedFrequency": 580.8988754788388,
+          "cents": -19.061152230136035,
+          "velocityAtPrediction": 10.730850579315648,
+          "nominalVelocityAtTarget": 10.849651697831593
+        },
+        {
+          "index": 1,
+          "name": "E",
+          "frequency": 654.4821794581384,
+          "frequencyMin": 620.9863653436208,
+          "frequencyMax": 663.6626473559163,
+          "predictedFrequency": 654.4821794581384,
+          "cents": -16.474530187669696,
+          "velocityAtPrediction": 11.554209730454419,
+          "nominalVelocityAtTarget": 11.664685111807728
+        },
+        {
+          "index": 2,
+          "name": "F#",
+          "frequency": 727.2492174465186,
+          "frequencyMin": 687.9499210552436,
+          "frequencyMax": 739.7174145065721,
+          "predictedFrequency": 727.2492174465186,
+          "cents": -16.37360857135469,
+          "velocityAtPrediction": 12.362354634851012,
+          "nominalVelocityAtTarget": 12.47982955063252
+        },
+        {
+          "index": 3,
+          "name": "G",
+          "frequency": 775.3396999230893,
+          "frequencyMin": 731.7804858107812,
+          "frequencyMax": 789.8893915054072,
+          "predictedFrequency": 775.3396999230893,
+          "cents": -17.241612581035625,
+          "velocityAtPrediction": 12.89412907432456,
+          "nominalVelocityAtTarget": 13.023185159949945
+        },
+        {
+          "index": 4,
+          "name": "A",
+          "frequency": 877.8907046939454,
+          "frequencyMin": 824.7874741014576,
+          "frequencyMax": 896.952671530284,
+          "predictedFrequency": 877.8907046939454,
+          "cents": -6.101165475224415,
+          "velocityAtPrediction": 14.06036884312438,
+          "nominalVelocityAtTarget": 14.110007403433448
+        },
+        {
+          "index": 5,
+          "name": "B",
+          "frequency": 979.5007695225173,
+          "frequencyMin": 916.2793158321455,
+          "frequencyMax": 1003.4588778022129,
+          "predictedFrequency": 979.5007695225173,
+          "cents": 1.0975366861479843,
+          "velocityAtPrediction": 15.206466915016508,
+          "nominalVelocityAtTarget": 15.196829646916951
+        },
+        {
+          "index": 6,
+          "name": "C-nat",
+          "frequency": 1057.256105326467,
+          "frequencyMin": 991.2609947071002,
+          "frequencyMax": 1084.0876880209028,
+          "predictedFrequency": 1057.256105326467,
+          "cents": 21.677996445063894,
+          "velocityAtPrediction": 16.121544265728314,
+          "nominalVelocityAtTarget": 15.920933709844666
+        },
+        {
+          "index": 7,
+          "name": "C#",
+          "frequency": 1115.5019816331742,
+          "frequencyMin": 1038.2563778042245,
+          "frequencyMax": 1146.1380158759773,
+          "predictedFrequency": 1115.5019816331742,
+          "cents": 22.33987369608969,
+          "velocityAtPrediction": 16.769894377310212,
+          "nominalVelocityAtTarget": 16.554885595664548
+        },
+        {
+          "index": 8,
+          "name": "D",
+          "frequency": 1171.8707707684284,
+          "frequencyMin": 1131.6549554514318,
+          "frequencyMax": 1207.1884432461916,
+          "predictedFrequency": 1171.8707707684284,
+          "cents": -4.174653850404563,
+          "velocityAtPrediction": 17.329080905098426,
+          "nominalVelocityAtTarget": 17.37091823327858
+        },
+        {
+          "index": 9,
+          "name": "E",
+          "frequency": 1297.2354052670464,
+          "frequencyMin": 1266.547402999757,
+          "frequencyMax": 1337.0135610634102,
+          "predictedFrequency": 1297.2354052670464,
+          "cents": -32.083344310751,
+          "velocityAtPrediction": 18.651882334960277,
+          "nominalVelocityAtTarget": 19.000763011533543
+        },
+        {
+          "index": 10,
+          "name": "F#",
+          "frequency": 1439.931687815165,
+          "frequencyMin": 1405.1801372415703,
+          "frequencyMax": 1487.52430938384,
+          "predictedFrequency": 1439.931687815165,
+          "cents": -33.7756760847196,
+          "velocityAtPrediction": 20.232013822402124,
+          "nominalVelocityAtTarget": 20.630607789788506
+        },
+        {
+          "index": 11,
+          "name": "G",
+          "frequency": 1535.3501138558993,
+          "frequencyMin": 1497.0306916932625,
+          "frequencyMax": 1587.213852131296,
+          "predictedFrequency": 1535.3501138558993,
+          "cents": -34.44092970533623,
+          "velocityAtPrediction": 21.289764484955196,
+          "nominalVelocityAtTarget": 21.717541058120666
+        },
+        {
+          "index": 12,
+          "name": "A",
+          "frequency": 1723.1825032267634,
+          "frequencyMin": 1683.9053645018948,
+          "frequencyMax": 1786.841033269659,
+          "predictedFrequency": 1723.1825032267634,
+          "cents": -38.5661015537005,
+          "velocityAtPrediction": 23.365071251013273,
+          "nominalVelocityAtTarget": 23.89140759478498
+        },
+        {
+          "index": 13,
+          "name": "B",
+          "frequency": 1917.424711843768,
+          "frequencyMin": 1878.1238322986792,
+          "frequencyMax": 1994.7058612248002,
+          "predictedFrequency": 1917.424711843768,
+          "cents": -36.07615464163731,
+          "velocityAtPrediction": 25.527735591842596,
+          "nominalVelocityAtTarget": 26.0652741314493
+        },
+        {
+          "index": 14,
+          "name": "C-nat",
+          "frequency": 2001.5210992680013,
+          "frequencyMin": 2005.9973262315632,
+          "frequencyMax": 2091.0791378602753,
+          "predictedFrequency": 2001.5210992680013,
+          "cents": -73.47858797378248,
+          "velocityAtPrediction": 26.37080331383757,
+          "nominalVelocityAtTarget": 27.514148406396664
+        },
+        {
+          "index": 15,
+          "name": "C#",
+          "frequency": 2141.50703432151,
+          "frequencyMin": 2116.6582126601093,
+          "frequencyMax": 2238.5303257431024,
+          "predictedFrequency": 2141.50703432151,
+          "cents": -48.61872361462171,
+          "velocityAtPrediction": 27.98500213113338,
+          "nominalVelocityAtTarget": 28.782052178036423
+        },
+        {
+          "index": 16,
+          "name": "D",
+          "frequency": 2327.718971242496,
+          "frequencyMin": 2313.090452845369,
+          "frequencyMax": 2436.510117620424,
+          "predictedFrequency": 2327.718971242496,
+          "cents": -15.976876379957673,
+          "velocityAtPrediction": 30.132528626642355,
+          "nominalVelocityAtTarget": 30.411896956291386
+        }
+      ]
+    },
+    "simple": {
+      "fingerings": [
+        {
+          "index": 0,
+          "name": "D",
+          "frequency": 587.0298129453874,
+          "frequencyMin": null,
+          "frequencyMax": null,
+          "predictedFrequency": 587.0298129453874,
+          "cents": -0.8850678567584388
+        },
+        {
+          "index": 1,
+          "name": "E",
+          "frequency": 663.6626473559163,
+          "frequencyMin": null,
+          "frequencyMax": null,
+          "predictedFrequency": 663.6626473559163,
+          "cents": 7.640870908128237
+        },
+        {
+          "index": 2,
+          "name": "F#",
+          "frequency": 739.7174145065721,
+          "frequencyMin": null,
+          "frequencyMax": null,
+          "predictedFrequency": 739.7174145065721,
+          "cents": 13.055673043915045
+        },
+        {
+          "index": 3,
+          "name": "G",
+          "frequency": 789.8893915054072,
+          "frequencyMin": null,
+          "frequencyMax": null,
+          "predictedFrequency": 789.8893915054072,
+          "cents": 14.944918005088711
+        },
+        {
+          "index": 4,
+          "name": "A",
+          "frequency": 896.952671530284,
+          "frequencyMin": null,
+          "frequencyMax": null,
+          "predictedFrequency": 896.952671530284,
+          "cents": 31.08746246853538
+        },
+        {
+          "index": 5,
+          "name": "B",
+          "frequency": 1003.4588778022129,
+          "frequencyMin": null,
+          "frequencyMax": null,
+          "predictedFrequency": 1003.4588778022129,
+          "cents": 42.93309419580961
+        },
+        {
+          "index": 6,
+          "name": "C-nat",
+          "frequency": 1084.0876880209028,
+          "frequencyMin": null,
+          "frequencyMax": null,
+          "predictedFrequency": 1084.0876880209028,
+          "cents": 65.06587373212543
+        },
+        {
+          "index": 7,
+          "name": "C#",
+          "frequency": 1146.1380158759773,
+          "frequencyMin": null,
+          "frequencyMax": null,
+          "predictedFrequency": 1146.1380158759773,
+          "cents": 69.24511949806104
+        },
+        {
+          "index": 8,
+          "name": "D",
+          "frequency": 1207.1884432461916,
+          "frequencyMin": null,
+          "frequencyMax": null,
+          "predictedFrequency": 1207.1884432461916,
+          "cents": 47.23024515554833
+        },
+        {
+          "index": 9,
+          "name": "E",
+          "frequency": 1337.0135610634102,
+          "frequencyMin": null,
+          "frequencyMax": null,
+          "predictedFrequency": 1337.0135610634102,
+          "cents": 20.205208194834945
+        },
+        {
+          "index": 10,
+          "name": "F#",
+          "frequency": 1487.52430938384,
+          "frequencyMin": null,
+          "frequencyMax": null,
+          "predictedFrequency": 1487.52430938384,
+          "cents": 22.51977437132379
+        },
+        {
+          "index": 11,
+          "name": "G",
+          "frequency": 1587.213852131296,
+          "frequencyMin": null,
+          "frequencyMax": null,
+          "predictedFrequency": 1587.213852131296,
+          "cents": 23.073682387958705
+        },
+        {
+          "index": 12,
+          "name": "A",
+          "frequency": 1786.841033269659,
+          "frequencyMin": null,
+          "frequencyMax": null,
+          "predictedFrequency": 1786.841033269659,
+          "cents": 24.23683935409386
+        },
+        {
+          "index": 13,
+          "name": "B",
+          "frequency": 1994.7058612248002,
+          "frequencyMin": null,
+          "frequencyMax": null,
+          "predictedFrequency": 1994.7058612248002,
+          "cents": 32.33115534673606
+        },
+        {
+          "index": 14,
+          "name": "C-nat",
+          "frequency": 2091.0791378602753,
+          "frequencyMin": null,
+          "frequencyMax": null,
+          "predictedFrequency": 2091.0791378602753,
+          "cents": 2.3024179626727026
+        },
+        {
+          "index": 15,
+          "name": "C#",
+          "frequency": 2238.5303257431024,
+          "frequencyMin": null,
+          "frequencyMax": null,
+          "predictedFrequency": 2238.5303257431024,
+          "cents": 28.09181238974913
+        },
+        {
+          "index": 16,
+          "name": "D",
+          "frequency": 2436.510117620424,
+          "frequencyMin": null,
+          "frequencyMax": null,
+          "predictedFrequency": 2436.510117620424,
+          "cents": 63.10231141858254
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,868 @@
+// Home-made dictionary, French and English.
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import type { ProjectErrorCode } from '../engine/design/project.ts';
+import type { LostCode, WhistleXmlErrorCode } from '../engine/design/whistleXml.ts';
+import type { RunErrorCode } from '../engine/design/study.ts';
+import type { IssueCode } from '../engine/design/design.ts';
+import type { Temperament } from '../engine/design/targetTuning.ts';
+import type { Caveat, DimensionKey, Origin } from '../engine/design/whistle.ts';
+
+const SOLFEGE: Record<string, string> = { C: 'DO', D: 'RÉ', E: 'MI', F: 'FA', G: 'SOL', A: 'LA', B: 'SI' };
+
+/** "Bb3" -> "SI♭" ; the octave is left to the frequency, French octave numbers vary. */
+function frenchKey(label: string): string {
+  const match = /^([A-G])(#|b)?/.exec(label)!;
+  return `${SOLFEGE[match[1]!]}${match[2] === '#' ? '♯' : match[2] === 'b' ? '♭' : ''}`;
+}
+
+export type Lang = 'fr' | 'en';
+
+/** Published plans offered as starting points. */
+export type PlanId = 'D' | 'C';
+
+export interface Messages {
+  locale: string;
+  title: string;
+  subtitle: string;
+  footerLicence: string;
+  footerSource: string;
+  footerLicenceText: string;
+  reset: string;
+  print: string;
+  dimensions: string;
+  holes: string;
+  hole: string;
+  position: string;
+  diameter: string;
+  labels: Record<DimensionKey, string>;
+  origin: Record<Origin, string>;
+  originMark: Record<Origin, string>;
+  originLegend: string;
+  caveats: Record<Caveat, string>;
+  provisionalWarning: string;
+  outerMismatch: string;
+  tuning: string;
+  planLabel: string;
+  plans: Record<PlanId, string>;
+  keyLabel: string;
+  /** Key from its scientific label ("D4", "Bb3") and its frequency. */
+  keyName: (label: string, frequency: string) => string;
+  temperamentLabel: string;
+  temperaments: Record<Temperament, string>;
+  tuningSource: (key: string, temperament: string) => string;
+  keyChangeNote: string;
+  airNote: (temperature: string, pressure: string, humidity: string, co2: string, level: string) => string;
+  holeToggle: (note: number, hole: number, open: boolean) => string;
+  targetHelp: string;
+  addNote: string;
+  removeNote: string;
+  advancedTitle: string;
+  airHelp: string;
+  airBlown: string;
+  airAmbient: string;
+  temperature: string;
+  pressure: string;
+  humidity: string;
+  co2: string;
+  blowingLevel: string;
+  blowingHelp: string;
+  note: string;
+  fingering: string;
+  fingeringHelp: string;
+  target: string;
+  predicted: string;
+  cents: string;
+  noRange: string;
+  noRangeCount: (n: number) => string;
+  issues: Record<IssueCode, string>;
+  calculationFailed: string;
+  plateTitle: string;
+  plateNote: string;
+  blade: string;
+  windowWidthShort: string;
+  windowLengthShort: string;
+  boreShort: string;
+  outerShort: string;
+  plugToFoot: string;
+  plugAt: string;
+  overviewTitle: string;
+  overviewNote: string;
+  beakNotModelled: string;
+  windwayShort: string;
+  bladeToFoot: string;
+  footLabel: string;
+  mouthTitle: string;
+  mouthNote: string;
+  windowTitle: string;
+  windowNote: string;
+  topView: string;
+  crossSection: string;
+  plugFace: string;
+  plugRecessShort: string;
+  windwayHeightShort: string;
+  bladeAngleNotModelled: string;
+  windwayWidthNotModelled: string;
+  windowHeightNote: (value: string) => string;
+  stepsTitle: string;
+  stepsNote: string;
+  stepCut: string;
+  stepWindow: string;
+  stepPlug: string;
+  stepHoles: string;
+  stepBeakNotModelled: string;
+  plugBodyNotModelled: string;
+  stepsHoleOrder: string;
+  printTemplate: string;
+  templateTitle: string;
+  templateNote: string;
+  templateAssembly: (count: number, overlap: string) => string;
+  templateInstruction: string;
+  templatePage: (n: number, count: number) => string;
+  templateCheck: string;
+  templateWrap: (outer: string, perimeter: string) => string;
+  templateOuterAssumed: string;
+  templateNoFit: string;
+  templateSeam: string;
+  templateAxis: string;
+  templateWindow: string;
+  templateJoinNext: (page: number) => string;
+  templateJoinPrevious: (page: number) => string;
+  templateFromBlade: string;
+  weight: string;
+  weightHelp: string;
+  optimizeTitle: string;
+  optimizeIntro: string;
+  optimizeMode: string;
+  optimizeModes: Record<'size' | 'position' | 'both', string>;
+  boundsTitle: string;
+  boundsHelp: string;
+  boundsHelpJava: string;
+  boundsDefault: string;
+  boundsBad: string;
+  boundMin: string;
+  boundMax: string;
+  boundLength: string;
+  boundGap: (hole: number, last: boolean) => string;
+  boundDiameter: (hole: number) => string;
+  optimizeRun: string;
+  optimizeStop: string;
+  optimizeRunning: (done: string, max: string) => string;
+  optimizeStopped: string;
+  optimizeStopNote: string;
+  optimizeInvalid: string;
+  optimizeFailed: string;
+  engineBlowingLevel: string;
+  engineBounds: string;
+  engineMeasures: string;
+  engineUnexpected: string;
+  optimizeNotConverged: string;
+  optimizeClamp: string;
+  resultTitle: string;
+  normBefore: string;
+  normAfter: string;
+  normHelp: string;
+  evaluationsLabel: string;
+  centsBefore: string;
+  centsAfter: string;
+  predictedAfter: string;
+  optimizeApply: string;
+  optimizeUndo: string;
+  optimizeApplied: string;
+  optimizeStale: string;
+  optimizeRounding: string;
+  boundTouched: (label: string, side: 'min' | 'max', value: string, bound: string) => string;
+  boundTouchedNote: string;
+  calibrateTitle: string;
+  calibrateIntro: string;
+  calibrateMode: string;
+  calibrateModes: Record<'window' | 'beta' | 'both', string>;
+  calibrateModeUses: Record<'window' | 'beta' | 'both', string>;
+  calibrateBounds: (window: string, beta: string) => string;
+  measuresTitle: string;
+  measuresHelp: string;
+  measuredMin: string;
+  measuredMax: string;
+  measuredNone: string;
+  measuredPositive: string;
+  weightInteger: string;
+  exportFailed: string;
+  calibrateFailed: string;
+  calibrateNotConverged: string;
+  calibrateParams: string;
+  paramBefore: string;
+  paramAfter: string;
+  paramWindowHeight: string;
+  paramBeta: string;
+  fminBefore: string;
+  fminAfter: string;
+  fmaxBefore: string;
+  fmaxAfter: string;
+  calibrateApply: string;
+  calibrateApplied: string;
+  calibrateUndo: string;
+  calibrateStale: string;
+  calibrateRounding: string;
+  calibrateOrigin: string;
+  filesTitle: string;
+  filesIntro: string;
+  projectName: string;
+  projectSave: string;
+  projectOpen: string;
+  projectSaved: (file: string) => string;
+  projectOpened: (file: string) => string;
+  projectBoundsIgnored: string;
+  xmlTitle: string;
+  xmlIntro: string;
+  xmlExportInstrument: string;
+  xmlExportTuning: string;
+  xmlImportInstrument: string;
+  xmlImportTuning: string;
+  xmlExported: (file: string) => string;
+  xmlImportedInstrument: (file: string) => string;
+  xmlImportedTuning: (file: string, notes: string) => string;
+  /** Shown when new target notes replace measured limits and the note count differs. */
+  measuresDropped: string;
+  xmlTuningHoles: (tuningHoles: string, holes: string) => string;
+  xmlReplaces: string;
+  lostTitle: string;
+  lostItems: Record<LostCode, string>;
+  taperTitle: string;
+  taperText: string;
+  taperConfirm: string;
+  taperCancel: string;
+  projectErrors: Record<ProjectErrorCode, string>;
+  xmlErrors: Record<WhistleXmlErrorCode, string>;
+  fileReadFailed: string;
+  fileUnknownError: string;
+  errorAt: (path: string) => string;
+}
+
+const fr: Messages = {
+  locale: 'fr-FR',
+  title: 'Planificateur de whistle',
+  subtitle: 'Low whistles en RÉ et en DO, plans publiés par Guido Gonzato (« The Low-Tech Whistle »)',
+  footerLicence: 'Logiciel libre sous licence GNU GPL version 3 ou ultérieure, sans aucune garantie. Calcul porté de WIDesigner.',
+  footerSource: 'Code source',
+  footerLicenceText: 'Texte de la licence',
+  reset: 'Revenir au plan',
+  print: 'Imprimer',
+  dimensions: 'Cotes (mm)',
+  holes: 'Trous, mesurés depuis le biseau',
+  hole: 'Trou',
+  position: 'Position',
+  diameter: 'Diamètre',
+  labels: {
+    innerDiameter: 'Diamètre intérieur',
+    length: 'Longueur biseau-pied',
+    wallThickness: 'Épaisseur de paroi',
+    outerDiameter: 'Diamètre extérieur',
+    windowLength: 'Longueur de fenêtre',
+    windowWidth: 'Largeur de fenêtre',
+    windowHeight: 'Hauteur de fenêtre',
+    windwayHeight: "Hauteur du canal d'air",
+    windwayLength: "Longueur du canal d'air",
+    plugRecess: 'Retrait du bouchon derrière la fenêtre',
+    beta: 'Beta (sans unité)',
+  },
+  origin: { plan: 'plan publié', hypothese: 'hypothèse', saisie: 'saisie', calcul: 'calcul' },
+  originMark: { plan: 'P', hypothese: 'H', saisie: 'S', calcul: 'C' },
+  originLegend: 'P plan publié · H hypothèse · S saisie · C calcul',
+  caveats: {
+    windowLengthReading: 'Interprétation : « 8 x 12 à 14 » lu comme longueur 8.',
+    windowWidthReading: 'Interprétation : « 12 à 14 » lu comme largeur, borne basse.',
+  },
+  provisionalWarning: 'Les hypothèses sont provisoires : ni mesurées ni sourcées. L’accord prédit en dépend.',
+  outerMismatch: 'Diamètre extérieur différent de diamètre intérieur + 2 × paroi.',
+  tuning: 'Accord visé et accord prédit',
+  planLabel: 'Plan',
+  plans: { D: 'RÉ grave (Gonzato, p. 14)', C: 'DO grave (Gonzato, p. 15)' },
+  keyLabel: 'Tonalité (note la plus grave)',
+  keyName: (label, f) => `${frenchKey(label)} · ${f} Hz`,
+  temperamentLabel: 'Tempérament',
+  temperaments: { just: 'juste', equal: 'égal' },
+  tuningSource: (key, temp) =>
+    `Accord visé : gamme diatonique sur ${key}, tempérament ${temp}, doigtés de whistle à 6 trous. Rapports et doigtés de WIDesigner (GPL 3 ou ultérieure), diapason LA 440 Hz.`,
+  keyChangeNote: 'Changer la tonalité ou le tempérament remplace l’accord visé, modifications comprises.',
+  airNote: (t, p, h, c, level) =>
+    `Air : ${t} °C, ${p} kPa, humidité ${h} %, CO2 ${c} ppm. Niveau de souffle ${level}. Réglables dans les réglages avancés.`,
+  holeToggle: (note, hole, open) => `Note ${note}, trou ${hole} : ${open ? 'ouvert' : 'fermé'}`,
+  targetHelp: 'Cliquer un trou pour l’ouvrir ou le fermer. Cible vide : note sans fréquence visée, sans écart calculé.',
+  addNote: 'Ajouter une note',
+  removeNote: 'Supprimer la note',
+  advancedTitle: 'Réglages avancés : air et souffle',
+  airHelp:
+    'L’air dans le tube fixe la vitesse du son, donc toutes les notes. Défaut : air soufflé, valeurs du modèle de whistle et des tests de WIDesigner. Air ambiant : valeurs par défaut des préférences de WIDesigner. Sur l’exemple SamplePVC, l’air ambiant baisse l’accord prédit d’environ 11 cents.',
+  airBlown: 'Air soufflé (défaut)',
+  airAmbient: 'Air ambiant',
+  temperature: 'Température (°C)',
+  pressure: 'Pression (kPa)',
+  humidity: 'Humidité relative (%)',
+  co2: 'CO2 (ppm)',
+  blowingLevel: 'Niveau de souffle (0 à 10)',
+  blowingHelp:
+    'Le niveau de souffle place chaque note dans sa plage jouable (modèle LinearV de WIDesigner). Défaut de WIDesigner : 5.',
+  note: 'Note',
+  fingering: 'Doigté',
+  fingeringHelp: '● fermé, ○ ouvert, du biseau vers le pied.',
+  target: 'Cible (Hz)',
+  predicted: 'Prédite (Hz)',
+  cents: 'Cents',
+  noRange: 'sans plage de jeu',
+  noRangeCount: (n) => `Notes sans plage de jeu : ${n}.`,
+  issues: {
+    notPositive: 'Une cote est vide, nulle ou négative.',
+    boreOrder: 'La longueur et le bouchon ne forment pas un tube valide.',
+    holeOrder: 'Les trous doivent être dans l’ordre depuis le biseau.',
+    holeOutside: 'Un trou est hors du tube.',
+    fingeringLength: 'Les doigtés ne correspondent pas au nombre de trous.',
+    targetFrequency: 'Une fréquence visée est nulle ou négative.',
+    air: 'Un paramètre de l’air est hors limites (pression positive, humidité de 0 à 100 %).',
+  },
+  calculationFailed: 'Le calcul a échoué pour ces cotes.',
+  plateTitle: 'Planche : corps et trous',
+  plateNote: 'Tube vu de dessus. Cotes en mm. Schéma, pas un gabarit 1:1.',
+  blade: 'biseau',
+  windowWidthShort: 'larg.',
+  windowLengthShort: 'long.',
+  boreShort: 'int.',
+  outerShort: 'ext.',
+  plugToFoot: 'Total bouchon-pied',
+  plugAt: 'Bouchon à',
+  overviewTitle: "Planche : vue d'ensemble",
+  overviewNote: 'Whistle entier, bec en haut. Cotes principales en mm. Schéma, pas un gabarit 1:1.',
+  beakNotModelled: 'bec : non modélisé',
+  windwayShort: "canal d'air",
+  bladeToFoot: 'Biseau-pied',
+  footLabel: 'pied',
+  mouthTitle: 'Planche : bec en coupe',
+  mouthNote:
+    "Coupe longitudinale, amont à gauche, origine 0 au biseau. Le bec (bouchon compris) n'est pas modélisé ; la position verticale du canal dans le tube n'est pas dans le modèle. Schéma, pas un gabarit 1:1.",
+  windowTitle: "Planche : fenêtre et canal d'air",
+  windowNote: "Fenêtre vue de dessus, canal d'air en coupe transversale. Cotes en mm. Schéma, pas un gabarit 1:1.",
+  topView: 'Vue de dessus',
+  crossSection: "Coupe transversale du canal d'air",
+  plugFace: 'face du bouchon',
+  plugRecessShort: 'retrait',
+  windwayHeightShort: 'haut.',
+  bladeAngleNotModelled: 'angle du biseau : non modélisé',
+  windwayWidthNotModelled: 'largeur : non modélisée',
+  windowHeightNote: (v) => `Hauteur de fenêtre ${v} : paramètre de calcul, non dessiné.`,
+  stepsTitle: 'Planche : découpes et perçage par étape',
+  stepsNote:
+    "Quatre étapes dans l'ordre de fabrication. Toutes les cotes sont mesurées depuis le biseau (0), en mm. Les étapes 2 et 3 sont agrandies. Schéma, pas un gabarit 1:1.",
+  stepCut: 'Couper le tube à longueur',
+  stepWindow: 'Découper la fenêtre',
+  stepPlug: 'Placer le bouchon',
+  stepHoles: 'Percer les trous',
+  stepBeakNotModelled: 'extrémité amont du tube et bec : non modélisés',
+  plugBodyNotModelled: 'longueur du bouchon : non modélisée',
+  stepsHoleOrder:
+    "Trous dans l'ordre du tube, du biseau vers le pied : c'est l'ordre des cotes mesurées depuis le biseau. Le modèle ne fixe pas d'ordre de perçage.",
+  printTemplate: 'Imprimer le gabarit',
+  templateTitle: 'Gabarit 1:1 pour impression A4',
+  templateNote:
+    "Aperçu réduit à l'écran. À l'impression, chaque page est à l'échelle réelle : 1 mm sur le papier est 1 mm sur le tube. Rien n'est réduit.",
+  templateAssembly: (count, overlap) =>
+    `${count} pages A4 à raccorder sur les repères. Chevauchement ${overlap} mm (zone grisée), même portion du tube sur les deux pages.`,
+  templateInstruction:
+    'Imprimer à 100 % (échelle réelle), sans « ajuster à la page ». Vérifier la règle de 100 mm avant de découper.',
+  templatePage: (n, count) => `Page ${n} sur ${count}`,
+  templateCheck: 'vérifier : 100 mm',
+  templateWrap: (outer, perimeter) => `Largeur de bande = π × Ø ext. ${outer} = ${perimeter}`,
+  templateOuterAssumed:
+    "Le Ø extérieur est une hypothèse, pas une mesure : mesurer le tube et le saisir avant de percer. L'épaisseur du papier n'est pas prise en compte.",
+  templateNoFit: 'La bande est trop large pour une page A4 : gabarit inutilisable pour ce diamètre.',
+  templateSeam: 'jonction du papier',
+  templateAxis: 'axe des trous',
+  templateWindow: 'fenêtre',
+  templateJoinNext: (page) => `raccord page ${page}`,
+  templateJoinPrevious: (page) => `raccord page ${page}`,
+  templateFromBlade: 'cotes depuis le biseau (0), en mm',
+  weight: 'Poids',
+  weightHelp: 'Poids : importance de la note dans l’optimisation. Vide = 1 (défaut de WIDesigner), 0 ou négatif = note ignorée.',
+  optimizeTitle: 'Optimisation des trous',
+  optimizeIntro:
+    'Cherche les cotes des trous qui rapprochent l’accord prédit de l’accord visé (optimiseur de WIDesigner, bornes en mm).',
+  optimizeMode: 'Que faire varier',
+  optimizeModes: {
+    size: 'Taille des trous',
+    position: 'Position des trous et longueur',
+    both: 'Taille et position',
+  },
+  boundsTitle: 'Bornes (mm)',
+  boundsHelp: 'Bornes pré-remplies : profil « low whistle » du projet (décision A3), plus larges que celles de WIDesigner. Modifiables.',
+  boundsHelpJava: 'Bornes pré-remplies : profil « java » du projet ouvert (celui de WIDesigner). Modifiables.',
+  boundsDefault: 'Bornes par défaut',
+  boundsBad: 'Chaque borne basse doit être inférieure à la borne haute.',
+  boundMin: 'Min',
+  boundMax: 'Max',
+  boundLength: 'Longueur biseau-pied',
+  boundGap: (hole, last) => (last ? `Trou ${hole} → pied` : `Trou ${hole} → trou ${hole + 1}`),
+  boundDiameter: (hole) => `Diamètre du trou ${hole}`,
+  optimizeRun: 'Lancer',
+  optimizeStop: 'Arrêter',
+  optimizeRunning: (done, max) => `Évaluations : ${done} (limite ${max})`,
+  optimizeStopped: 'Calcul arrêté : aucun résultat, cotes inchangées.',
+  optimizeStopNote: 'Arrêter interrompt le calcul et perd tout résultat partiel (valeur provisoire, décision E1).',
+  optimizeInvalid: 'Corrigez d’abord les cotes ou l’accord : le calcul est impossible.',
+  optimizeFailed: 'L’optimisation a échoué.',
+  engineBlowingLevel: 'Le niveau de souffle doit être un entier de 0 à 10.',
+  engineBounds: 'Les bornes ne conviennent pas : bon nombre de valeurs, minimum inférieur au maximum.',
+  engineMeasures: 'Le nombre de mesures ne correspond pas au nombre de notes.',
+  engineUnexpected: 'Erreur inattendue du calcul (message d’origine, en anglais) :',
+  optimizeNotConverged: 'L’optimiseur n’a pas abouti : cotes inchangées.',
+  optimizeClamp: 'Une cote hors des bornes est ramenée dans les bornes avant le calcul : l’écart « avant » est celui de ce point.',
+  resultTitle: 'Résultat',
+  normBefore: 'Écart avant',
+  normAfter: 'Écart après',
+  normHelp: 'Somme pondérée des carrés des écarts, en cents².',
+  evaluationsLabel: 'Évaluations',
+  centsBefore: 'Avant (cents)',
+  centsAfter: 'Après (cents)',
+  predictedAfter: 'Prédite après (Hz)',
+  optimizeApply: 'Appliquer',
+  optimizeUndo: 'Revenir aux cotes d’avant',
+  optimizeApplied: 'Cotes appliquées (origine « calcul »).',
+  optimizeStale: 'Les cotes ou l’accord ont changé depuis ce calcul : relancez-le.',
+  optimizeRounding: 'Les cotes appliquées sont arrondies à 0,01 mm.',
+  boundTouched: (label, side, value, bound) =>
+    `${label} : ${value} mm, à la borne ${side === 'max' ? 'haute' : 'basse'} (${bound} mm).`,
+  boundTouchedNote:
+    'Une valeur à la borne (à 0,01 mm près) peut venir d’un modèle ou de bornes à revoir (valeur provisoire, décision E4).',
+  calibrateTitle: 'Calibration depuis des mesures',
+  calibrateIntro:
+    'Ajuste la hauteur de fenêtre et/ou beta pour que les limites de jeu prédites approchent celles que vous avez mesurées sur le sifflet réel.',
+  calibrateMode: 'Que calibrer',
+  calibrateModes: { window: 'Hauteur de fenêtre', beta: 'Beta', both: 'Les deux (combiné)' },
+  calibrateModeUses: {
+    window: 'Utilise la fréquence maximale mesurée de chaque note.',
+    beta: 'Utilise la fréquence minimale mesurée de chaque note.',
+    both: 'Utilise les fréquences minimale et maximale mesurées.',
+  },
+  calibrateBounds: (window, beta) => `Bornes du moteur : hauteur de fenêtre ${window} mm, beta ${beta}.`,
+  measuresTitle: 'Fréquences mesurées',
+  measuresHelp:
+    'En Hz, par note. Champ vide : en mode « hauteur de fenêtre » ou « beta », la note est ignorée ; en mode combiné, une note sans aucune mesure est comparée à sa fréquence cible. Les colonnes inutilisées par le choix ci-dessus sont grisées. Les mesures sont enregistrées dans le projet ; un accord XML importé avec fmin et fmax les remplit.',
+  measuredMin: 'Min. mesurée (Hz)',
+  measuredMax: 'Max. mesurée (Hz)',
+  measuredPositive: 'Une fréquence mesurée doit être strictement positive (en Hz).',
+  weightInteger: 'Le poids doit être un entier : la valeur saisie a été arrondie.',
+  exportFailed: 'L’export ou l’enregistrement a échoué : les données ne peuvent pas être écrites.',
+  measuredNone: 'Saisissez au moins une fréquence mesurée utile au choix ci-dessus.',
+  calibrateFailed: 'La calibration a échoué.',
+  calibrateNotConverged: 'Le calibrateur n’a pas abouti : valeurs inchangées.',
+  calibrateParams: 'Valeurs calibrées',
+  paramBefore: 'Avant',
+  paramAfter: 'Après',
+  paramWindowHeight: 'Hauteur de fenêtre (mm)',
+  paramBeta: 'Beta (sans unité)',
+  fminBefore: 'Min. avant (Hz)',
+  fminAfter: 'Min. après (Hz)',
+  fmaxBefore: 'Max. avant (Hz)',
+  fmaxAfter: 'Max. après (Hz)',
+  calibrateApply: 'Appliquer',
+  calibrateApplied: 'Valeurs appliquées (origine « calcul »).',
+  calibrateUndo: 'Revenir aux valeurs d’avant',
+  calibrateStale: 'Les cotes, l’accord, l’air ou les mesures ont changé depuis ce calcul : relancez-le.',
+  calibrateRounding: 'Appliqué : hauteur de fenêtre arrondie à 0,01 mm, beta à 0,001 (choix de l’interface).',
+  calibrateOrigin:
+    'Le moteur n’a pas d’origine « mesure » : les valeurs calibrées sont marquées « calcul » (elles sont déduites de vos mesures).',
+  filesTitle: 'Fichiers',
+  filesIntro:
+    'Le projet JSON garde tout : cotes et origines, tonalité, tempérament, accord et poids, air, souffle, mode et bornes d’optimisation. Le XML est celui de WIDesigner.',
+  projectName: 'Nom du projet',
+  projectSave: 'Enregistrer le projet (JSON)',
+  projectOpen: 'Ouvrir un projet (JSON)',
+  projectSaved: (file) => `Projet enregistré : ${file}.`,
+  projectOpened: (file) => `Projet ouvert : ${file}.`,
+  projectBoundsIgnored: 'Les bornes du fichier ne correspondent pas au mode ou au nombre de trous : bornes par défaut remises.',
+  xmlTitle: 'XML WIDesigner',
+  xmlIntro:
+    'L’export écrit deux fichiers (instrument et accord). Le modèle n’a pas d’alésage conique, de nom de trou ni de fippleFactor : ces champs ne sont pas réécrits.',
+  xmlExportInstrument: 'Exporter l’instrument (XML)',
+  xmlExportTuning: 'Exporter l’accord (XML)',
+  xmlImportInstrument: 'Importer un instrument (XML)',
+  xmlImportTuning: 'Importer un accord (XML)',
+  xmlExported: (file) => `Fichier écrit : ${file}.`,
+  xmlImportedInstrument: (file) => `Instrument importé : ${file}. Les cotes importées sont marquées « saisie ».`,
+  xmlImportedTuning: (file, notes) => `Accord importé : ${file} (${notes} notes).`,
+  measuresDropped: 'Le nombre de notes a changé : les fréquences mesurées de la calibration ont été effacées.',
+  xmlTuningHoles: (a, b) =>
+    `L’accord importé a ${a} trous, l’instrument en a ${b} : le calcul signale l’écart tant qu’ils diffèrent.`,
+  xmlReplaces: 'L’import remplace les cotes ou l’accord en cours.',
+  lostTitle: 'Champs du fichier que le modèle ne garde pas (perdus à l’import) :',
+  lostItems: {
+    fippleFactor: 'fippleFactor (facteur du biseau)',
+    holeName: 'nom des trous',
+    holeInnerCurvatureRadius: 'rayon de courbure intérieur des trous',
+    borePointName: 'nom des points d’alésage',
+    intermediateBorePoints: 'points d’alésage intermédiaires',
+    boreTaper: 'conicité de l’alésage (le diamètre du pied est gardé partout)',
+    openEnd: 'indication d’extrémité ouverte des doigtés',
+  },
+  taperTitle: 'Alésage non cylindrique',
+  taperText:
+    'Ce fichier a un alésage dont le diamètre change (tête conique). Le modèle n’a qu’un diamètre. Simplifier garde le diamètre du pied pour tout l’alésage : le calcul acoustique CHANGE, les notes prédites ne seront pas celles de WIDesigner pour cet instrument.',
+  taperConfirm: 'Simplifier et importer',
+  taperCancel: 'Annuler',
+  projectErrors: {
+    notJson: 'Ce fichier n’est pas du JSON.',
+    notProject: 'Ce fichier n’est pas un projet de ce planificateur.',
+    versionMissing: 'Le fichier n’indique pas sa version.',
+    versionUnsupported: 'Version de projet non prise en charge',
+    fieldMissing: 'Champ manquant',
+    fieldType: 'Type de champ incorrect',
+    fieldValue: 'Valeur non permise',
+  },
+  xmlErrors: {
+    xml: 'Ce fichier n’est pas un XML WIDesigner valide',
+    noMouthpiece: 'L’instrument n’a pas d’embouchure (mouthpiece).',
+    missingField: 'Élément manquant dans l’instrument',
+    mouthpiecePosition: 'L’embouchure doit être à la position 0.',
+    noHoles: 'L’instrument n’a aucun trou : l’épaisseur de paroi vient de la hauteur des trous.',
+    holeHeights: 'Les trous ont des hauteurs différentes : le modèle n’a qu’une épaisseur de paroi.',
+    boreStart: 'Le premier point d’alésage est dans la fenêtre.',
+    boreNotCylindrical: 'L’alésage n’est pas cylindrique.',
+    noteName: 'Une note de l’accord n’a pas de nom.',
+    noNotes: 'L’accord ne contient aucune note.',
+    fingeringLength: 'Un doigté n’a pas autant d’entrées que de trous',
+  },
+  fileReadFailed: 'Lecture du fichier impossible.',
+  fileUnknownError: 'Erreur inattendue : le fichier n’a pas été chargé.',
+  errorAt: (path) => `(à : ${path})`,
+};
+
+
+const en: Messages = {
+  locale: 'en-GB',
+  title: 'Whistle planner',
+  subtitle: 'Low D and low C whistles, plans published by Guido Gonzato (“The Low-Tech Whistle”)',
+  footerLicence: 'Free software under the GNU GPL version 3 or later, with no warranty. Calculation ported from WIDesigner.',
+  footerSource: 'Source code',
+  footerLicenceText: 'Licence text',
+  reset: 'Back to the plan',
+  print: 'Print',
+  dimensions: 'Dimensions (mm)',
+  holes: 'Holes, measured from the blade',
+  hole: 'Hole',
+  position: 'Position',
+  diameter: 'Diameter',
+  labels: {
+    innerDiameter: 'Inner diameter',
+    length: 'Blade-to-foot length',
+    wallThickness: 'Wall thickness',
+    outerDiameter: 'Outer diameter',
+    windowLength: 'Window length',
+    windowWidth: 'Window width',
+    windowHeight: 'Window height',
+    windwayHeight: 'Windway height',
+    windwayLength: 'Windway length',
+    plugRecess: 'Plug set back behind the window',
+    beta: 'Beta (no unit)',
+  },
+  origin: { plan: 'published plan', hypothese: 'assumption', saisie: 'input', calcul: 'computed' },
+  originMark: { plan: 'P', hypothese: 'A', saisie: 'I', calcul: 'C' },
+  originLegend: 'P published plan · A assumption · I input · C computed',
+  caveats: {
+    windowLengthReading: 'Interpretation: “8 x 12 to 14” read as length 8.',
+    windowWidthReading: 'Interpretation: “12 to 14” read as width, lower bound.',
+  },
+  provisionalWarning: 'Assumptions are provisional: neither measured nor sourced. The predicted tuning depends on them.',
+  outerMismatch: 'Outer diameter differs from inner diameter + 2 × wall.',
+  tuning: 'Target and predicted tuning',
+  planLabel: 'Plan',
+  plans: { D: 'Low D (Gonzato, p. 14)', C: 'Low C (Gonzato, p. 15)' },
+  keyLabel: 'Key (lowest note)',
+  keyName: (label, f) => `${label} · ${f} Hz`,
+  temperamentLabel: 'Temperament',
+  temperaments: { just: 'just', equal: 'equal' },
+  tuningSource: (key, temp) =>
+    `Target: diatonic scale on ${key}, ${temp} temperament, 6-hole whistle fingerings. Ratios and fingerings from WIDesigner (GPL 3 or later), A = 440 Hz.`,
+  keyChangeNote: 'Changing the key or the temperament replaces the target tuning, edits included.',
+  airNote: (t, p, h, c, level) =>
+    `Air: ${t} °C, ${p} kPa, humidity ${h} %, CO2 ${c} ppm. Blowing level ${level}. Adjustable in the advanced settings.`,
+  holeToggle: (note, hole, open) => `Note ${note}, hole ${hole}: ${open ? 'open' : 'closed'}`,
+  targetHelp: 'Click a hole to open or close it. Empty target: a note with no target frequency, no deviation computed.',
+  addNote: 'Add a note',
+  removeNote: 'Remove the note',
+  advancedTitle: 'Advanced settings: air and blowing',
+  airHelp:
+    'The air in the tube sets the speed of sound, hence every note. Default: blown air, values of the WIDesigner whistle model and tests. Room air: WIDesigner preference defaults. On the SamplePVC example, room air lowers the predicted tuning by about 11 cents.',
+  airBlown: 'Blown air (default)',
+  airAmbient: 'Room air',
+  temperature: 'Temperature (°C)',
+  pressure: 'Pressure (kPa)',
+  humidity: 'Relative humidity (%)',
+  co2: 'CO2 (ppm)',
+  blowingLevel: 'Blowing level (0 to 10)',
+  blowingHelp: 'The blowing level places each note in its playing range (WIDesigner LinearV model). WIDesigner default: 5.',
+  note: 'Note',
+  fingering: 'Fingering',
+  fingeringHelp: '● closed, ○ open, from blade to foot.',
+  target: 'Target (Hz)',
+  predicted: 'Predicted (Hz)',
+  cents: 'Cents',
+  noRange: 'no playing range',
+  noRangeCount: (n) => `Notes without a playing range: ${n}.`,
+  issues: {
+    notPositive: 'A dimension is empty, zero or negative.',
+    boreOrder: 'Length and plug do not make a valid tube.',
+    holeOrder: 'Holes must be in order from the blade.',
+    holeOutside: 'A hole is outside the tube.',
+    fingeringLength: 'Fingerings do not match the number of holes.',
+    targetFrequency: 'A target frequency is zero or negative.',
+    air: 'An air parameter is out of range (positive pressure, humidity from 0 to 100 %).',
+  },
+  calculationFailed: 'The calculation failed for these dimensions.',
+  plateTitle: 'Plate: body and holes',
+  plateNote: 'Tube seen from above. Dimensions in mm. A diagram, not a 1:1 template.',
+  blade: 'blade',
+  windowWidthShort: 'width',
+  windowLengthShort: 'length',
+  boreShort: 'bore',
+  outerShort: 'outer',
+  plugToFoot: 'Plug-to-foot total',
+  plugAt: 'Plug at',
+  overviewTitle: 'Plate: overview',
+  overviewNote: 'Whole whistle, beak at the top. Main dimensions in mm. A diagram, not a 1:1 template.',
+  beakNotModelled: 'beak: not modelled',
+  windwayShort: 'windway',
+  bladeToFoot: 'Blade to foot',
+  footLabel: 'foot',
+  mouthTitle: 'Plate: beak in section',
+  mouthNote:
+    'Longitudinal section, upstream on the left, origin 0 at the blade. The beak (plug included) is not modelled; the vertical position of the windway in the tube is not in the model. A diagram, not a 1:1 template.',
+  windowTitle: 'Plate: window and windway',
+  windowNote: 'Window seen from above, windway in cross-section. Dimensions in mm. A diagram, not a 1:1 template.',
+  topView: 'Top view',
+  crossSection: 'Windway cross-section',
+  plugFace: 'plug face',
+  plugRecessShort: 'set-back',
+  windwayHeightShort: 'height',
+  bladeAngleNotModelled: 'blade angle: not modelled',
+  windwayWidthNotModelled: 'width: not modelled',
+  windowHeightNote: (v) => `Window height ${v}: a calculation parameter, not drawn.`,
+  stepsTitle: 'Plate: cuts and drilling by step',
+  stepsNote:
+    'Four steps in making order. All dimensions are measured from the blade (0), in mm. Steps 2 and 3 are enlarged. A diagram, not a 1:1 template.',
+  stepCut: 'Cut the tube to length',
+  stepWindow: 'Cut the window',
+  stepPlug: 'Place the plug',
+  stepHoles: 'Drill the holes',
+  stepBeakNotModelled: 'upstream end of the tube and beak: not modelled',
+  plugBodyNotModelled: 'plug length: not modelled',
+  stepsHoleOrder:
+    'Holes in tube order, from the blade to the foot: the order of the dimensions measured from the blade. The model does not set a drilling order.',
+  printTemplate: 'Print the template',
+  templateTitle: '1:1 template for A4 printing',
+  templateNote:
+    'Reduced preview on screen. When printed, every page is at true scale: 1 mm on paper is 1 mm on the tube. Nothing is reduced.',
+  templateAssembly: (count, overlap) =>
+    `${count} A4 pages to join on the marks. ${overlap} mm overlap (shaded zone), same part of the tube on both pages.`,
+  templateInstruction: 'Print at 100 % (actual size), not "fit to page". Check the 100 mm ruler before cutting.',
+  templatePage: (n, count) => `Page ${n} of ${count}`,
+  templateCheck: 'check: 100 mm',
+  templateWrap: (outer, perimeter) => `Band width = π × outer Ø ${outer} = ${perimeter}`,
+  templateOuterAssumed:
+    'The outer diameter is an assumption, not a measurement: measure the tube and enter it before drilling. Paper thickness is not accounted for.',
+  templateNoFit: 'The band is too wide for an A4 page: the template is unusable for this diameter.',
+  templateSeam: 'paper seam',
+  templateAxis: 'hole axis',
+  templateWindow: 'window',
+  templateJoinNext: (page) => `join page ${page}`,
+  templateJoinPrevious: (page) => `join page ${page}`,
+  templateFromBlade: 'dimensions from the blade (0), in mm',
+  weight: 'Weight',
+  weightHelp: 'Weight: importance of the note in the optimization. Empty = 1 (WIDesigner default), 0 or negative = note ignored.',
+  optimizeTitle: 'Hole optimization',
+  optimizeIntro:
+    'Searches the hole dimensions that bring the predicted tuning closer to the target (WIDesigner optimizer, bounds in mm).',
+  optimizeMode: 'What to vary',
+  optimizeModes: {
+    size: 'Hole size',
+    position: 'Hole position and length',
+    both: 'Size and position',
+  },
+  boundsTitle: 'Bounds (mm)',
+  boundsHelp: 'Pre-filled with the project "low whistle" profile (decision A3), wider than WIDesigner’s. Editable.',
+  boundsHelpJava: 'Pre-filled with the "java" profile of the opened project (the WIDesigner one). Editable.',
+  boundsDefault: 'Default bounds',
+  boundsBad: 'Each lower bound must be below its upper bound.',
+  boundMin: 'Min',
+  boundMax: 'Max',
+  boundLength: 'Blade-to-foot length',
+  boundGap: (hole, last) => (last ? `Hole ${hole} → foot` : `Hole ${hole} → hole ${hole + 1}`),
+  boundDiameter: (hole) => `Hole ${hole} diameter`,
+  optimizeRun: 'Run',
+  optimizeStop: 'Stop',
+  optimizeRunning: (done, max) => `Evaluations: ${done} (limit ${max})`,
+  optimizeStopped: 'Calculation stopped: no result, dimensions unchanged.',
+  optimizeStopNote: 'Stop interrupts the calculation and loses any partial result (provisional choice, decision E1).',
+  optimizeInvalid: 'Fix the dimensions or the tuning first: the calculation is impossible.',
+  optimizeFailed: 'The optimization failed.',
+  engineBlowingLevel: 'The blowing level must be an integer from 0 to 10.',
+  engineBounds: 'The bounds are not valid: right number of values, minimum below maximum.',
+  engineMeasures: 'The number of measures does not match the number of notes.',
+  engineUnexpected: 'Unexpected calculation error (original message, in English):',
+  optimizeNotConverged: 'The optimizer did not succeed: dimensions unchanged.',
+  optimizeClamp: 'A dimension outside the bounds is moved into them before the calculation: the "before" error is that of this point.',
+  resultTitle: 'Result',
+  normBefore: 'Error before',
+  normAfter: 'Error after',
+  normHelp: 'Weighted sum of squared errors, in cents².',
+  evaluationsLabel: 'Evaluations',
+  centsBefore: 'Before (cents)',
+  centsAfter: 'After (cents)',
+  predictedAfter: 'Predicted after (Hz)',
+  optimizeApply: 'Apply',
+  optimizeUndo: 'Restore previous dimensions',
+  optimizeApplied: 'Dimensions applied (origin "computed").',
+  optimizeStale: 'The dimensions or the tuning changed since this run: run it again.',
+  optimizeRounding: 'Applied dimensions are rounded to 0.01 mm.',
+  boundTouched: (label, side, value, bound) =>
+    `${label}: ${value} mm, at the ${side === 'max' ? 'upper' : 'lower'} bound (${bound} mm).`,
+  boundTouchedNote:
+    'A value at a bound (within 0.01 mm) may mean the model or the bounds need a second look (provisional, decision E4).',
+  calibrateTitle: 'Calibration from measurements',
+  calibrateIntro:
+    'Fits the window height and/or beta so that the predicted playing limits approach those you measured on the real whistle.',
+  calibrateMode: 'What to calibrate',
+  calibrateModes: { window: 'Window height', beta: 'Beta', both: 'Both (combined)' },
+  calibrateModeUses: {
+    window: 'Uses the measured maximum frequency of each note.',
+    beta: 'Uses the measured minimum frequency of each note.',
+    both: 'Uses the measured minimum and maximum frequencies.',
+  },
+  calibrateBounds: (window, beta) => `Engine bounds: window height ${window} mm, beta ${beta}.`,
+  measuresTitle: 'Measured frequencies',
+  measuresHelp: 'In Hz, per note. Empty field: in "window height" or "beta" mode the note is ignored; in combined mode a note with no measure at all is compared with its target frequency. Columns the choice above does not use are greyed out. The measures are saved in the project; an imported tuning XML with fmin and fmax fills them.',
+  measuredMin: 'Measured min. (Hz)',
+  measuredMax: 'Measured max. (Hz)',
+  measuredPositive: 'A measured frequency must be strictly positive (in Hz).',
+  weightInteger: 'The weight must be an integer: the value entered was rounded.',
+  exportFailed: 'Export or save failed: the data cannot be written.',
+  measuredNone: 'Enter at least one measured frequency that the choice above uses.',
+  calibrateFailed: 'The calibration failed.',
+  calibrateNotConverged: 'The calibrator did not succeed: values unchanged.',
+  calibrateParams: 'Calibrated values',
+  paramBefore: 'Before',
+  paramAfter: 'After',
+  paramWindowHeight: 'Window height (mm)',
+  paramBeta: 'Beta (no unit)',
+  fminBefore: 'Min. before (Hz)',
+  fminAfter: 'Min. after (Hz)',
+  fmaxBefore: 'Max. before (Hz)',
+  fmaxAfter: 'Max. after (Hz)',
+  calibrateApply: 'Apply',
+  calibrateApplied: 'Values applied (origin "computed").',
+  calibrateUndo: 'Restore previous values',
+  calibrateStale: 'The dimensions, tuning, air or measurements changed since this run: run it again.',
+  calibrateRounding: 'Applied: window height rounded to 0.01 mm, beta to 0.001 (interface choice).',
+  calibrateOrigin:
+    'The engine has no "measured" origin: calibrated values are marked "computed" (they are derived from your measurements).',
+  filesTitle: 'Files',
+  filesIntro:
+    'The JSON project keeps everything: dimensions and origins, key, temperament, tuning and weights, air, blowing level, optimization mode and bounds. The XML is the WIDesigner format.',
+  projectName: 'Project name',
+  projectSave: 'Save project (JSON)',
+  projectOpen: 'Open project (JSON)',
+  projectSaved: (file) => `Project saved: ${file}.`,
+  projectOpened: (file) => `Project opened: ${file}.`,
+  projectBoundsIgnored: 'The bounds in the file do not match the mode or the number of holes: default bounds restored.',
+  xmlTitle: 'WIDesigner XML',
+  xmlIntro:
+    'Export writes two files (instrument and tuning). The model has no tapered bore, hole names or fippleFactor: these fields are not written back.',
+  xmlExportInstrument: 'Export instrument (XML)',
+  xmlExportTuning: 'Export tuning (XML)',
+  xmlImportInstrument: 'Import instrument (XML)',
+  xmlImportTuning: 'Import tuning (XML)',
+  xmlExported: (file) => `File written: ${file}.`,
+  xmlImportedInstrument: (file) => `Instrument imported: ${file}. Imported dimensions are marked "entered".`,
+  xmlImportedTuning: (file, notes) => `Tuning imported: ${file} (${notes} notes).`,
+  measuresDropped: 'The number of notes changed: the measured frequencies of the calibration were cleared.',
+  xmlTuningHoles: (a, b) =>
+    `The imported tuning has ${a} holes, the instrument has ${b}: the calculation reports the mismatch until they agree.`,
+  xmlReplaces: 'Importing replaces the current dimensions or tuning.',
+  lostTitle: 'Fields in the file that the model does not keep (lost on import):',
+  lostItems: {
+    fippleFactor: 'fippleFactor',
+    holeName: 'hole names',
+    holeInnerCurvatureRadius: 'hole inner curvature radius',
+    borePointName: 'bore point names',
+    intermediateBorePoints: 'intermediate bore points',
+    boreTaper: 'bore taper (the foot diameter is kept all along)',
+    openEnd: 'open-end flag of the fingerings',
+  },
+  taperTitle: 'Non-cylindrical bore',
+  taperText:
+    'This file has a bore whose diameter changes (tapered head). The model has a single diameter. Simplifying keeps the foot diameter for the whole bore: the acoustic calculation CHANGES, and the predicted notes will not match WIDesigner for this instrument.',
+  taperConfirm: 'Simplify and import',
+  taperCancel: 'Cancel',
+  projectErrors: {
+    notJson: 'This file is not JSON.',
+    notProject: 'This file is not a project of this planner.',
+    versionMissing: 'The file does not state its version.',
+    versionUnsupported: 'Unsupported project version',
+    fieldMissing: 'Missing field',
+    fieldType: 'Wrong field type',
+    fieldValue: 'Value not allowed',
+  },
+  xmlErrors: {
+    xml: 'This file is not valid WIDesigner XML',
+    noMouthpiece: 'The instrument has no mouthpiece.',
+    missingField: 'Missing element in the instrument',
+    mouthpiecePosition: 'The mouthpiece must be at position 0.',
+    noHoles: 'The instrument has no holes: the wall thickness comes from the hole height.',
+    holeHeights: 'The holes have different heights: the model has a single wall thickness.',
+    boreStart: 'The first bore point is inside the window.',
+    boreNotCylindrical: 'The bore is not cylindrical.',
+    noteName: 'A note of the tuning has no name.',
+    noNotes: 'The tuning has no notes.',
+    fingeringLength: 'A fingering does not have as many entries as holes',
+  },
+  fileReadFailed: 'The file could not be read.',
+  fileUnknownError: 'Unexpected error: the file was not loaded.',
+  errorAt: (path) => `(at: ${path})`,
+};
+
+
+export const MESSAGES: Record<Lang, Messages> = { fr, en };
+
+export function formatNumber(value: number, locale: string, decimals?: number): string {
+  return new Intl.NumberFormat(
+    locale,
+    decimals === undefined
+      ? { maximumFractionDigits: 3, useGrouping: false }
+      : { minimumFractionDigits: decimals, maximumFractionDigits: decimals, useGrouping: false },
+  ).format(value);
+}
+
+/** What a worker reports about an error: the code of a RunError, the issue codes of a DesignError. */
+export interface EngineErrorInfo {
+  message: string;
+  code?: RunErrorCode | undefined;
+  /** Issue codes, or codes with the hole number (1 = nearest the blade) when known. */
+  issues?: (string | { code: string; hole?: number | undefined })[] | undefined;
+}
+
+/**
+ * Translates an engine error by its code. Without a known code the English engine message is
+ * shown after a translated lead-in (fallback).
+ */
+export function describeEngineError(info: EngineErrorInfo, t: Messages): string {
+  if (info.code === 'blowingLevel') return t.engineBlowingLevel;
+  if (info.code === 'bounds') return t.engineBounds;
+  if (info.code === 'measures') return t.engineMeasures;
+  if (info.issues !== undefined && info.issues.length > 0) {
+    const known = t.issues as Record<string, string>;
+    // One line per distinct (code, hole): the same issue is not repeated.
+    const lines = info.issues.map((i) => {
+      const code = typeof i === 'string' ? i : i.code;
+      const hole = typeof i === 'string' ? undefined : i.hole;
+      return `${known[code] ?? code}${hole ? ` (${t.hole} ${hole})` : ''}`;
+    });
+    return [...new Set(lines)].join(' ');
+  }
+  return `${t.engineUnexpected} ${info.message}`;
+}

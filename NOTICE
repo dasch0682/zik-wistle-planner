@@ -1,15 +1,65 @@
 zik-wistle-planner
 Copyright (C) 2026 zik-wistle-planner contributors
+Source code: https://github.com/dasch0682/zik-wistle-planner
 
 This program is free software: you can redistribute it and/or modify it under
 the terms of the GNU General Public License as published by the Free Software
 Foundation, either version 3 of the License, or (at your option) any later
 version. It is distributed WITHOUT ANY WARRANTY. See the LICENSE file.
 
-The calculation engine is intended to be a TypeScript rewrite of parts of
+The calculation engine is a TypeScript rewrite of parts of
 WIDesigner (https://github.com/edwardkort/WWIDesigner), by Edward Kort and its
-other authors, licensed under the GNU GPL version 3 or later (some legacy files
-under version 2 or later). No WIDesigner code is included yet.
+other authors, licensed under the GNU GPL version 3 or later. The ported files are under src/engine; each one names its Java source.
 
 Every ported file must keep the original copyright notice and state that it
 was modified, with the date.
+
+----------------------------------------------------------------------------
+
+The following files are derived from Apache Commons Math 3.6.1, licensed under
+the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+They were rewritten in TypeScript on 2026-12-13.
+- src/engine/math/Complex.ts: org/apache/commons/math3/complex/Complex.java.
+- src/engine/math/BrentSolver.ts: org/apache/commons/math3/analysis/solvers/
+  BrentSolver.java, with parts of AbstractUnivariateSolver.java,
+  BaseAbstractUnivariateSolver.java, UnivariateSolverUtils.java,
+  util/IntegerSequence.java, util/Precision.java and the exceptions used.
+- src/engine/math/BrentOptimizer.ts: org/apache/commons/math3/optim/univariate/
+  BrentOptimizer.java, SearchInterval.java, UnivariatePointValuePair.java, with
+  parts of UnivariateOptimizer.java, optim/BaseOptimizer.java,
+  optim/nonlinear/scalar/GoalType.java, util/Incrementor.java,
+  util/Precision.java and the exceptions used. Upstream, BrentOptimizer is
+  documented as partly based on the Python code of SciPy (module optimize.py
+  v0.5, Copyright 2001, 2002 Enthought, Inc.; 2003-2013 SciPy Developers,
+  BSD license); that license is reproduced at the end of
+  licenses/commons-math3-LICENSE.txt.
+- src/engine/math/BOBYQAOptimizer.ts (rewritten on 2026-12-14):
+  org/apache/commons/math3/optim/nonlinear/scalar/noderiv/BOBYQAOptimizer.java,
+  with parts of optim/nonlinear/scalar/MultivariateOptimizer.java,
+  optim/BaseMultivariateOptimizer.java, optim/BaseOptimizer.java,
+  optim/PointValuePair.java, optim/SimpleBounds.java, util/Incrementor.java,
+  linear/Array2DRowRealMatrix.java, linear/ArrayRealVector.java and the
+  exceptions used. Upstream, BOBYQAOptimizer is documented as translated and
+  adapted from M. J. D. Powell's Fortran BOBYQA code; the Commons Math
+  LICENSE.txt lists no separate license for that code, so the Apache License
+  2.0 alone applies.
+The NOTICE file of Commons Math follows.
+
+Apache Commons Math
+Copyright 2001-2016 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+This product includes software developed for Orekit by
+CS Systèmes d'Information (http://www.c-s.fr/)
+Copyright 2010-2012 CS Systèmes d'Information
+
+----------------------------------------------------------------------------
+
+The production bundle (dist/assets) includes the following MIT-licensed
+packages. Their copyright notices and license texts are in licenses/.
+- svelte 5.61.0, Copyright (c) 2016-2026 Svelte Contributors:
+  licenses/svelte-LICENSE.txt
+- clsx 2.1.1, Copyright (c) Luke Edwards: licenses/clsx-LICENSE.txt
+- esm-env 1.2.2, Copyright 2022 Benjamin McCann: licenses/esm-env-LICENSE.txt
