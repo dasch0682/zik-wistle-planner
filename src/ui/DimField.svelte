@@ -15,7 +15,9 @@
 <label>
   <span class="name">{label}</span>
   <input type="number" step="any" inputmode="decimal" value={dim.value} onchange={edit} />
-  <span class="origin {dim.origin}">{t.origin[dim.origin]}</span>
+  {#if t.origin[dim.origin]}
+    <span class="origin {dim.origin}">{t.origin[dim.origin]}</span>
+  {/if}
   {#if dim.caveat}<small>{t.caveats[dim.caveat]}</small>{/if}
 </label>
 
@@ -48,9 +50,6 @@
   }
   .hypothese {
     border: 1px dashed var(--ink);
-  }
-  .saisie {
-    font-weight: bold;
   }
   .calibration {
     border: 3px double var(--ink);

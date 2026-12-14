@@ -16,6 +16,7 @@
   import { browserStorage, createAutosave } from './autosave.ts';
   import DimField from './DimField.svelte';
   import { formatNumber, MESSAGES, type Lang, type PlanId } from './i18n.ts';
+  import { allDims, originLegend, withMark } from './marks.ts';
   import BodyPlate from './plate/BodyPlate.svelte';
   import MouthPlate from './plate/MouthPlate.svelte';
   import OverviewPlate from './plate/OverviewPlate.svelte';
@@ -67,6 +68,7 @@
       return { notes: [], issues: [], failed: true };
     }
   });
+  const legend = $derived(originLegend(allDims(whistle), t));
   const valid = $derived(result.issues.length === 0 && !result.failed);
   const outerMismatch = $derived(
     Math.abs(whistle.outerDiameter.value - whistle.innerDiameter.value - 2 * whistle.wallThickness.value) > 1e-9,
@@ -311,10 +313,10 @@
   <!-- Notes common to all plates: once on screen. Each printed plate carries its own copy. -->
   <div class="plate-notes">
     <p>{t.diagramNote}</p>
-    <p class="muted">{t.originLegend}</p>
+    {#if legend}<p class="muted">{legend}</p>{/if}
     {#if valid}
       <p>
-        {t.windowHeightNote(`${formatNumber(whistle.windowHeight.value, t.locale)} ${t.originMark[whistle.windowHeight.origin]}`)}
+        {t.windowHeightNote(withMark(formatNumber(whistle.windowHeight.value, t.locale), whistle.windowHeight, t))}
       </p>
     {/if}
   </div>

@@ -2,6 +2,7 @@
 <script lang="ts">
   import type { Dim, WhistleDimensions } from '../../engine/design/whistle.ts';
   import { formatNumber, type Messages } from '../i18n.ts';
+  import { originLegend, withMark } from '../marks.ts';
   import { layoutSteps, type HDim } from './stepsLayout.ts';
 
   let { whistle, t }: { whistle: WhistleDimensions; t: Messages } = $props();
@@ -9,8 +10,21 @@
   const l = $derived(layoutSteps(whistle));
 
   function label(dim: Dim): string {
-    return `${formatNumber(dim.value, t.locale)} ${t.originMark[dim.origin]}`;
+    return withMark(formatNumber(dim.value, t.locale), dim, t);
   }
+  const legend = $derived(
+    originLegend(
+      [
+      whistle.length,
+      whistle.windowLength,
+      whistle.windowWidth,
+      whistle.windowHeight,
+      whistle.plugRecess,
+      ...whistle.holes.flatMap((h) => [h.position, h.diameter]),
+    ],
+      t,
+    ),
+  );
 </script>
 
 {#snippet arrow(x: number, y: number, angle: number)}
@@ -79,7 +93,7 @@
   {/each}
   <path class="thin" d="M{l.holes.bladeX} {l.holes.tube.y + l.holes.tube.height} V{l.holes.holes.at(-1)?.position.y ?? 0}" />
 
-  <text class="legend print-only" x="4" y={l.legendY}>{t.originLegend}</text>
+  {#if legend}<text class="print-only" x="4" y={l.legendY}>{legend}</text>{/if}
 </svg>
 <p class="caveats">{t.stepsHoleOrder}</p>
 <p class="caveats print-only">{t.windowHeightNote(label(whistle.windowHeight))}</p>
@@ -155,10 +169,6 @@
     font-size: 0.85rem;
     max-width: 34rem;
     margin: 0.5rem auto;
-  }
-  /* Five marks must fit in the 380 units of the plate. */
-  .legend {
-    font-size: 10.5px;
   }
   @media print {
     text {

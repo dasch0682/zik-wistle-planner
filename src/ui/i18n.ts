@@ -46,9 +46,9 @@ export interface Messages {
   position: string;
   diameter: string;
   labels: Record<DimensionKey, string>;
-  origin: Record<Origin, string>;
-  originMark: Record<Origin, string>;
-  originLegend: string;
+  /** Only the origins flagged on screen and on paper have a name and a mark. */
+  origin: Partial<Record<Origin, string>> & Record<'hypothese' | 'calibration', string>;
+  originMark: Partial<Record<Origin, string>> & Record<'hypothese' | 'calibration', string>;
   caveats: Record<Caveat, string>;
   provisionalWarning: string;
   outerMismatch: string;
@@ -281,9 +281,8 @@ const fr: Messages = {
     plugRecess: 'Retrait du bouchon derrière la fenêtre',
     beta: 'Beta (sans unité)',
   },
-  origin: { plan: 'plan publié', hypothese: 'hypothèse', saisie: 'saisie', calcul: 'calcul', calibration: 'calibration' },
-  originMark: { plan: 'P', hypothese: 'H', saisie: 'S', calcul: 'C', calibration: 'M' },
-  originLegend: 'P plan publié · H hypothèse · S saisie · C calcul · M calibration',
+  origin: { hypothese: 'hypothèse', calibration: 'calibration' },
+  originMark: { hypothese: 'H', calibration: 'M' },
   caveats: {
     windowLengthReading: 'Interprétation : « 8 x 12 à 14 » lu comme longueur 8.',
     windowWidthReading: 'Interprétation : « 12 à 14 » lu comme largeur, borne basse.',
@@ -442,7 +441,7 @@ const fr: Messages = {
   predictedAfter: 'Prédite après (Hz)',
   optimizeApply: 'Appliquer',
   optimizeUndo: 'Revenir aux cotes d’avant',
-  optimizeApplied: 'Cotes appliquées (origine « calcul »).',
+  optimizeApplied: 'Cotes appliquées.',
   optimizeStale: 'Les cotes ou l’accord ont changé depuis ce calcul : relancez-le.',
   optimizeRounding: 'Les cotes appliquées sont arrondies à 0,01 mm.',
   boundTouched: (label, side, value, bound) =>
@@ -506,7 +505,7 @@ const fr: Messages = {
   xmlImportInstrument: 'Importer un instrument (XML)',
   xmlImportTuning: 'Importer un accord (XML)',
   xmlExported: (file) => `Fichier écrit : ${file}.`,
-  xmlImportedInstrument: (file) => `Instrument importé : ${file}. Les cotes importées sont marquées « saisie ».`,
+  xmlImportedInstrument: (file) => `Instrument importé : ${file}.`,
   xmlImportedTuning: (file, notes) => `Accord importé : ${file} (${notes} notes).`,
   measuresDropped: 'Le nombre de notes a changé : les fréquences mesurées de la calibration ont été effacées.',
   xmlTuningHoles: (a, b) =>
@@ -582,9 +581,8 @@ const en: Messages = {
     plugRecess: 'Plug set back behind the window',
     beta: 'Beta (no unit)',
   },
-  origin: { plan: 'published plan', hypothese: 'assumption', saisie: 'input', calcul: 'computed', calibration: 'calibration' },
-  originMark: { plan: 'P', hypothese: 'A', saisie: 'I', calcul: 'C', calibration: 'M' },
-  originLegend: 'P published plan · A assumption · I input · C computed · M calibration',
+  origin: { hypothese: 'assumption', calibration: 'calibration' },
+  originMark: { hypothese: 'A', calibration: 'M' },
   caveats: {
     windowLengthReading: 'Interpretation: “8 x 12 to 14” read as length 8.',
     windowWidthReading: 'Interpretation: “12 to 14” read as width, lower bound.',
@@ -740,7 +738,7 @@ const en: Messages = {
   predictedAfter: 'Predicted after (Hz)',
   optimizeApply: 'Apply',
   optimizeUndo: 'Restore previous dimensions',
-  optimizeApplied: 'Dimensions applied (origin "computed").',
+  optimizeApplied: 'Dimensions applied.',
   optimizeStale: 'The dimensions or the tuning changed since this run: run it again.',
   optimizeRounding: 'Applied dimensions are rounded to 0.01 mm.',
   boundTouched: (label, side, value, bound) =>
@@ -803,7 +801,7 @@ const en: Messages = {
   xmlImportInstrument: 'Import instrument (XML)',
   xmlImportTuning: 'Import tuning (XML)',
   xmlExported: (file) => `File written: ${file}.`,
-  xmlImportedInstrument: (file) => `Instrument imported: ${file}. Imported dimensions are marked "entered".`,
+  xmlImportedInstrument: (file) => `Instrument imported: ${file}.`,
   xmlImportedTuning: (file, notes) => `Tuning imported: ${file} (${notes} notes).`,
   measuresDropped: 'The number of notes changed: the measured frequencies of the calibration were cleared.',
   xmlTuningHoles: (a, b) =>

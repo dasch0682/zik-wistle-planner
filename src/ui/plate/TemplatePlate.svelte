@@ -2,6 +2,7 @@
 <script lang="ts">
   import type { Dim, WhistleDimensions } from '../../engine/design/whistle.ts';
   import { formatNumber, type Messages } from '../i18n.ts';
+  import { originLegend, withMark } from '../marks.ts';
   import {
     AREA_HEIGHT,
     AREA_TOP,
@@ -23,9 +24,21 @@
   const rulerTicks = Array.from({ length: RULER_LENGTH + 1 }, (_, mm) => mm);
 
   const num = (v: number): string => formatNumber(v, t.locale);
-  /** Value in mm followed by the mark of its origin. */
+  /** Value in mm, followed by its mark when the origin is flagged. */
   const label = (dim: Dim, decimals?: number): string =>
-    `${formatNumber(dim.value, t.locale, decimals)} ${t.originMark[dim.origin]}`;
+    withMark(formatNumber(dim.value, t.locale, decimals), dim, t);
+  const legend = $derived(
+    originLegend(
+      [
+        whistle.length,
+        whistle.windowLength,
+        whistle.windowWidth,
+        whistle.outerDiameter,
+        ...whistle.holes.flatMap((h) => [h.position, h.diameter]),
+      ],
+      t,
+    ),
+  );
 </script>
 
 <div class="sheets">
@@ -47,7 +60,7 @@
         <text class="head" x="10" y="14">{t.templateTitle} · {t.templatePage(p.number, p.count)}</text>
         <text x="10" y="19">{t.templateInstruction}</text>
         <text x="10" y="23">{t.templateAssembly(p.count, num(l.overlap))}</text>
-        <text x="10" y="27"><tspan class="print-only">{t.originLegend} · </tspan>{t.templateFromBlade}</text>
+        <text x="10" y="27">{#if legend}<tspan class="print-only">{`${legend} · `}</tspan>{/if}{t.templateFromBlade}</text>
         <text x={l.strip.axisX} y="32" text-anchor="middle">
           {t.templateWrap(label(l.outerDiameter), `${label(l.perimeter, 1)}`)}
         </text>
@@ -98,10 +111,10 @@
       {#each p.joins as j (j.direction)}
         <path class="join" d="M{left - 12} {j.y} H{PAGE_WIDTH - 10}" />
         <text class="tiny" x={PAGE_WIDTH - 10} y={j.y - 1} text-anchor="end">
-          {j.direction === 'next' ? t.templateJoinNext(j.page) : t.templateJoinPrevious(j.page)} · {label({ value: j.mm, origin: 'calcul' })}
+          {j.direction === 'next' ? t.templateJoinNext(j.page) : t.templateJoinPrevious(j.page)} · {num(j.mm)}
         </text>
       {/each}
-      <!-- Labels (dimensions from the blade, with origin). -->
+      <!-- Labels (dimensions from the blade). -->
       {#if p.bladeY !== null}
         <text class="head" x={right + 4} y={p.bladeY + 1}>{t.blade} 0</text>
       {/if}
