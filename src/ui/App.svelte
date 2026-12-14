@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- Modified 2026-12-14: the plan sets the key and is saved in the project (phase 7, U8). -->
+<!-- Modified 2026-12-14: table of dimensions; four plates folded on screen (phase 7, U11). -->
 <script lang="ts">
   import type { Issue } from '../engine/design/design.ts';
   import { DesignError, predictTuning, type PredictedNote } from '../engine/design/predictTuning.ts';
@@ -19,6 +20,7 @@
   import { PLAN_IDS, type PlanId, type Project } from '../engine/design/project.ts';
   import AirSettings from './AirSettings.svelte';
   import { browserStorage, createAutosave } from './autosave.ts';
+  import DimensionTable from './DimensionTable.svelte';
   import DimField from './DimField.svelte';
   import { badDimensions, MOUTH_KEYS, mouthSigns, positive } from './dimIssues.ts';
   import HoleTable from './HoleTable.svelte';
@@ -237,6 +239,15 @@
     resumable = null;
   }
 
+  /** Plates repeating dimensions of the steps plate: folded on screen, always printed. */
+  const otherPlates = $derived([
+    { id: 'overview' as const, title: t.overviewTitle, note: t.overviewNote, Plate: OverviewPlate },
+    { id: 'mouth' as const, title: t.mouthTitle, note: t.mouthNote, Plate: MouthPlate },
+    { id: 'window' as const, title: t.windowTitle, note: t.windowNote, Plate: WindowPlate },
+    { id: 'body' as const, title: t.plateTitle, note: t.plateNote, Plate: BodyPlate },
+  ]);
+  let openPlates = $state({ overview: false, mouth: false, window: false, body: false });
+
   /** Prints only the template pages: the page is told through an attribute on <html>. */
   function printTemplate(): void {
     const root = document.documentElement;
@@ -414,43 +425,37 @@
     {/if}
   </div>
 
-  <section class="plate">
-    <h2>{t.overviewTitle}</h2>
-    <p>{t.overviewNote} <span class="print-only">{t.diagramNote}</span></p>
-    {#if valid}
-      <OverviewPlate {whistle} {t} />
-    {/if}
-  </section>
-
-  <section class="plate">
-    <h2>{t.mouthTitle}</h2>
-    <p>{t.mouthNote} <span class="print-only">{t.diagramNote}</span></p>
-    {#if valid}
-      <MouthPlate {whistle} {t} />
-    {/if}
-  </section>
-
-  <section class="plate">
-    <h2>{t.windowTitle}</h2>
-    <p>{t.windowNote} <span class="print-only">{t.diagramNote}</span></p>
-    {#if valid}
-      <WindowPlate {whistle} {t} />
-    {/if}
-  </section>
-
-  <section class="plate">
-    <h2>{t.plateTitle}</h2>
-    <p>{t.plateNote} <span class="print-only">{t.diagramNote}</span></p>
-    {#if valid}
-      <BodyPlate {whistle} {t} />
-    {/if}
-  </section>
+  {#each otherPlates as { id, title, note, Plate } (id)}
+    <section class="plate other">
+      <h2 class="print-only">{title}</h2>
+      <h3 class="screen-only">
+        <button
+          type="button"
+          class="fold"
+          aria-expanded={openPlates[id]}
+          aria-controls="plate-{id}"
+          onclick={() => (openPlates[id] = !openPlates[id])}
+        >
+          <span aria-hidden="true">{openPlates[id] ? '▾' : '▸'}</span>
+          {title}
+        </button>
+      </h3>
+      <div id="plate-{id}" class:folded={!openPlates[id]}>
+        <p>{note} <span class="print-only">{t.diagramNote}</span></p>
+        {#if valid}
+          <Plate {whistle} {t} />
+        {/if}
+      </div>
+    </section>
+  {/each}
 
   <section class="plate">
     <h2>{t.stepsTitle}</h2>
     <p>{t.stepsNote} <span class="print-only">{t.diagramNote}</span></p>
     {#if valid}
       <StepsPlate {whistle} {t} />
+      <!-- Screen only: the printed workshop sheet is a separate task (U12). -->
+      <div class="screen-only"><DimensionTable {whistle} {t} /></div>
     {/if}
   </section>
 
@@ -458,7 +463,6 @@
     <h2>{t.templateTitle}</h2>
     <p>{t.templateNote}</p>
     {#if valid}
-      <p class="warning">{t.templateOuterAssumed}</p>
       <button type="button" onclick={printTemplate}>{t.printTemplate}</button>
       <TemplatePlate {whistle} {t} />
     {/if}
@@ -649,6 +653,26 @@
   }
   .key {
     margin: 0.5rem 0;
+  }
+  .other {
+    grid-column: 1 / -1;
+  }
+  .other h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+  .other .fold {
+    margin: 0;
+  }
+  @media screen {
+    /* Last on screen; the source order is kept for the ordinary print. */
+    .other {
+      order: 1;
+    }
+    /* The folded titles read as one list. */
+    .other + .other {
+      margin-top: -1rem;
+    }
   }
   .plate-notes {
     grid-column: 1 / -1;

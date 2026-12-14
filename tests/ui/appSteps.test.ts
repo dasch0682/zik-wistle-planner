@@ -1,6 +1,7 @@
 // Page structure: three steps, then a folded "advanced" section (phase 7, U7).
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Modified 2026-12-14: the key list is in the advanced section (U8).
+// Modified 2026-12-14: table of dimensions, four plates folded (U11).
 import { render } from 'svelte/server';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { MESSAGES, type Lang } from '../../src/ui/i18n.ts';
@@ -73,5 +74,18 @@ describe.each(['fr', 'en'] as Lang[])('page in %s', (lang) => {
       expect(header).toContain(text);
       expect(advanced).not.toContain(`>${text}<`);
     }
+  });
+
+  it('draws the steps plate and the template, with the other four plates folded', () => {
+    const at = [t.overviewTitle, t.mouthTitle, t.windowTitle, t.plateTitle, t.stepsTitle, t.tableTitle, t.templateTitle].map(
+      (title) => main.indexOf(`>${title}<`),
+    );
+    expect(at.every((x) => x >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    for (const id of ['overview', 'mouth', 'window', 'body']) {
+      expect(main).toMatch(new RegExp(`aria-expanded="false" aria-controls="plate-${id}"`));
+      expect(main).toMatch(new RegExp(`id="plate-${id}" class="[^"]*\\bfolded\\b`));
+    }
+    expect(main.split(t.templateOuterAssumed)).toHaveLength(2);
   });
 });

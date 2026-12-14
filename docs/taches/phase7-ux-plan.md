@@ -36,7 +36,7 @@ Aucun au 14/12/2026. À ajouter ici s'ils arrivent en cours de phase.
 | U8 | Plan et tonalité (D2) ; le plan entre dans le projet JSON (limite notée en passation) | moyen | porteur (sonnet) | `App.svelte`, `src/engine/design/project.ts`, `tests/` | Aller-retour JSON ; ancien format lu | fait |
 | U9 | Bloc « Mesurez votre tube » (Ø int., Ø ext.) en tête ; fenêtre et bec repliés ; trous en tableau (n°, position, Ø) | moyen | schemas (sonnet) | `App.svelte`, `DimField.svelte`, nouveau `HoleTable.svelte`, `i18n.ts` | 6 lignes de trous au lieu de 12 ; saisie et sauvegarde automatique inchangées | fait |
 | U10 | Tableau d'accord : Note, Doigté, Écart par défaut ; cible, poids, suppression en avancé ; doigtés visiblement cliquables ; repère d'écart selon D3 | moyen | schemas (sonnet) | `TuningTable.svelte`, `i18n.ts` | Optimisation inchangée (mêmes poids) ; repère conforme à D3 | fait (sans repère d’écart) |
-| U11 | Planches selon D4 | moyen | schemas (sonnet) | `App.svelte`, `plate/*` | Plus aucune cote de trou ou de fenêtre dessinée deux fois à l'écran | à faire (D4 validée) |
+| U11 | Planches selon D4 | moyen | schemas (sonnet) | `App.svelte`, `plate/*` | Plus aucune cote de trou ou de fenêtre dessinée deux fois à l'écran | fait |
 | U12 | Impression « fiche atelier » : tableau des cotes, étapes, alerte Ø ext. ; ni champs, ni tableau d'accord, ni panneaux | moyen | schemas (sonnet) | `App.svelte` (CSS print), nouveau composant éventuel | PDF de 1 à 2 pages relu par la session principale | après U11 |
 | U13 | Gabarit : en-tête complet en page 1 seulement, pages suivantes « 100 % · règle 100 mm · page n/3 » ; repère de raccord unique ; une vignette à l'écran | moyen | schemas (sonnet) | `plate/TemplatePlate.svelte`, `plate/templateLayout.ts`, tests | Échelle 1:1 inchangée (règle de 100 mm mesurée dans le PDF) ; tests du layout verts | fait (PDF Chromium relu ; papier réel non vérifié) |
 | U14 | Relecture finale : licence, mentions d'auteur, FR et EN complets, rien de perdu | élevé | relecteur (opus) | — | Aucun écart bloquant | après U1 à U13 |
@@ -55,3 +55,4 @@ Ordre prévu : U3 et U13 en parallèle (fichiers distincts), puis U1, U2, U6, U5
 - U9 : `src/ui/dimIssues.ts` recopie des conditions de `validateDesign` ; à vérifier en U14 (risque de divergence).
 - U8 : changer de tonalité ou de tempérament remplace encore l'accord sans confirmation ; les fmin/fmax mesurés sont reportés par rang d'un plan à l'autre (à décider).
 - U10 : un poids modifié (0 = note ignorée) ne se voit pas quand le tableau est replié.
+- U11 : en U12, retirer le `screen-only` du tableau des cotes et corriger l'ordre de tabulation des planches (ordre CSS différent du source).

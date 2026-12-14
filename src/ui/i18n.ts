@@ -145,6 +145,10 @@ export interface Messages {
   windwayWidthNotModelled: string;
   windowHeightNote: (value: string) => string;
   stepsTitle: string;
+  tableTitle: string;
+  tableMark: string;
+  tableFromBlade: string;
+  tableOther: string;
   stepsNote: string;
   stepCut: string;
   stepWindow: string;
@@ -417,6 +421,10 @@ const fr: Messages = {
   windwayWidthNotModelled: 'largeur : non modélisée',
   windowHeightNote: (v) => `Hauteur de fenêtre ${v} : paramètre de calcul, non dessiné.`,
   stepsTitle: 'Planche : découpes et perçage par étape',
+  tableTitle: 'Tableau des cotes (mm)',
+  tableMark: 'Repère',
+  tableFromBlade: 'Depuis le biseau',
+  tableOther: 'Tube, fenêtre et bec',
   stepsNote:
     "Quatre étapes dans l'ordre de fabrication. Toutes les cotes sont mesurées depuis le biseau (0). Les étapes 2 et 3 sont agrandies.",
   stepCut: 'Couper le tube à longueur',
@@ -739,6 +747,10 @@ const en: Messages = {
   windwayWidthNotModelled: 'width: not modelled',
   windowHeightNote: (v) => `Window height ${v}: a calculation parameter, not drawn.`,
   stepsTitle: 'Plate: cuts and drilling by step',
+  tableTitle: 'Table of dimensions (mm)',
+  tableMark: 'Mark',
+  tableFromBlade: 'From the blade',
+  tableOther: 'Tube, window and beak',
   stepsNote:
     'Four steps in making order. All dimensions are measured from the blade (0). Steps 2 and 3 are enlarged.',
   stepCut: 'Cut the tube to length',
