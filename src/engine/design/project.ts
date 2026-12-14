@@ -18,11 +18,12 @@ export const PROJECT_FORMAT = 'zik-wistle-planner-project';
 /**
  * Version written by serializeProject. Version 2 (2026-12-14): the measured playing limits of
  * the calibration are kept in `tuning[i].frequencyMin/frequencyMax` (the fmin/fmax of the Java
- * Tuning). Version 1 files are still read (same shape, no measures unless the fields are set).
+ * Tuning). Version 3 (2026-12-14): a dimension may have the origin 'calibration'. Versions 1
+ * and 2 are still read (same shape; version 1 has no measures unless the fields are set).
  */
-export const PROJECT_VERSION = 2;
+export const PROJECT_VERSION = 3;
 /** Versions readProject accepts. */
-const READABLE_VERSIONS: readonly number[] = [1, 2];
+const READABLE_VERSIONS: readonly number[] = [1, 2, 3];
 
 export interface OptimizationSettings {
   mode: HoleOptimizerMode;
@@ -69,7 +70,7 @@ export class ProjectError extends Error {
   }
 }
 
-const ORIGINS: readonly Origin[] = ['plan', 'hypothese', 'saisie', 'calcul'];
+const ORIGINS: readonly Origin[] = ['plan', 'hypothese', 'saisie', 'calcul', 'calibration'];
 const CAVEATS: readonly Caveat[] = ['windowLengthReading', 'windowWidthReading'];
 const TEMPERAMENTS: readonly Temperament[] = ['just', 'equal'];
 const MODES: readonly HoleOptimizerMode[] = ['size', 'position', 'both'];

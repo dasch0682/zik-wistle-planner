@@ -1,6 +1,6 @@
 # Passation
 
-État au 14/12/2026 (phase 5 faite ; phase 6 en cours, réponses E1 à E8 attendues). À lire en premier dans une nouvelle session, avec `CLAUDE.md`.
+État au 14/12/2026 (phase 6 faite ; points « Après publication » faits). À lire en premier dans une nouvelle session, avec `CLAUDE.md`.
 
 ## Où en est le projet
 - Phases 0, 1, 2 faites. Phase 3 faite et validée le 14/12/2026. Phase 4 faite et validée le 14/12/2026, commitée.
@@ -65,4 +65,10 @@ Découpage et état : `docs/taches/phase5-plan.md`. Faites : tâche 1 (XML, `doc
 - Tâches 2, 3, 4 faites et commitées. Suivante : tâche 5 (vérifications hors Chromium).
 
 ## Prochaine étape
-Phase 6 : tâches 1 à 6 faites. Tâche 7 : branche `phase-3-tranche` poussée le 14/12/2026, première CI verte (run 49322521215, 47 s). Pull request ouverte vers `main` : https://github.com/dasch0682/zik-wistle-planner/pull/1 (Auto-fix actif ; fusion par l'utilisateur). Tâche 8 préparée : `.github/workflows/pages.yml` (GitHub Pages, déploie à chaque push dans `main`). En attente de l'accord de l'utilisateur pour : pousser ce commit, activer Pages (`gh api -X POST repos/dasch0682/zik-wistle-planner/pages -f build_type=workflow`), fusionner la PR. Adresse attendue : https://dasch0682.github.io/zik-wistle-planner/. `gh` est installé et connecté.
+Phase 6 : tâches 1 à 6 faites. Tâche 7 : branche `phase-3-tranche` poussée le 14/12/2026, première CI verte (run 49322521215, 47 s). Pull request ouverte vers `main` : https://github.com/dasch0682/zik-wistle-planner/pull/1 (Auto-fix actif ; fusion par l'utilisateur). PR fusionnée dans `main` le 14/12/2026 (b2e6ce9, commit de fusion). Tâche 8 faite : application publiée sur GitHub Pages, https://dasch0682.github.io/zik-wistle-planner/ (workflow `.github/workflows/pages.yml`, déploie à chaque push dans `main`). Vérifié en ligne : page chargée sans erreur console, `LICENSE` et `NOTICE` servis, optimisation lancée dans le worker (574 évaluations). Phase 6 terminée ; suite : points « Après publication » de `docs/taches/phase6-plan.md`. `gh` est installé et connecté.
+
+## Après publication : fait le 14/12/2026
+- Détail : `docs/taches/apres-publication.md`. Trous triés à l'import XML, `vite.config.ts` indépendant du dossier courant, origine `calibration` (marque M, projet JSON v3), sauvegarde automatique et « Reprendre le dernier projet ».
+- Vérifié au navigateur (Chromium, serveur de dev) : reprise après rechargement, marque M après calibration, mobile sombre. Non vérifié : Firefox, Safari, impression.
+- Limite : le sélecteur « Plan » n'est pas dans le projet ; après reprise ou ouverture il ne suit pas (« Revenir au plan » charge le plan affiché).
+- Livré par pull request depuis la branche `apres-publication`, fusion demandée par l'utilisateur (un push dans `main` republie l'application).

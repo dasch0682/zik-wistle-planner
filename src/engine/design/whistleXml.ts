@@ -1,6 +1,7 @@
 // Conversion between the editable whistle model (WhistleDimensions + target notes) and
 // the WIDesigner Instrument and Tuning XML, through the reader/writer of src/engine/xml/.
 // Written for zik-wistle-planner, created 2026-12-14. License: GPL-3.0-or-later.
+// Modified 2026-12-14: holes are sorted by position on import.
 //
 // Mapping, export (same layout as toInstrument in predictTuning.ts): the bore has two
 // points, the plug face at -(windowLength + plugRecess) and the foot at `length`, both of
@@ -162,7 +163,8 @@ export function instrumentToWhistle(instrument: Instrument, options: InstrumentI
   const plugRecess = Math.round((-mm(first.getBorePosition()) - windowLength) * 1e9) / 1e9;
   if (plugRecess < 0) throw new WhistleXmlError('boreStart', 'instrument/borePoint[1]/borePosition');
 
-  const holes = instrument.getHole();
+  // Sorted by position, as Instrument.updateComponents does (makePositionList(hole)).
+  const holes = [...instrument.getHole()].sort((a, b) => a.getBorePosition() - b.getBorePosition());
   const firstHole = holes[0];
   if (firstHole === undefined) throw new WhistleXmlError('noHoles', 'instrument/hole');
   if (holes.some((h) => h.getHeight() !== firstHole.getHeight())) {

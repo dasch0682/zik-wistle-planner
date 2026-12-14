@@ -79,7 +79,7 @@
   {/each}
   <path class="thin" d="M{l.holes.bladeX} {l.holes.tube.y + l.holes.tube.height} V{l.holes.holes.at(-1)?.position.y ?? 0}" />
 
-  <text x="4" y={l.legendY}>{t.originLegend}</text>
+  <text class="legend" x="4" y={l.legendY}>{t.originLegend}</text>
 </svg>
 <p class="caveats">{t.stepsHoleOrder}</p>
 <p class="caveats">{t.windowHeightNote(label(whistle.windowHeight))}</p>
@@ -156,6 +156,10 @@
     color: var(--alert);
     max-width: 34rem;
     margin: 0.5rem auto;
+  }
+  /* Five marks must fit in the 380 units of the plate. */
+  .legend {
+    font-size: 10.5px;
   }
   @media print {
     text {

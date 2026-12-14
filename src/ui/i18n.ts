@@ -212,6 +212,8 @@ export interface Messages {
   projectSaved: (file: string) => string;
   projectOpened: (file: string) => string;
   projectBoundsIgnored: string;
+  resume: string;
+  resumeNote: string;
   xmlTitle: string;
   xmlIntro: string;
   xmlExportInstrument: string;
@@ -265,9 +267,9 @@ const fr: Messages = {
     plugRecess: 'Retrait du bouchon derrière la fenêtre',
     beta: 'Beta (sans unité)',
   },
-  origin: { plan: 'plan publié', hypothese: 'hypothèse', saisie: 'saisie', calcul: 'calcul' },
-  originMark: { plan: 'P', hypothese: 'H', saisie: 'S', calcul: 'C' },
-  originLegend: 'P plan publié · H hypothèse · S saisie · C calcul',
+  origin: { plan: 'plan publié', hypothese: 'hypothèse', saisie: 'saisie', calcul: 'calcul', calibration: 'calibration' },
+  originMark: { plan: 'P', hypothese: 'H', saisie: 'S', calcul: 'C', calibration: 'M' },
+  originLegend: 'P plan publié · H hypothèse · S saisie · C calcul · M calibration',
   caveats: {
     windowLengthReading: 'Interprétation : « 8 x 12 à 14 » lu comme longueur 8.',
     windowWidthReading: 'Interprétation : « 12 à 14 » lu comme largeur, borne basse.',
@@ -462,12 +464,12 @@ const fr: Messages = {
   fmaxBefore: 'Max. avant (Hz)',
   fmaxAfter: 'Max. après (Hz)',
   calibrateApply: 'Appliquer',
-  calibrateApplied: 'Valeurs appliquées (origine « calcul »).',
+  calibrateApplied: 'Valeurs appliquées (origine « calibration »).',
   calibrateUndo: 'Revenir aux valeurs d’avant',
   calibrateStale: 'Les cotes, l’accord, l’air ou les mesures ont changé depuis ce calcul : relancez-le.',
   calibrateRounding: 'Appliqué : hauteur de fenêtre arrondie à 0,01 mm, beta à 0,001 (choix de l’interface).',
   calibrateOrigin:
-    'Le moteur n’a pas d’origine « mesure » : les valeurs calibrées sont marquées « calcul » (elles sont déduites de vos mesures).',
+    'Les valeurs calibrées sont marquées « M » (calibration) : elles sont calculées depuis vos fréquences mesurées.',
   filesTitle: 'Fichiers',
   filesIntro:
     'Le projet JSON garde tout : cotes et origines, tonalité, tempérament, accord et poids, air, souffle, mode et bornes d’optimisation. Le XML est celui de WIDesigner.',
@@ -477,6 +479,8 @@ const fr: Messages = {
   projectSaved: (file) => `Projet enregistré : ${file}.`,
   projectOpened: (file) => `Projet ouvert : ${file}.`,
   projectBoundsIgnored: 'Les bornes du fichier ne correspondent pas au mode ou au nombre de trous : bornes par défaut remises.',
+  resume: 'Reprendre le dernier projet',
+  resumeNote: 'La sauvegarde automatique reste dans ce navigateur.',
   xmlTitle: 'XML WIDesigner',
   xmlIntro:
     'L’export écrit deux fichiers (instrument et accord). Le modèle n’a pas d’alésage conique, de nom de trou ni de fippleFactor : ces champs ne sont pas réécrits.',
@@ -561,9 +565,9 @@ const en: Messages = {
     plugRecess: 'Plug set back behind the window',
     beta: 'Beta (no unit)',
   },
-  origin: { plan: 'published plan', hypothese: 'assumption', saisie: 'input', calcul: 'computed' },
-  originMark: { plan: 'P', hypothese: 'A', saisie: 'I', calcul: 'C' },
-  originLegend: 'P published plan · A assumption · I input · C computed',
+  origin: { plan: 'published plan', hypothese: 'assumption', saisie: 'input', calcul: 'computed', calibration: 'calibration' },
+  originMark: { plan: 'P', hypothese: 'A', saisie: 'I', calcul: 'C', calibration: 'M' },
+  originLegend: 'P published plan · A assumption · I input · C computed · M calibration',
   caveats: {
     windowLengthReading: 'Interpretation: “8 x 12 to 14” read as length 8.',
     windowWidthReading: 'Interpretation: “12 to 14” read as width, lower bound.',
@@ -755,12 +759,12 @@ const en: Messages = {
   fmaxBefore: 'Max. before (Hz)',
   fmaxAfter: 'Max. after (Hz)',
   calibrateApply: 'Apply',
-  calibrateApplied: 'Values applied (origin "computed").',
+  calibrateApplied: 'Values applied (origin "calibration").',
   calibrateUndo: 'Restore previous values',
   calibrateStale: 'The dimensions, tuning, air or measurements changed since this run: run it again.',
   calibrateRounding: 'Applied: window height rounded to 0.01 mm, beta to 0.001 (interface choice).',
   calibrateOrigin:
-    'The engine has no "measured" origin: calibrated values are marked "computed" (they are derived from your measurements).',
+    'Calibrated values are marked "M" (calibration): they are computed from your measured frequencies.',
   filesTitle: 'Files',
   filesIntro:
     'The JSON project keeps everything: dimensions and origins, key, temperament, tuning and weights, air, blowing level, optimization mode and bounds. The XML is the WIDesigner format.',
@@ -770,6 +774,8 @@ const en: Messages = {
   projectSaved: (file) => `Project saved: ${file}.`,
   projectOpened: (file) => `Project opened: ${file}.`,
   projectBoundsIgnored: 'The bounds in the file do not match the mode or the number of holes: default bounds restored.',
+  resume: 'Resume the last project',
+  resumeNote: 'The automatic save stays in this browser.',
   xmlTitle: 'WIDesigner XML',
   xmlIntro:
     'Export writes two files (instrument and tuning). The model has no tapered bore, hole names or fippleFactor: these fields are not written back.',

@@ -2,6 +2,7 @@
 // Written for zik-wistle-planner, created 2026-12-14. License: GPL-3.0-or-later.
 // References: the 12 files of fixtures/inputs/ (WIDesigner, GPL-3.0-or-later) and
 // round trips; no Java output is involved.
+// Modified 2026-12-14: unordered holes are sorted on import.
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -79,6 +80,13 @@ describe('whistle -> Instrument XML -> whistle', () => {
     expect(instrument.getMouthpiece()!.getPosition()).toBe(0);
   });
 
+  it('sorts unordered holes by position on import', () => {
+    const w = gonzatoLowD();
+    const shuffled = { ...w, holes: [3, 0, 5, 1, 4, 2].map((i) => w.holes[i]!) };
+    const back = importInstrumentXml(exportInstrumentXml(shuffled, { name: 'S' }));
+    expect(values(back.whistle)).toEqual(values(w));
+  });
+
   it('survives random values of up to 4 decimals', () => {
     let seed = 12345;
     const rnd = (a: number, b: number): number => {
@@ -91,7 +99,9 @@ describe('whistle -> Instrument XML -> whistle', () => {
       w.plugRecess = { value: rnd(0, 6), origin: 'saisie' };
       w.length = { value: rnd(300, 700), origin: 'saisie' };
       w.holes = w.holes.map((h) => ({ position: { ...h.position, value: rnd(100, 500) }, diameter: h.diameter }));
-      expect(values(importInstrumentXml(exportInstrumentXml(w, { name: 'R' })).whistle)).toEqual(values(w));
+      // The import returns the holes sorted by position.
+      const sorted = { ...w, holes: [...w.holes].sort((a, b) => a.position.value - b.position.value) };
+      expect(values(importInstrumentXml(exportInstrumentXml(w, { name: 'R' })).whistle)).toEqual(values(sorted));
     }
   });
 });

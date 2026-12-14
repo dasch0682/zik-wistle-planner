@@ -11,7 +11,9 @@
     type Temperament,
   } from '../engine/design/targetTuning.ts';
   import { DIMENSION_KEYS, gonzatoLowC, gonzatoLowD, toDesign, type WhistleDimensions } from '../engine/design/whistle.ts';
+  import type { Project } from '../engine/design/project.ts';
   import AirSettings from './AirSettings.svelte';
+  import { browserStorage, createAutosave } from './autosave.ts';
   import DimField from './DimField.svelte';
   import { formatNumber, MESSAGES, type Lang, type PlanId } from './i18n.ts';
   import BodyPlate from './plate/BodyPlate.svelte';
@@ -127,6 +129,71 @@
     }
   }
 
+  /** The whole state as saved to a file or in the browser. */
+  function currentProject(): Project {
+    const w = $state.snapshot(whistle) as WhistleDimensions;
+    const defaults = defaultHoleBounds(optMode, w.holes.length, optProfile);
+    const bounds = $state.snapshot(optBounds);
+    return {
+      name: projectName,
+      whistle: w,
+      key: { midi: keyMidi },
+      temperament,
+      tuning: $state.snapshot(tuning) as EditableNote[],
+      air: $state.snapshot(air),
+      blowingLevel,
+      optimization: {
+        mode: optMode,
+        profile: optProfile,
+        bounds: JSON.stringify(bounds) === JSON.stringify(defaults) ? null : bounds,
+      },
+    };
+  }
+
+  /** Called after a load replaced the state, so that the fields are re-created. */
+  function loaded(): void {
+    fitBounds();
+    version += 1;
+    loadToken += 1;
+  }
+
+  /** Replaces the state by a project. True when its bounds did not fit and were replaced. */
+  function applyProject(p: Project): boolean {
+    let bounds = p.optimization.bounds;
+    let ignored = false;
+    const expected = defaultHoleBounds(p.optimization.mode, p.whistle.holes.length, p.optimization.profile);
+    if (bounds === null) bounds = expected;
+    else if (bounds.lowerBound.length !== expected.lowerBound.length) {
+      bounds = expected;
+      ignored = true;
+    }
+    projectName = p.name;
+    whistle = p.whistle;
+    keyMidi = p.key.midi;
+    temperament = p.temperament;
+    tuning = p.tuning.map((n) => ({ ...n, openHole: [...n.openHole] }));
+    air = p.air;
+    blowingLevel = p.blowingLevel;
+    optMode = p.optimization.mode;
+    optBounds = bounds;
+    optProfile = p.optimization.profile;
+    loaded();
+    return ignored;
+  }
+
+  // Created before any change: the kept project is read once, the startup state is the reference.
+  const autosave = createAutosave(browserStorage(), currentProject());
+  /** Kept project still offered; null once used. */
+  let resumable = $state.raw(autosave.saved);
+  let resumeBoundsIgnored = $state(false);
+  $effect(() => autosave.update(currentProject));
+
+  function resume(): void {
+    if (resumable === null) return;
+    resumeBoundsIgnored = applyProject(resumable);
+    resumable = null;
+  }
+
   /** Prints only the template pages: the page is told through an attribute on <html>. */
   function printTemplate(): void {
     const root = document.documentElement;
@@ -158,6 +225,13 @@
     <button type="button" onclick={() => window.print()}>{t.print}</button>
     <button type="button" onclick={printTemplate} disabled={!valid}>{t.printTemplate}</button>
   </nav>
+  {#if resumable !== null}
+    <p class="resume">
+      <button type="button" onclick={resume}>{t.resume}</button>
+      <span>{t.resumeNote}</span>
+    </p>
+  {/if}
+  {#if resumeBoundsIgnored}<p class="resume warning" role="status">{t.projectBoundsIgnored}</p>{/if}
 </header>
 
 <main>
@@ -226,20 +300,11 @@
       <ProjectFiles
         bind:name={projectName}
         bind:whistle
-        bind:keyMidi
-        bind:temperament
         bind:tuning
-        bind:air
-        bind:blowingLevel
-        bind:optMode
-        bind:optBounds
-        bind:optProfile
+        {currentProject}
+        onopen={applyProject}
         {t}
-        onloaded={() => {
-          fitBounds();
-          version += 1;
-          loadToken += 1;
-        }}
+        onloaded={loaded}
       />
     </div>
   </section>
@@ -357,6 +422,13 @@
     font: inherit;
     padding: 0.35rem 0.75rem;
   }
+  .resume {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0.5rem 0 0;
+  }
   main {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
@@ -405,7 +477,8 @@
       padding: 0;
       font-size: 10pt;
     }
-    nav {
+    nav,
+    .resume {
       display: none;
     }
     main {
