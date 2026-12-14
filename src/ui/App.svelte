@@ -237,7 +237,7 @@
 <main>
   <section>
     <h2>{t.dimensions}</h2>
-    <p class="warning">{t.provisionalWarning}</p>
+    <p>{t.provisionalWarning}</p>
     {#key version}
       {#each DIMENSION_KEYS as key (key)}
         <DimField dim={whistle[key]} label={t.labels[key]} {t} />
@@ -273,7 +273,7 @@
     </div>
     {#if measuresDropped}<p class="warning" role="status">{t.measuresDropped}</p>{/if}
     <p>{t.tuningSource(keyText(keyMidi), t.temperaments[temperament])} {t.keyChangeNote}</p>
-    <p class="warning">
+    <p>
       {t.airNote(
         formatNumber(air.temperature, t.locale),
         formatNumber(air.pressure, t.locale),
@@ -314,7 +314,7 @@
     <p>{t.diagramNote}</p>
     <p class="muted">{t.originLegend}</p>
     {#if valid}
-      <p class="warning">
+      <p>
         {t.windowHeightNote(`${formatNumber(whistle.windowHeight.value, t.locale)} ${t.originMark[whistle.windowHeight.origin]}`)}
       </p>
     {/if}

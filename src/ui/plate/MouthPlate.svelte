@@ -139,7 +139,6 @@
   }
   .caveats {
     font-size: 0.85rem;
-    color: var(--alert);
     max-width: 34rem;
     margin: 0.5rem auto;
   }

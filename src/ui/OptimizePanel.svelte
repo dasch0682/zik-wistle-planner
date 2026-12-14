@@ -308,7 +308,7 @@
 </p>
 {#if status === 'running'}<p class="muted stop-note">{t.optimizeStopNote}</p>{/if}
 {#if !valid}<p class="warning invalid-note">{t.optimizeInvalid}</p>{/if}
-{#if status === 'stopped'}<p class="warning" role="status">{t.optimizeStopped}</p>{/if}
+{#if status === 'stopped'}<p role="status">{t.optimizeStopped}</p>{/if}
 {#if status === 'invalid'}<p class="error" role="alert">{t.optimizeInvalid} {describeEngineError(errorInfo, t)}</p>{/if}
 {#if status === 'failed'}<p class="error" role="alert">{t.optimizeFailed} {describeEngineError(errorInfo, t)}</p>{/if}
 

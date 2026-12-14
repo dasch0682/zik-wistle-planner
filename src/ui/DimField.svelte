@@ -47,8 +47,7 @@
     text-align: center;
   }
   .hypothese {
-    border: 1px dashed var(--alert);
-    color: var(--alert);
+    border: 1px dashed var(--ink);
   }
   .saisie {
     font-weight: bold;

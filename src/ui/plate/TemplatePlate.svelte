@@ -18,6 +18,8 @@
   const left = $derived(l.strip.x);
   const right = $derived(l.strip.x + l.strip.width);
   const TICK = { mm: 1.2, five: 2.2, ten: 4 };
+  // Both "*" marks share one footnote block: one line per distinct reservation.
+  const footnotes = $derived([...new Set([l.window.length, l.window.width].flatMap((d) => (d.caveat ? [t.caveats[d.caveat]] : [])))]);
   const rulerTicks = Array.from({ length: RULER_LENGTH + 1 }, (_, mm) => mm);
 
   const num = (v: number): string => formatNumber(v, t.locale);
@@ -120,8 +122,10 @@
 
       <text class="tiny" x={l.strip.axisX} y={AREA_TOP + AREA_HEIGHT + 4} text-anchor="middle">{t.templateAxis}</text>
 
-      {#if p.number === 1 && (l.window.length.caveat || l.window.width.caveat)}
-        <text class="tiny print-only" x="10" y={AREA_TOP + AREA_HEIGHT + 8}>* {t.caveats[l.window.length.caveat ?? l.window.width.caveat!]}</text>
+      {#if p.number === 1}
+        {#each footnotes as note, i (note)}
+          <text class="tiny print-only" x="10" y={AREA_TOP + AREA_HEIGHT + 7.5 + 3 * i}>* {note}</text>
+        {/each}
       {/if}
 
       <!-- 100 mm ruler: check it after printing. -->
