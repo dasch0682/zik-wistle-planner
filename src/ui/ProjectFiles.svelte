@@ -22,7 +22,10 @@
     onopen,
     t,
     onloaded,
+    part,
   }: {
+    /** "project": JSON save and open; "xml": WIDesigner export and import. */
+    part: 'project' | 'xml';
     name: string;
     whistle: WhistleDimensions;
     tuning: EditableNote[];
@@ -205,36 +208,36 @@
   }
 </script>
 
-<h3>{t.filesTitle}</h3>
-<p>{t.filesIntro}</p>
-<label class="inline">
-  {t.projectName}
-  <input type="text" bind:value={name} />
-</label>
-<div class="row">
-  <button type="button" onclick={save}>{t.projectSave}</button>
-  <label class="button">
-    {t.projectOpen}
-    <input type="file" accept=".json,application/json" onchange={openProject} />
-  </label>
-</div>
-
-<h4>{t.xmlTitle}</h4>
-<p class="muted">{t.xmlIntro} {t.xmlReplaces}</p>
-<div class="row">
-  <button type="button" onclick={exportInstrument}>{t.xmlExportInstrument}</button>
-  <button type="button" onclick={exportTuning}>{t.xmlExportTuning}</button>
-</div>
-<div class="row">
-  <label class="button">
-    {t.xmlImportInstrument}
-    <input type="file" accept=".xml,application/xml,text/xml" onchange={importInstrument} />
-  </label>
-  <label class="button">
-    {t.xmlImportTuning}
-    <input type="file" accept=".xml,application/xml,text/xml" onchange={importTuning} />
-  </label>
-</div>
+{#if part === 'project'}
+  <div class="row">
+    <label class="inline">
+      {t.projectName}
+      <input type="text" bind:value={name} />
+    </label>
+    <button type="button" onclick={save}>{t.projectSave}</button>
+    <label class="button">
+      {t.projectOpen}
+      <input type="file" accept=".json,application/json" onchange={openProject} />
+    </label>
+  </div>
+{:else}
+  <h3>{t.xmlTitle}</h3>
+  <p class="muted">{t.filesIntro} {t.xmlIntro} {t.xmlReplaces}</p>
+  <div class="row">
+    <button type="button" onclick={exportInstrument}>{t.xmlExportInstrument}</button>
+    <button type="button" onclick={exportTuning}>{t.xmlExportTuning}</button>
+  </div>
+  <div class="row">
+    <label class="button">
+      {t.xmlImportInstrument}
+      <input type="file" accept=".xml,application/xml,text/xml" onchange={importInstrument} />
+    </label>
+    <label class="button">
+      {t.xmlImportTuning}
+      <input type="file" accept=".xml,application/xml,text/xml" onchange={importTuning} />
+    </label>
+  </div>
+{/if}
 
 {#if pendingTaper !== null}
   {@const pending = pendingTaper}

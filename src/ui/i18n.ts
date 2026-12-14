@@ -70,6 +70,17 @@ export interface Messages {
   addNote: string;
   removeNote: string;
   advancedTitle: string;
+  stepPlanTitle: string;
+  stepTuningTitle: string;
+  stepMakeTitle: string;
+  advancedSection: string;
+  advancedContents: string;
+  /** Signs shown on the closed "advanced" section. */
+  signRunning: string;
+  signError: string;
+  signConfirm: string;
+  signResult: string;
+  signFile: string;
   airHelp: string;
   airBlown: string;
   airAmbient: string;
@@ -307,7 +318,17 @@ const fr: Messages = {
   targetHelp: 'Cliquer un trou pour l’ouvrir ou le fermer. Cible vide : note sans fréquence visée, sans écart calculé.',
   addNote: 'Ajouter une note',
   removeNote: 'Supprimer la note',
-  advancedTitle: 'Réglages avancés : air et souffle',
+  advancedTitle: 'Air et souffle',
+  stepPlanTitle: 'Plan et tube',
+  stepTuningTitle: 'Accord (facultatif)',
+  stepMakeTitle: 'Fabriquer et imprimer',
+  advancedSection: 'Avancé',
+  advancedContents: 'Optimisation, calibration, XML, air et souffle',
+  signRunning: 'calcul en cours',
+  signError: 'erreur',
+  signConfirm: 'confirmation attendue',
+  signResult: 'résultat disponible',
+  signFile: 'message de fichier',
   airHelp:
     'L’air dans le tube fixe la vitesse du son, donc toutes les notes. Défaut : air soufflé. Sur un tube PVC d’exemple, l’air ambiant baisse l’accord prédit d’environ 11 cents.',
   airBlown: 'Air soufflé (défaut)',
@@ -606,7 +627,17 @@ const en: Messages = {
   targetHelp: 'Click a hole to open or close it. Empty target: a note with no target frequency, no deviation computed.',
   addNote: 'Add a note',
   removeNote: 'Remove the note',
-  advancedTitle: 'Advanced settings: air and blowing',
+  advancedTitle: 'Air and blowing',
+  stepPlanTitle: 'Plan and tube',
+  stepTuningTitle: 'Tuning (optional)',
+  stepMakeTitle: 'Make and print',
+  advancedSection: 'Advanced',
+  advancedContents: 'Optimization, calibration, XML, air and blowing',
+  signRunning: 'calculation running',
+  signError: 'error',
+  signConfirm: 'confirmation needed',
+  signResult: 'result available',
+  signFile: 'file message',
   airHelp:
     'The air in the tube sets the speed of sound, hence every note. Default: blown air. On an example PVC tube, room air lowers the predicted tuning by about 11 cents.',
   airBlown: 'Blown air (default)',

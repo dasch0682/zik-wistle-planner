@@ -53,6 +53,8 @@
   let optProfile = $state<WhistleBoundProfile>('lowWhistle');
   // Changes when a project or file was loaded (the optimization bound fields are re-created).
   let loadToken = $state(0);
+  // Re-creates the XML block when a project file is opened, which clears its messages.
+  let openCount = $state(0);
   // Re-creates the fields on reset, so that they show the plan values again.
   let version = $state(0);
 
@@ -204,6 +206,13 @@
     window.print();
   }
 
+  /** Opens a project file: the pending XML confirmation and messages no longer apply. */
+  function openFile(p: Project): boolean {
+    const ignored = applyProject(p);
+    openCount += 1;
+    return ignored;
+  }
+
   const keyText = (midi: number): string =>
     t.keyName(keyLabel({ midi }), formatNumber(referenceFrequency({ midi }), t.locale, 1));
 </script>
@@ -215,17 +224,20 @@
     <button type="button" onclick={() => (lang = lang === 'fr' ? 'en' : 'fr')}>
       {lang === 'fr' ? 'English' : 'Français'}
     </button>
-    <label class="inline">
-      {t.planLabel}
-      <select bind:value={plan} onchange={reset}>
-        {#each Object.keys(PLANS) as id (id)}
-          <option value={id}>{t.plans[id as PlanId]}</option>
-        {/each}
-      </select>
-    </label>
-    <button type="button" onclick={reset}>{t.reset}</button>
-    <button type="button" onclick={() => window.print()}>{t.print}</button>
   </nav>
+  <!-- Project file: acts on the whole page, so it stays at the top, next to "resume". -->
+  <div class="files project" role="group" aria-label={t.filesTitle}>
+    <ProjectFiles
+      part="project"
+      bind:name={projectName}
+      bind:whistle
+      bind:tuning
+      {currentProject}
+      onopen={openFile}
+      {t}
+      onloaded={loaded}
+    />
+  </div>
   {#if resumable !== null}
     <p class="resume">
       <button type="button" onclick={resume}>{t.resume}</button>
@@ -237,7 +249,20 @@
 
 <main>
   <section>
-    <h2>{t.dimensions}</h2>
+    <h2 class="screen-only">1. {t.stepPlanTitle}</h2>
+    <div class="settings screen-only">
+      <label class="inline">
+        {t.planLabel}
+        <select bind:value={plan} onchange={reset}>
+          {#each Object.keys(PLANS) as id (id)}
+            <option value={id}>{t.plans[id as PlanId]}</option>
+          {/each}
+        </select>
+      </label>
+      <button type="button" onclick={reset}>{t.reset}</button>
+    </div>
+    <h3 class="screen-only">{t.dimensions}</h3>
+    <h2 class="print-only">{t.dimensions}</h2>
     <p>{t.provisionalWarning}</p>
     {#key version}
       {#each DIMENSION_KEYS as key (key)}
@@ -253,7 +278,9 @@
   </section>
 
   <section>
-    <h2>{t.tuning}</h2>
+    <h2 class="screen-only">2. {t.stepTuningTitle}</h2>
+    <h3 class="screen-only">{t.tuning}</h3>
+    <h2 class="print-only">{t.tuning}</h2>
     <div class="settings">
       <label class="inline">
         {t.keyLabel}
@@ -290,25 +317,12 @@
     {/each}
     {#if result.failed}<p class="error" role="alert">{t.calculationFailed}</p>{/if}
     <TuningTable bind:tuning notes={result.notes} {valid} holeCount={whistle.holes.length} {t} />
-    <AirSettings bind:air bind:blowingLevel {t} />
-    <div class="optimize">
-      <OptimizePanel {whistle} {tuning} {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} bind:mode={optMode} bind:bounds={optBounds} {loadToken} profile={optProfile} />
-    </div>
-    <div class="calibrate">
-      <CalibratePanel {whistle} bind:tuning {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} />
-    </div>
-    <div class="files">
-      <ProjectFiles
-        bind:name={projectName}
-        bind:whistle
-        bind:tuning
-        {currentProject}
-        onopen={applyProject}
-        {t}
-        onloaded={loaded}
-      />
-    </div>
   </section>
+
+  <div class="step-make screen-only">
+    <h2>3. {t.stepMakeTitle}</h2>
+    <button type="button" onclick={() => window.print()}>{t.print}</button>
+  </div>
 
   <!-- Notes common to all plates: once on screen. Each printed plate carries its own copy. -->
   <div class="plate-notes">
@@ -371,6 +385,41 @@
     {/if}
   </section>
 </main>
+
+<!-- Folding keeps the panels mounted: workers, results and messages survive. The summary shows
+     a sign for what happens inside while it is closed. -->
+<details class="advanced">
+  <summary>
+    <h2>{t.advancedSection}</h2>
+    <span class="contents">{t.advancedContents}</span>
+    <span class="sign sign-running">{t.signRunning}</span>
+    <span class="sign sign-error">{t.signError}</span>
+    <span class="sign sign-confirm">{t.signConfirm}</span>
+    <span class="sign sign-result">{t.signResult}</span>
+    <span class="sign sign-file">{t.signFile}</span>
+  </summary>
+  <div class="optimize">
+    <OptimizePanel {whistle} {tuning} {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} bind:mode={optMode} bind:bounds={optBounds} {loadToken} profile={optProfile} />
+  </div>
+  <div class="calibrate">
+    <CalibratePanel {whistle} bind:tuning {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} />
+  </div>
+  <div class="files xml">
+    {#key openCount}
+      <ProjectFiles
+        part="xml"
+        bind:name={projectName}
+        bind:whistle
+        bind:tuning
+        {currentProject}
+        onopen={openFile}
+        {t}
+        onloaded={loaded}
+      />
+    {/key}
+  </div>
+  <AirSettings bind:air bind:blowingLevel {t} />
+</details>
 
 <footer>
   <p>
@@ -479,6 +528,58 @@
     color: var(--muted);
     font-size: 0.85rem;
   }
+  .project {
+    margin-top: 0.5rem;
+  }
+  .step-make {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: center;
+  }
+  .step-make h2 {
+    margin: 0;
+  }
+  .advanced {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+  .advanced summary {
+    cursor: pointer;
+    padding: 0.5rem 0;
+  }
+  .advanced summary h2 {
+    display: inline;
+    margin-right: 0.5rem;
+  }
+  .contents {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  /* Signs of the closed section, read from what the panels currently show. */
+  .sign {
+    display: none;
+    margin-left: 0.5rem;
+    padding: 0 0.4rem;
+    border: 1px solid var(--rule);
+    border-radius: 0.25rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  .sign-error,
+  .sign-confirm {
+    color: var(--alert);
+    border-color: var(--alert);
+    font-weight: bold;
+  }
+  :global(.advanced:not([open]):has(progress) .sign-running),
+  :global(.advanced:not([open]):has([role='alert']) .sign-error),
+  :global(.advanced:not([open]):has([role='alertdialog']) .sign-confirm),
+  :global(.advanced:not([open]):has(table.result) .sign-result),
+  :global(.advanced:not([open]):has(.notice:not(.error)) .sign-file) {
+    display: inline-block;
+  }
   /* Mentions said once on screen but needed on each printed page. */
   @media screen {
     :global(.print-only) {
@@ -510,7 +611,10 @@
     }
     nav,
     .plate-notes,
-    .resume {
+    .resume,
+    .screen-only,
+    .project,
+    .advanced {
       display: none;
     }
     main {
