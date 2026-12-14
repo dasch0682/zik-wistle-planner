@@ -10,11 +10,19 @@
     referenceFrequency,
     type Temperament,
   } from '../engine/design/targetTuning.ts';
-  import { DIMENSION_KEYS, gonzatoLowC, gonzatoLowD, toDesign, type WhistleDimensions } from '../engine/design/whistle.ts';
+  import {
+    gonzatoLowC,
+    gonzatoLowD,
+    toDesign,
+    type DimensionKey,
+    type WhistleDimensions,
+  } from '../engine/design/whistle.ts';
   import type { Project } from '../engine/design/project.ts';
   import AirSettings from './AirSettings.svelte';
   import { browserStorage, createAutosave } from './autosave.ts';
   import DimField from './DimField.svelte';
+  import { badDimensions, MOUTH_KEYS, mouthSigns, positive } from './dimIssues.ts';
+  import HoleTable from './HoleTable.svelte';
   import { formatNumber, MESSAGES, type Lang, type PlanId } from './i18n.ts';
   import { allDims, originLegend, withMark } from './marks.ts';
   import BodyPlate from './plate/BodyPlate.svelte';
@@ -37,6 +45,11 @@
   };
   const TEMPERAMENTS: readonly Temperament[] = ['just', 'equal'];
   const PPM = 1e-6;
+  const TUBE_KEYS: readonly DimensionKey[] = ['innerDiameter', 'outerDiameter'];
+  const BODY_KEYS: readonly DimensionKey[] = ['wallThickness', 'length'];
+  /** Parts of step 1; each dimension error is shown once, under the part it comes from. */
+  type Group = 'tube' | 'body' | 'mouth' | 'holes';
+  const DIMENSION_ISSUES: readonly Issue['code'][] = ['notPositive', 'boreOrder', 'holeOrder', 'holeOutside'];
 
   let lang = $state<Lang>(navigator.language.startsWith('fr') ? 'fr' : 'en');
   let plan = $state<PlanId>('D');
@@ -75,6 +88,22 @@
   const outerMismatch = $derived(
     Math.abs(whistle.outerDiameter.value - whistle.innerDiameter.value - 2 * whistle.wallThickness.value) > 1e-9,
   );
+
+  // Window and beak fields are folded on screen; they stay mounted and are always printed.
+  let mouthOpen = $state(false);
+  const bad = $derived(badDimensions(whistle));
+  const signs = $derived(mouthSigns(whistle));
+  const dimensionIssues = $derived(result.issues.filter((i) => DIMENSION_ISSUES.includes(i.code)));
+  const tuningIssues = $derived(result.issues.filter((i) => !DIMENSION_ISSUES.includes(i.code)));
+  const misplaced = $derived(dimensionIssues.flatMap((i) => (i.hole === undefined ? [] : [i.hole])));
+
+  function groupOf(issue: Issue): Group {
+    if (issue.hole !== undefined) return 'holes';
+    if (TUBE_KEYS.some((k) => bad.has(k))) return 'tube';
+    if (BODY_KEYS.some((k) => bad.has(k))) return 'body';
+    if (MOUTH_KEYS.some((k) => bad.has(k))) return 'mouth';
+    return whistle.holes.every((h) => positive(h.position) && positive(h.diameter)) ? 'body' : 'holes';
+  }
 
   $effect(() => {
     document.documentElement.lang = lang;
@@ -217,6 +246,20 @@
     t.keyName(keyLabel({ midi }), formatNumber(referenceFrequency({ midi }), t.locale, 1));
 </script>
 
+{#snippet fields(keys: readonly DimensionKey[])}
+  {#each keys as key (key)}
+    <DimField dim={whistle[key]} label={t.labels[key]} invalid={bad.has(key)} {t} />
+  {/each}
+{/snippet}
+
+{#snippet errors(group: Group)}
+  {#each dimensionIssues.filter((i) => groupOf(i) === group) as issue, i (i)}
+    <p class="error" role="alert">
+      {t.issues[issue.code]}{issue.hole ? ` (${t.hole} ${issue.hole})` : ''}
+    </p>
+  {/each}
+{/snippet}
+
 <header>
   <h1>{t.title}</h1>
   <p>{t.subtitle}</p>
@@ -265,16 +308,41 @@
     <h2 class="print-only">{t.dimensions}</h2>
     <p>{t.provisionalWarning}</p>
     {#key version}
-      {#each DIMENSION_KEYS as key (key)}
-        <DimField dim={whistle[key]} label={t.labels[key]} {t} />
-      {/each}
+      <div class="tube">
+        <h4>{t.measureTitle}</h4>
+        {@render fields(TUBE_KEYS)}
+      </div>
+      {@render errors('tube')}
+      {@render fields(BODY_KEYS)}
+      {#if outerMismatch}<p class="warning">{t.outerMismatch}</p>{/if}
+      {@render errors('body')}
+
+      <h4 class="print-only">{t.mouthDimensions}</h4>
+      <button
+        type="button"
+        class="fold screen-only"
+        aria-expanded={mouthOpen}
+        aria-controls="mouth-fields"
+        onclick={() => (mouthOpen = !mouthOpen)}
+      >
+        <span aria-hidden="true">{mouthOpen ? '▾' : '▸'}</span>
+        {t.mouthDimensions}
+        {#if !mouthOpen}
+          {#if signs.error}<span class="badge alert">{t.foldError}</span>{/if}
+          {#if signs.assumed > 0}<span class="badge">{t.foldAssumed(signs.assumed)}</span>{/if}
+          {#if signs.readings > 0}<span class="badge">{t.foldReadings(signs.readings)}</span>{/if}
+        {/if}
+      </button>
+      <div id="mouth-fields" class:folded={!mouthOpen}>
+        {@render fields(MOUTH_KEYS)}
+      </div>
+      {@render errors('mouth')}
+
       <h3>{t.holes}</h3>
-      {#each whistle.holes as hole, i (i)}
-        <DimField dim={hole.position} label="{t.hole} {i + 1} · {t.position}" {t} />
-        <DimField dim={hole.diameter} label="{t.hole} {i + 1} · {t.diameter}" {t} />
-      {/each}
+      <HoleTable holes={whistle.holes} {misplaced} {t} />
+      {@render errors('holes')}
     {/key}
-    {#if outerMismatch}<p class="warning">{t.outerMismatch}</p>{/if}
+    {#if result.failed}<p class="error" role="alert">{t.calculationFailed}</p>{/if}
   </section>
 
   <section>
@@ -310,12 +378,9 @@
         formatNumber(blowingLevel, t.locale),
       )}
     </p>
-    {#each result.issues as issue, i (i)}
-      <p class="error" role="alert">
-        {t.issues[issue.code]}{issue.hole ? ` (${t.hole} ${issue.hole})` : ''}
-      </p>
+    {#each tuningIssues as issue, i (i)}
+      <p class="error" role="alert">{t.issues[issue.code]}</p>
     {/each}
-    {#if result.failed}<p class="error" role="alert">{t.calculationFailed}</p>{/if}
     <TuningTable bind:tuning notes={result.notes} {valid} holeCount={whistle.holes.length} {t} />
   </section>
 
@@ -513,6 +578,41 @@
   /* Lets a grid column shrink below its content, so the table scrolls instead. */
   main > section {
     min-width: 0;
+  }
+  /* The negative margin keeps the framed fields aligned with the ones below. */
+  .tube {
+    padding: 0.5rem 0.5rem 0.1rem;
+    margin: 0 calc(-0.5rem - 2px) 0.4rem;
+    border: 2px solid var(--ink);
+    border-radius: 0.25rem;
+  }
+  h4 {
+    margin: 0 0 0.4rem;
+  }
+  .fold {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 0.4rem;
+    text-align: left;
+  }
+  .badge {
+    padding: 0 0.4rem;
+    border: 1px solid var(--rule);
+    border-radius: 0.25rem;
+    font-size: 0.8rem;
+  }
+  .alert {
+    color: var(--alert);
+    border-color: var(--alert);
+    font-weight: bold;
+  }
+  @media screen {
+    .folded {
+      display: none;
+    }
   }
   .warning,
   .error {

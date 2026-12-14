@@ -43,6 +43,14 @@ export interface Messages {
   dimensions: string;
   holes: string;
   hole: string;
+  /** Header of the hole number column. */
+  holeNumber: string;
+  measureTitle: string;
+  /** Title of the folded window and beak dimensions, and what the fold signals. */
+  mouthDimensions: string;
+  foldError: string;
+  foldAssumed: (n: number) => string;
+  foldReadings: (n: number) => string;
   position: string;
   diameter: string;
   labels: Record<DimensionKey, string>;
@@ -277,6 +285,12 @@ const fr: Messages = {
   dimensions: 'Cotes (mm)',
   holes: 'Trous, mesurés depuis le biseau',
   hole: 'Trou',
+  holeNumber: 'N°',
+  measureTitle: 'Mesurez votre tube',
+  mouthDimensions: 'Fenêtre et bec',
+  foldError: 'erreur à corriger',
+  foldAssumed: (n) => `${n} hypothèse${n > 1 ? 's' : ''}`,
+  foldReadings: (n) => `${n} interprétation${n > 1 ? 's' : ''}`,
   position: 'Position',
   diameter: 'Diamètre',
   labels: {
@@ -587,6 +601,12 @@ const en: Messages = {
   dimensions: 'Dimensions (mm)',
   holes: 'Holes, measured from the blade',
   hole: 'Hole',
+  holeNumber: 'No.',
+  measureTitle: 'Measure your tube',
+  mouthDimensions: 'Window and beak',
+  foldError: 'error to fix',
+  foldAssumed: (n) => `${n} assumption${n > 1 ? 's' : ''}`,
+  foldReadings: (n) => `${n} interpretation${n > 1 ? 's' : ''}`,
   position: 'Position',
   diameter: 'Diameter',
   labels: {
