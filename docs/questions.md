@@ -87,6 +87,8 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 
 **Pour trancher.** Vos valeurs d'usage pour un low whistle (écart max entre deux doigts, diamètre max couvrable).
 
+**Décision du 14/12/2026.** Modifier les bornes pour qu'elles couvrent un low whistle, d'après les exemples disponibles, avec une marge. Appliqué : profil `lowWhistle` dans `src/engine/optimization/whistleDefaults.ts`, tiré des deux plans de Gonzato (`docs/plan.md`) avec environ 25 % de marge. Ø trou max 9,1 → 16 mm ; écart max entre trous voisins 40 → 60 mm ; longueur de perce max 600 → 800 mm. Le reste garde les valeurs Java (écart entre les mains ≤ 100 mm, dernier trou → pied ≤ 200 mm, minimums inchangés). Le profil `java` reste celui des tests d'identité. L'interface utilisera `lowWhistle`, bornes réglables. Test : `tests/optimization/lowWhistleBounds.test.ts`. Incertain : un trou de 16 mm peut être difficile à boucher ; la marge n'est pas tirée d'une mesure de main.
+
 ### A4. BOBYQA : porter le code de commons-math3 ou prendre une bibliothèque ?
 
 **Contexte.** BOBYQA est l'algorithme qui ajuste les cotes pas à pas pour réduire l'erreur. C'est l'optimiseur de presque toutes les fonctions du whistle (`modele.md` §8.2).

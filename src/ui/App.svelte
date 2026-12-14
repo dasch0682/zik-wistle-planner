@@ -8,6 +8,11 @@
   import DimField from './DimField.svelte';
   import { formatNumber, MESSAGES, type Lang } from './i18n.ts';
   import BodyPlate from './plate/BodyPlate.svelte';
+  import MouthPlate from './plate/MouthPlate.svelte';
+  import OverviewPlate from './plate/OverviewPlate.svelte';
+  import StepsPlate from './plate/StepsPlate.svelte';
+  import TemplatePlate from './plate/TemplatePlate.svelte';
+  import WindowPlate from './plate/WindowPlate.svelte';
 
   let lang = $state<Lang>(navigator.language.startsWith('fr') ? 'fr' : 'en');
   let whistle = $state(gonzatoLowD());
@@ -40,6 +45,14 @@
     version += 1;
   }
 
+  /** Prints only the template pages: the page is told through an attribute on <html>. */
+  function printTemplate(): void {
+    const root = document.documentElement;
+    root.dataset.print = 'template';
+    window.addEventListener('afterprint', () => delete root.dataset.print, { once: true });
+    window.print();
+  }
+
   const hz = (value: number | null): string => (value === null ? '–' : formatNumber(value, t.locale, 1));
   const signed = (value: number | null): string =>
     value === null ? '–' : `${value > 0 ? '+' : ''}${formatNumber(value, t.locale, 0)}`;
@@ -54,6 +67,7 @@
     </button>
     <button type="button" onclick={reset}>{t.reset}</button>
     <button type="button" onclick={() => window.print()}>{t.print}</button>
+    <button type="button" onclick={printTemplate} disabled={!valid}>{t.printTemplate}</button>
   </nav>
 </header>
 
@@ -115,6 +129,30 @@
   </section>
 
   <section class="plate">
+    <h2>{t.overviewTitle}</h2>
+    <p>{t.overviewNote}</p>
+    {#if valid}
+      <OverviewPlate {whistle} {t} />
+    {/if}
+  </section>
+
+  <section class="plate">
+    <h2>{t.mouthTitle}</h2>
+    <p>{t.mouthNote}</p>
+    {#if valid}
+      <MouthPlate {whistle} {t} />
+    {/if}
+  </section>
+
+  <section class="plate">
+    <h2>{t.windowTitle}</h2>
+    <p>{t.windowNote}</p>
+    {#if valid}
+      <WindowPlate {whistle} {t} />
+    {/if}
+  </section>
+
+  <section class="plate">
     <h2>{t.plateTitle}</h2>
     <p>{t.plateNote}</p>
     {#if valid}
@@ -122,6 +160,24 @@
     {:else}
       {#each result.issues as issue, i (i)}<p class="error">{t.issues[issue.code]}</p>{/each}
       {#if result.failed}<p class="error">{t.calculationFailed}</p>{/if}
+    {/if}
+  </section>
+
+  <section class="plate">
+    <h2>{t.stepsTitle}</h2>
+    <p>{t.stepsNote}</p>
+    {#if valid}
+      <StepsPlate {whistle} {t} />
+    {/if}
+  </section>
+
+  <section class="template-section">
+    <h2>{t.templateTitle}</h2>
+    <p>{t.templateNote}</p>
+    {#if valid}
+      <p class="warning">{t.templateOuterAssumed}</p>
+      <button type="button" onclick={printTemplate}>{t.printTemplate}</button>
+      <TemplatePlate {whistle} {t} />
     {/if}
   </section>
 </main>
@@ -230,6 +286,23 @@
     }
     .plate h2 {
       margin-top: 0;
+    }
+    /* The ordinary print leaves the template out; the template print leaves everything else out. */
+    .template-section {
+      display: none;
+    }
+    :global(html[data-print='template']) header,
+    :global(html[data-print='template']) main > section:not(.template-section),
+    :global(html[data-print='template']) .template-section > :not(:global(.sheets)) {
+      display: none;
+    }
+    :global(html[data-print='template']) .template-section {
+      display: block;
+    }
+    :global(html[data-print='template'] body) {
+      max-width: none;
+      margin: 0;
+      padding: 0;
     }
   }
 </style>

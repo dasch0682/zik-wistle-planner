@@ -5,8 +5,10 @@
 // Modified 2026-12-13: rewritten in TypeScript for zik-wistle-planner.
 // License: GPL-3.0-or-later.
 //
-// Not ported: key and innerCurvatureRadius (whistle holes are finger holes, without
-// a key; the curvature radius is never read by the calculation), getRatio/setRatio
+// Modified 2026-12-14: innerCurvatureRadius added (never read by the calculation;
+// kept so that the XML round trip loses nothing, docs/questions.md D4).
+//
+// Not ported: key (whistle holes are finger holes, without a key), getRatio/setRatio
 // (optimization), checkValidity (input validation).
 
 import type { BorePointInterface } from './BorePointInterface.ts';
@@ -17,6 +19,7 @@ export class Hole implements ComponentInterface, BorePointInterface {
   protected height: number;
   protected position: number;
   protected diameter: number;
+  protected innerCurvatureRadius: number | null = null;
 
   protected boreDiameter = 0;
 
@@ -32,6 +35,14 @@ export class Hole implements ComponentInterface, BorePointInterface {
 
   setDiameter(diameter: number): void {
     this.diameter = diameter;
+  }
+
+  getInnerCurvatureRadius(): number | null {
+    return this.innerCurvatureRadius;
+  }
+
+  setInnerCurvatureRadius(innerCurvatureRadius: number | null): void {
+    this.innerCurvatureRadius = innerCurvatureRadius;
   }
 
   getHeight(): number {
@@ -63,6 +74,9 @@ export class Hole implements ComponentInterface, BorePointInterface {
     this.position *= multiplier;
     this.diameter *= multiplier;
     this.boreDiameter *= multiplier;
+    if (this.innerCurvatureRadius !== null) {
+      this.innerCurvatureRadius *= multiplier;
+    }
   }
 
   setBoreDiameter(boreDiameter: number): void {

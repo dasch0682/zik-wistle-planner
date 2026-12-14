@@ -7,6 +7,7 @@
 // License: GPL-3.0-or-later.
 // Only what the tuners and evaluators use. The copy constructor, which drops the
 // optimization weight in Java, is not ported (only the tuning wizard reaches it).
+// Modified 2026-12-14: getStoredOptimizationWeight added for the XML writer.
 
 import type { Note } from './Note.ts';
 
@@ -57,6 +58,11 @@ export class Fingering {
     if (this.optimizationWeight < 0) {
       return 0;
     }
+    return this.optimizationWeight;
+  }
+
+  /** The stored weight, null if unset (getOptimizationWeight turns null into 1). Not in Java. */
+  getStoredOptimizationWeight(): number | null {
     return this.optimizationWeight;
   }
 

@@ -1,6 +1,6 @@
 # Passation
 
-État au 14/12/2026 (fin de phase 4). À lire en premier dans une nouvelle session, avec `CLAUDE.md`.
+État au 14/12/2026 (phase 5 en cours). À lire en premier dans une nouvelle session, avec `CLAUDE.md`.
 
 ## Où en est le projet
 - Phases 0, 1, 2 faites. Phase 3 faite et validée le 14/12/2026. Phase 4 faite et validée le 14/12/2026, commitée.
@@ -22,13 +22,12 @@
 ## Questions à poser à l'utilisateur
 - Valeurs absentes des plans de Gonzato (paroi, fenêtre, canal, bouchon, beta) : mesures ou valeurs provisoires.
 - A2 (air ; provisoire : soufflé), A6 (niveau de souffle ; provisoire : 5 non réglable).
-- A3 (bornes d'un low whistle) : bornes Java dans `src/engine/optimization/whistleDefaults.ts`, à revoir avant l'interface.
 - Faut-il porter `FastMath` pour une trajectoire d'optimisation identique au Java ? Aujourd'hui : même optimum, norme finale à 2e-12, nombre d'évaluations à ±17 %.
 
 ## Reste à faire (issu de la relecture)
 - Fait le 14/12/2026 : fixtures et tests des branches non couvertes (`fixtures/java/branches/`, `tests/branches/`, voir `docs/fixtures.md`).
 - `setInstrument` convertit l'instrument de l'appelant en mètres, sur place : ne jamais lui passer un objet partagé.
-- Phase 5 : lecteur XML (étape 16). `checkValidity` n'est pas porté : la validation est dans `src/engine/design/design.ts`.
+- Phase 5 : lecteur XML (étape 16) fait. `checkValidity` n'est pas porté : la validation est dans `src/engine/design/design.ts`.
 - Phase 6 : livrer `LICENSE`, `NOTICE` et `licenses/` avec `dist`.
 
 ## Phase 4 : ce qui a été fait
@@ -41,5 +40,11 @@
 - Étape 33 (CMA-ES, DIRECT, lecteur XML des contraintes) : non faite.
 - Tests : 511 réussis, 1 ignoré (DIRECT), environ 40 s.
 
+## Phase 5 : en cours
+Découpage et état : `docs/taches/phase5-plan.md`. Faites : tâche 1 (XML, `docs/taches/phase5-xml.md`), 2 (vue d'ensemble, `phase5-vue-ensemble.md`), 3 (bec et fenêtre, `phase5-bec-fenetre.md`), 4 (étapes, `phase5-etapes.md`), 5 (gabarit 1:1, `phase5-gabarit.md`). Tests : 586 réussis, 1 ignoré ; `npm run check` sans erreur. Rien n'est commité pour la phase 5.
+- Cotes absentes du modèle, dessinées « non modélisées » : longueur du bec et du bouchon, angle du biseau, largeur du canal.
+- Gabarit : impression sur papier réel et Firefox non vérifiés. Trou 5 du RÉ coupé au raccord des pages 2 et 3 (entier page 2).
+- A2 et A6 : appliquer les recommandations (réglables, défauts souffle et 5). A3 décidé le 14/12/2026 : profil de bornes `lowWhistle` (voir `docs/questions.md` A3), à utiliser dans l'interface (tâche 7).
+
 ## Prochaine étape
-Phase 5 (interface et planches).
+Tâches 6 à 9 (interface), en commençant par la 6 (saisie complète). Elles touchent toutes `App.svelte` et `i18n.ts` : une à la fois.

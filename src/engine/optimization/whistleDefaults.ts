@@ -12,6 +12,10 @@
 // calibration bounds were added 2026-12-14). The constraints-file path, the
 // BLANK_CONSTRAINTS_INTENT replacement (0..1) and the other objective functions are not
 // ported. Java line numbers below refer to WhistleStudyModel.java.
+//
+// Modified 2026-12-14 (decision A3, docs/questions.md): a second bound profile,
+// 'lowWhistle', not in the Java. The Java bounds exclude the low whistles of the test
+// cases (docs/plan.md). The 'java' profile stays the default, for identity with Java.
 
 // l. 117-126: minimum and maximum bore length (position of the bottom bore point) and
 // hole diameter, in metres.
@@ -19,6 +23,49 @@ export const MIN_BORE_LENGTH = 0.2;
 export const MAX_BORE_LENGTH = 0.6;
 export const MIN_HOLE_DIAMETER = 0.004;
 export const MAX_HOLE_DIAMETER = 0.0091;
+
+/**
+ * Bound profile. 'java': WhistleStudyModel values. 'lowWhistle': not in the Java,
+ * derived from the two low whistles of docs/plan.md (Gonzato, D and C) with about 25 %
+ * margin: largest hole 13 mm -> 16 mm; largest gap between neighbouring holes, outside
+ * the gap between hands, 48 mm -> 60 mm; longest bore 614 mm -> 800 mm. Other bounds
+ * already fit both examples and keep the Java values.
+ */
+export type WhistleBoundProfile = 'java' | 'lowWhistle';
+
+interface ProfileValues {
+  minBoreLength: number;
+  maxBoreLength: number;
+  minHoleDiameter: number;
+  maxHoleDiameter: number;
+  minGap: number;
+  maxGap: number;
+  maxGapBetweenHands: number;
+  maxLastGap: number;
+}
+
+const PROFILES: Record<WhistleBoundProfile, ProfileValues> = {
+  java: {
+    minBoreLength: MIN_BORE_LENGTH,
+    maxBoreLength: MAX_BORE_LENGTH,
+    minHoleDiameter: MIN_HOLE_DIAMETER,
+    maxHoleDiameter: MAX_HOLE_DIAMETER,
+    minGap: 0.012,
+    maxGap: 0.04,
+    maxGapBetweenHands: 0.1,
+    maxLastGap: 0.2,
+  },
+  lowWhistle: {
+    minBoreLength: MIN_BORE_LENGTH,
+    maxBoreLength: 0.8,
+    minHoleDiameter: MIN_HOLE_DIAMETER,
+    maxHoleDiameter: 0.016,
+    minGap: 0.012,
+    maxGap: 0.06,
+    maxGapBetweenHands: 0.1,
+    maxLastGap: 0.2,
+  },
+};
 
 export type WhistleHoleObjectiveName =
   | 'HoleSizeObjectiveFunction'
@@ -42,26 +89,28 @@ export interface WhistleBounds {
 export function getWhistleDefaultBounds(
   objectiveFunctionClass: WhistleHoleObjectiveName,
   numberOfHoles: number,
+  profile: WhistleBoundProfile = 'java',
 ): WhistleBounds {
+  const p = PROFILES[profile];
   switch (objectiveFunctionClass) {
     case 'HoleSizeObjectiveFunction': {
       // l. 381-391: bounds are diameters.
       return {
-        lowerBound: new Array<number>(numberOfHoles).fill(MIN_HOLE_DIAMETER),
-        upperBound: new Array<number>(numberOfHoles).fill(MAX_HOLE_DIAMETER),
+        lowerBound: new Array<number>(numberOfHoles).fill(p.minHoleDiameter),
+        upperBound: new Array<number>(numberOfHoles).fill(p.maxHoleDiameter),
       };
     }
 
     case 'HolePositionObjectiveFunction': {
       // l. 393-424: bounds are hole separations.
-      const lowerBound = new Array<number>(numberOfHoles + 1).fill(0.012);
-      lowerBound[0] = MIN_BORE_LENGTH;
-      const upperBound = new Array<number>(numberOfHoles + 1).fill(0.04);
-      upperBound[0] = MAX_BORE_LENGTH;
-      upperBound[numberOfHoles] = 0.2;
+      const lowerBound = new Array<number>(numberOfHoles + 1).fill(p.minGap);
+      lowerBound[0] = p.minBoreLength;
+      const upperBound = new Array<number>(numberOfHoles + 1).fill(p.maxGap);
+      upperBound[0] = p.maxBoreLength;
+      upperBound[numberOfHoles] = p.maxLastGap;
       if (numberOfHoles >= 5) {
         // Allow extra space between hands.
-        upperBound[numberOfHoles - 3] = 0.1;
+        upperBound[numberOfHoles - 3] = p.maxGapBetweenHands;
       }
       return { lowerBound, upperBound };
     }
@@ -69,20 +118,20 @@ export function getWhistleDefaultBounds(
     case 'HoleObjectiveFunction': {
       // l. 437-474: separation and diameter bounds. Positions first (n + 1 values),
       // then diameters (n values).
-      const lowerBound = new Array<number>(2 * numberOfHoles + 1).fill(MIN_HOLE_DIAMETER);
-      const upperBound = new Array<number>(2 * numberOfHoles + 1).fill(MAX_HOLE_DIAMETER);
+      const lowerBound = new Array<number>(2 * numberOfHoles + 1).fill(p.minHoleDiameter);
+      const upperBound = new Array<number>(2 * numberOfHoles + 1).fill(p.maxHoleDiameter);
       // Bounds on hole spacing.
-      lowerBound[0] = MIN_BORE_LENGTH;
-      upperBound[0] = MAX_BORE_LENGTH;
+      lowerBound[0] = p.minBoreLength;
+      upperBound[0] = p.maxBoreLength;
       for (let gapNr = 1; gapNr < numberOfHoles; ++gapNr) {
-        lowerBound[gapNr] = 0.012;
-        upperBound[gapNr] = 0.04;
+        lowerBound[gapNr] = p.minGap;
+        upperBound[gapNr] = p.maxGap;
       }
-      lowerBound[numberOfHoles] = 0.012;
-      upperBound[numberOfHoles] = 0.2;
+      lowerBound[numberOfHoles] = p.minGap;
+      upperBound[numberOfHoles] = p.maxLastGap;
       if (numberOfHoles >= 5) {
         // Allow extra space between hands.
-        upperBound[numberOfHoles - 3] = 0.1;
+        upperBound[numberOfHoles - 3] = p.maxGapBetweenHands;
       }
       return { lowerBound, upperBound };
     }

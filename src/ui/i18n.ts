@@ -46,6 +46,49 @@ export interface Messages {
   outerShort: string;
   plugToFoot: string;
   plugAt: string;
+  overviewTitle: string;
+  overviewNote: string;
+  beakNotModelled: string;
+  windwayShort: string;
+  bladeToFoot: string;
+  footLabel: string;
+  mouthTitle: string;
+  mouthNote: string;
+  windowTitle: string;
+  windowNote: string;
+  topView: string;
+  crossSection: string;
+  plugFace: string;
+  plugRecessShort: string;
+  windwayHeightShort: string;
+  bladeAngleNotModelled: string;
+  windwayWidthNotModelled: string;
+  windowHeightNote: (value: string) => string;
+  stepsTitle: string;
+  stepsNote: string;
+  stepCut: string;
+  stepWindow: string;
+  stepPlug: string;
+  stepHoles: string;
+  stepBeakNotModelled: string;
+  plugBodyNotModelled: string;
+  stepsHoleOrder: string;
+  printTemplate: string;
+  templateTitle: string;
+  templateNote: string;
+  templateAssembly: (count: number, overlap: string) => string;
+  templateInstruction: string;
+  templatePage: (n: number, count: number) => string;
+  templateCheck: string;
+  templateWrap: (outer: string, perimeter: string) => string;
+  templateOuterAssumed: string;
+  templateNoFit: string;
+  templateSeam: string;
+  templateAxis: string;
+  templateWindow: string;
+  templateJoinNext: (page: number) => string;
+  templateJoinPrevious: (page: number) => string;
+  templateFromBlade: string;
 }
 
 const fr: Messages = {
@@ -110,6 +153,56 @@ const fr: Messages = {
   outerShort: 'ext.',
   plugToFoot: 'Total bouchon-pied',
   plugAt: 'Bouchon à',
+  overviewTitle: "Planche : vue d'ensemble",
+  overviewNote: 'Whistle entier, bec en haut. Cotes principales en mm. Schéma, pas un gabarit 1:1.',
+  beakNotModelled: 'bec : non modélisé',
+  windwayShort: "canal d'air",
+  bladeToFoot: 'Biseau-pied',
+  footLabel: 'pied',
+  mouthTitle: 'Planche : bec en coupe',
+  mouthNote:
+    "Coupe longitudinale, amont à gauche, origine 0 au biseau. Le bec (bouchon compris) n'est pas modélisé ; la position verticale du canal dans le tube n'est pas dans le modèle. Schéma, pas un gabarit 1:1.",
+  windowTitle: "Planche : fenêtre et canal d'air",
+  windowNote: "Fenêtre vue de dessus, canal d'air en coupe transversale. Cotes en mm. Schéma, pas un gabarit 1:1.",
+  topView: 'Vue de dessus',
+  crossSection: "Coupe transversale du canal d'air",
+  plugFace: 'face du bouchon',
+  plugRecessShort: 'retrait',
+  windwayHeightShort: 'haut.',
+  bladeAngleNotModelled: 'angle du biseau : non modélisé',
+  windwayWidthNotModelled: 'largeur : non modélisée',
+  windowHeightNote: (v) => `Hauteur de fenêtre ${v} : paramètre de calcul, non dessiné.`,
+  stepsTitle: 'Planche : découpes et perçage par étape',
+  stepsNote:
+    "Quatre étapes dans l'ordre de fabrication. Toutes les cotes sont mesurées depuis le biseau (0), en mm. Les étapes 2 et 3 sont agrandies. Schéma, pas un gabarit 1:1.",
+  stepCut: 'Couper le tube à longueur',
+  stepWindow: 'Découper la fenêtre',
+  stepPlug: 'Placer le bouchon',
+  stepHoles: 'Percer les trous',
+  stepBeakNotModelled: 'extrémité amont du tube et bec : non modélisés',
+  plugBodyNotModelled: 'longueur du bouchon : non modélisée',
+  stepsHoleOrder:
+    "Trous dans l'ordre du tube, du biseau vers le pied : c'est l'ordre des cotes mesurées depuis le biseau. Le modèle ne fixe pas d'ordre de perçage.",
+  printTemplate: 'Imprimer le gabarit',
+  templateTitle: 'Gabarit 1:1 pour impression A4',
+  templateNote:
+    "Aperçu réduit à l'écran. À l'impression, chaque page est à l'échelle réelle : 1 mm sur le papier est 1 mm sur le tube. Rien n'est réduit.",
+  templateAssembly: (count, overlap) =>
+    `${count} pages A4 à raccorder sur les repères. Chevauchement ${overlap} mm (zone grisée), même portion du tube sur les deux pages.`,
+  templateInstruction:
+    'Imprimer à 100 % (échelle réelle), sans « ajuster à la page ». Vérifier la règle de 100 mm avant de découper.',
+  templatePage: (n, count) => `Page ${n} sur ${count}`,
+  templateCheck: 'vérifier : 100 mm',
+  templateWrap: (outer, perimeter) => `Largeur de bande = π × Ø ext. ${outer} = ${perimeter}`,
+  templateOuterAssumed:
+    "Le Ø extérieur est une hypothèse, pas une mesure : mesurer le tube et le saisir avant de percer. L'épaisseur du papier n'est pas prise en compte.",
+  templateNoFit: 'La bande est trop large pour une page A4 : gabarit inutilisable pour ce diamètre.',
+  templateSeam: 'jonction du papier',
+  templateAxis: 'axe des trous',
+  templateWindow: 'fenêtre',
+  templateJoinNext: (page) => `raccord page ${page}`,
+  templateJoinPrevious: (page) => `raccord page ${page}`,
+  templateFromBlade: 'cotes depuis le biseau (0), en mm',
 };
 
 const en: Messages = {
@@ -174,6 +267,55 @@ const en: Messages = {
   outerShort: 'outer',
   plugToFoot: 'Plug-to-foot total',
   plugAt: 'Plug at',
+  overviewTitle: 'Plate: overview',
+  overviewNote: 'Whole whistle, beak at the top. Main dimensions in mm. A diagram, not a 1:1 template.',
+  beakNotModelled: 'beak: not modelled',
+  windwayShort: 'windway',
+  bladeToFoot: 'Blade to foot',
+  footLabel: 'foot',
+  mouthTitle: 'Plate: beak in section',
+  mouthNote:
+    'Longitudinal section, upstream on the left, origin 0 at the blade. The beak (plug included) is not modelled; the vertical position of the windway in the tube is not in the model. A diagram, not a 1:1 template.',
+  windowTitle: 'Plate: window and windway',
+  windowNote: 'Window seen from above, windway in cross-section. Dimensions in mm. A diagram, not a 1:1 template.',
+  topView: 'Top view',
+  crossSection: 'Windway cross-section',
+  plugFace: 'plug face',
+  plugRecessShort: 'set-back',
+  windwayHeightShort: 'height',
+  bladeAngleNotModelled: 'blade angle: not modelled',
+  windwayWidthNotModelled: 'width: not modelled',
+  windowHeightNote: (v) => `Window height ${v}: a calculation parameter, not drawn.`,
+  stepsTitle: 'Plate: cuts and drilling by step',
+  stepsNote:
+    'Four steps in making order. All dimensions are measured from the blade (0), in mm. Steps 2 and 3 are enlarged. A diagram, not a 1:1 template.',
+  stepCut: 'Cut the tube to length',
+  stepWindow: 'Cut the window',
+  stepPlug: 'Place the plug',
+  stepHoles: 'Drill the holes',
+  stepBeakNotModelled: 'upstream end of the tube and beak: not modelled',
+  plugBodyNotModelled: 'plug length: not modelled',
+  stepsHoleOrder:
+    'Holes in tube order, from the blade to the foot: the order of the dimensions measured from the blade. The model does not set a drilling order.',
+  printTemplate: 'Print the template',
+  templateTitle: '1:1 template for A4 printing',
+  templateNote:
+    'Reduced preview on screen. When printed, every page is at true scale: 1 mm on paper is 1 mm on the tube. Nothing is reduced.',
+  templateAssembly: (count, overlap) =>
+    `${count} A4 pages to join on the marks. ${overlap} mm overlap (shaded zone), same part of the tube on both pages.`,
+  templateInstruction: 'Print at 100 % (actual size), not "fit to page". Check the 100 mm ruler before cutting.',
+  templatePage: (n, count) => `Page ${n} of ${count}`,
+  templateCheck: 'check: 100 mm',
+  templateWrap: (outer, perimeter) => `Band width = π × outer Ø ${outer} = ${perimeter}`,
+  templateOuterAssumed:
+    'The outer diameter is an assumption, not a measurement: measure the tube and enter it before drilling. Paper thickness is not accounted for.',
+  templateNoFit: 'The band is too wide for an A4 page: the template is unusable for this diameter.',
+  templateSeam: 'paper seam',
+  templateAxis: 'hole axis',
+  templateWindow: 'window',
+  templateJoinNext: (page) => `join page ${page}`,
+  templateJoinPrevious: (page) => `join page ${page}`,
+  templateFromBlade: 'dimensions from the blade (0), in mm',
 };
 
 export const MESSAGES: Record<Lang, Messages> = { fr, en };
