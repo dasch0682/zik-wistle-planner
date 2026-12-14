@@ -79,6 +79,10 @@ export interface Messages {
   holeToggle: (note: number, hole: number, open: boolean) => string;
   targetHelp: string;
   addNote: string;
+  /** Button unfolding the targets, weights, adding and removing of notes. */
+  tuningMore: string;
+  /** Sense of the sign of the deviation column. */
+  centsHelp: string;
   removeNote: string;
   advancedTitle: string;
   stepPlanTitle: string;
@@ -338,7 +342,9 @@ const fr: Messages = {
   airNote: (t, p, h, c, level) =>
     `Air : ${t} °C, ${p} kPa, humidité ${h} %, CO2 ${c} ppm. Niveau de souffle ${level}. Réglables dans les réglages avancés.`,
   holeToggle: (note, hole, open) => `Note ${note}, trou ${hole} : ${open ? 'ouvert' : 'fermé'}`,
-  targetHelp: 'Cliquer un trou pour l’ouvrir ou le fermer. Cible vide : note sans fréquence visée, sans écart calculé.',
+  tuningMore: 'Cibles, poids, ajout et suppression (avancé)',
+  centsHelp: 'Écart : note prédite par rapport à la cible ; positif = plus haute.',
+  targetHelp: 'Cible vide : note sans fréquence visée, sans écart calculé.',
   addNote: 'Ajouter une note',
   removeNote: 'Supprimer la note',
   advancedTitle: 'Air et souffle',
@@ -365,10 +371,10 @@ const fr: Messages = {
     'Le niveau de souffle (0 à 10) place chaque note dans sa plage jouable. Défaut : 5.',
   note: 'Note',
   fingering: 'Doigté',
-  fingeringHelp: '● fermé, ○ ouvert, du biseau vers le pied.',
+  fingeringHelp: '● fermé, ○ ouvert, du biseau vers le pied. Cliquer un trou pour l’ouvrir ou le fermer.',
   target: 'Cible (Hz)',
   predicted: 'Prédite (Hz)',
-  cents: 'Cents',
+  cents: 'Écart (cents)',
   noRange: 'sans plage de jeu',
   noRangeCount: (n) => `Notes sans plage de jeu : ${n}.`,
   issues: {
@@ -659,7 +665,9 @@ const en: Messages = {
   airNote: (t, p, h, c, level) =>
     `Air: ${t} °C, ${p} kPa, humidity ${h} %, CO2 ${c} ppm. Blowing level ${level}. Adjustable in the advanced settings.`,
   holeToggle: (note, hole, open) => `Note ${note}, hole ${hole}: ${open ? 'open' : 'closed'}`,
-  targetHelp: 'Click a hole to open or close it. Empty target: a note with no target frequency, no deviation computed.',
+  tuningMore: 'Targets, weights, add and remove (advanced)',
+  centsHelp: 'Deviation: predicted note against the target; positive = higher.',
+  targetHelp: 'Empty target: a note with no target frequency, no deviation computed.',
   addNote: 'Add a note',
   removeNote: 'Remove the note',
   advancedTitle: 'Air and blowing',
@@ -685,10 +693,10 @@ const en: Messages = {
   blowingHelp: 'The blowing level (0 to 10) places each note in its playing range. Default: 5.',
   note: 'Note',
   fingering: 'Fingering',
-  fingeringHelp: '● closed, ○ open, from blade to foot.',
+  fingeringHelp: '● closed, ○ open, from blade to foot. Click a hole to open or close it.',
   target: 'Target (Hz)',
   predicted: 'Predicted (Hz)',
-  cents: 'Cents',
+  cents: 'Deviation (cents)',
   noRange: 'no playing range',
   noRangeCount: (n) => `Notes without a playing range: ${n}.`,
   issues: {
