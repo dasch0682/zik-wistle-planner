@@ -1,0 +1,385 @@
+<!-- Hole optimization: mode, bounds, run in a Web Worker, result, apply and undo. SPDX-License-Identifier: GPL-3.0-or-later -->
+<script lang="ts">
+  import { onDestroy, untrack } from 'svelte';
+  import type { Design } from '../engine/design/design.ts';
+  import { defaultHoleBounds, type HoleOptimizerMode, type OptimizeHolesResult } from '../engine/design/optimize.ts';
+  import type { Air } from '../engine/design/provisional.ts';
+  import type { Progress } from '../engine/design/study.ts';
+  import { toDesign, type Dim, type WhistleDimensions } from '../engine/design/whistle.ts';
+  import type { WhistleBounds } from '../engine/optimization/whistleDefaults.ts';
+  import { formatNumber, type Messages } from './i18n.ts';
+  import type { OptimizeReply, OptimizeRequest } from './optimizeWorker.ts';
+  import type { EditableNote } from './TuningTable.svelte';
+
+  let {
+    whistle,
+    tuning,
+    air,
+    blowingLevel,
+    valid,
+    t,
+    onchange,
+  }: {
+    whistle: WhistleDimensions;
+    tuning: EditableNote[];
+    air: Air;
+    blowingLevel: number;
+    valid: boolean;
+    t: Messages;
+    /** Called after the dimensions were replaced, so that the fields show the new values. */
+    onchange: () => void;
+  } = $props();
+
+  const MODES: readonly HoleOptimizerMode[] = ['size', 'position', 'both'];
+  const ROUND = 100; // applied values are rounded to 0.01 mm
+
+  type State = 'idle' | 'running' | 'stopped' | 'failed' | 'invalid';
+  interface Snapshot {
+    length: Dim;
+    holes: { position: Dim; diameter: Dim }[];
+  }
+
+  let mode = $state<HoleOptimizerMode>('both');
+  const holeCount = $derived(whistle.holes.length);
+  let bounds = $state<WhistleBounds>({ lowerBound: [], upperBound: [] });
+  let boundsVersion = $state(0);
+  let status = $state<State>('idle');
+  let progress = $state<Progress | null>(null);
+  let result = $state<OptimizeHolesResult | null>(null);
+  let resultKey = $state('');
+  let errorMessage = $state('');
+  let previous = $state<Snapshot | null>(null);
+  let applied = $state(false);
+  let worker: Worker | null = null;
+
+  /** Resets the bounds to the profile when the mode or the number of holes changes. */
+  $effect(() => {
+    bounds = defaultHoleBounds(mode, holeCount);
+    untrack(() => (boundsVersion += 1));
+  });
+
+  /** Number of bounds the mode needs (size: n, position: n + 1, both: 2n + 1). */
+  const expected = $derived(mode === 'size' ? holeCount : mode === 'position' ? holeCount + 1 : 2 * holeCount + 1);
+  const boundsOk = $derived(
+    bounds.lowerBound.length === expected &&
+      bounds.upperBound.length === expected &&
+      bounds.lowerBound.every((lo, i) => Number.isFinite(lo) && Number.isFinite(bounds.upperBound[i]) && lo < bounds.upperBound[i]!),
+  );
+
+  /** Row labels, in the order of the bound arrays of the mode. */
+  const rows = $derived.by((): string[] => {
+    const n = holeCount;
+    const gaps = Array.from({ length: n }, (_, i) => t.boundGap(i + 1, i === n - 1));
+    const diameters = Array.from({ length: n }, (_, i) => t.boundDiameter(i + 1));
+    if (mode === 'size') return diameters;
+    if (mode === 'position') return [t.boundLength, ...gaps];
+    return [t.boundLength, ...gaps, ...diameters];
+  });
+
+  const request = (): OptimizeRequest => ({
+    design: $state.snapshot(toDesign(whistle, tuning)) as Design,
+    mode,
+    bounds: $state.snapshot(bounds) as WhistleBounds,
+    air: $state.snapshot(air) as Air,
+    blowingLevel,
+  });
+  /** Everything the result depends on; a change makes it stale. */
+  const inputsKey = (): string => JSON.stringify(request());
+  const stale = $derived(result !== null && inputsKey() !== resultKey);
+
+  function run(): void {
+    stop();
+    status = 'running';
+    progress = null;
+    result = null;
+    applied = false;
+    const req = request();
+    const key = JSON.stringify(req);
+    const w = new Worker(new URL('./optimizeWorker.ts', import.meta.url), { type: 'module' });
+    worker = w;
+    w.onmessage = (event: MessageEvent<OptimizeReply>) => {
+      const m = event.data;
+      if (m.type === 'progress') {
+        progress = m.progress;
+        return;
+      }
+      w.terminate();
+      worker = null;
+      if (m.type === 'done') {
+        result = m.result;
+        resultKey = key;
+        status = 'idle';
+      } else {
+        status = m.invalid ? 'invalid' : 'failed';
+        errorMessage = m.message;
+      }
+    };
+    w.onerror = (event) => {
+      w.terminate();
+      worker = null;
+      status = 'failed';
+      errorMessage = event.message;
+    };
+    w.postMessage(req);
+  }
+
+  /** Cancels by terminating the worker (decision E1, provisional): a new one is created at the next run. */
+  function stop(): void {
+    if (worker === null) return;
+    worker.terminate();
+    worker = null;
+    status = 'stopped';
+  }
+
+  onDestroy(() => worker?.terminate());
+
+  const copy = (d: Dim): Dim => ({ ...d });
+  const rounded = (v: number): number => Math.round(v * ROUND) / ROUND;
+
+  function apply(): void {
+    if (result === null || !result.succeeded || stale) return;
+    previous = {
+      length: copy(whistle.length),
+      holes: whistle.holes.map((h) => ({ position: copy(h.position), diameter: copy(h.diameter) })),
+    };
+    const design = result.design;
+    const set = (dim: Dim, value: number): void => {
+      const v = rounded(value);
+      if (v === dim.value) return;
+      dim.value = v;
+      dim.origin = 'calcul';
+      delete dim.caveat;
+    };
+    set(whistle.length, design.bore[design.bore.length - 1]!.position);
+    design.holes.forEach((h, i) => {
+      set(whistle.holes[i]!.position, h.position);
+      set(whistle.holes[i]!.diameter, h.diameter);
+    });
+    applied = true;
+    onchange();
+  }
+
+  function undo(): void {
+    if (previous === null) return;
+    Object.assign(whistle.length, previous.length);
+    previous.holes.forEach((h, i) => {
+      Object.assign(whistle.holes[i]!.position, h.position);
+      Object.assign(whistle.holes[i]!.diameter, h.diameter);
+    });
+    previous = null;
+    applied = false;
+    onchange();
+  }
+
+  const num = (v: number, d?: number): string => formatNumber(v, t.locale, d);
+  const signed = (v: number | null): string =>
+    v === null ? '–' : `${v > 0 ? '+' : ''}${formatNumber(v, t.locale, 0)}`;
+</script>
+
+<h3>{t.optimizeTitle}</h3>
+<p>{t.optimizeIntro}</p>
+
+<div class="settings">
+  <label class="inline">
+    {t.optimizeMode}
+    <select
+      bind:value={mode}
+      disabled={status === 'running'}
+      onchange={() => {
+        bounds = defaultHoleBounds(mode, holeCount);
+        boundsVersion += 1;
+      }}
+    >
+      {#each MODES as m (m)}<option value={m}>{t.optimizeModes[m]}</option>{/each}
+    </select>
+  </label>
+</div>
+
+<details>
+  <summary>{t.boundsTitle}</summary>
+  <p>{t.boundsHelp}</p>
+  {#key boundsVersion}
+    <div class="scroll">
+      <table class="bounds">
+        <thead><tr><th></th><th>{t.boundMin}</th><th>{t.boundMax}</th></tr></thead>
+        <tbody>
+          {#each rows as label, i (i)}
+            <tr>
+              <th scope="row">{label}</th>
+              {#each ['lowerBound', 'upperBound'] as const as side (side)}
+                <td>
+                  <input
+                    type="number"
+                    step="any"
+                    inputmode="decimal"
+                    value={bounds[side][i]}
+                    aria-label="{label} · {side === 'lowerBound' ? t.boundMin : t.boundMax}"
+                    disabled={status === 'running'}
+                    onchange={(e) => (bounds[side][i] = e.currentTarget.valueAsNumber)}
+                  />
+                </td>
+              {/each}
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+  {/key}
+  <p>
+    <button
+      type="button"
+      onclick={() => {
+        bounds = defaultHoleBounds(mode, holeCount);
+        boundsVersion += 1;
+      }}
+      disabled={status === 'running'}>{t.boundsDefault}</button
+    >
+  </p>
+</details>
+{#if bounds.lowerBound.length === expected && !boundsOk}<p class="error" role="alert">{t.boundsBad}</p>{/if}
+
+<p class="actions">
+  <button type="button" onclick={run} disabled={!valid || !boundsOk || status === 'running'}>{t.optimizeRun}</button>
+  <button type="button" onclick={stop} disabled={status !== 'running'}>{t.optimizeStop}</button>
+  {#if status === 'running'}
+    <progress
+      max={progress?.maxEvaluations ?? 1}
+      value={progress?.evaluations ?? 0}
+      aria-label={t.optimizeRunning(num(progress?.evaluations ?? 0), num(progress?.maxEvaluations ?? 0))}
+    ></progress>
+    <span role="status">{t.optimizeRunning(num(progress?.evaluations ?? 0), num(progress?.maxEvaluations ?? 0))}</span>
+  {/if}
+</p>
+<p class="muted">{t.optimizeStopNote}</p>
+{#if !valid}<p class="warning">{t.optimizeInvalid}</p>{/if}
+{#if status === 'stopped'}<p class="warning" role="status">{t.optimizeStopped}</p>{/if}
+{#if status === 'invalid'}<p class="error" role="alert">{t.optimizeInvalid} {errorMessage}</p>{/if}
+{#if status === 'failed'}<p class="error" role="alert">{t.optimizeFailed} {errorMessage}</p>{/if}
+
+{#if result !== null}
+  <h4>{t.resultTitle}</h4>
+  {#if !result.succeeded}
+    <p class="warning">{t.optimizeNotConverged}</p>
+  {/if}
+  <dl>
+    <dt>{t.normBefore}</dt><dd>{num(result.initialNorm, 1)}</dd>
+    <dt>{t.normAfter}</dt><dd>{num(result.finalNorm, 1)}</dd>
+    <dt>{t.evaluationsLabel}</dt><dd>{num(result.evaluations)}</dd>
+  </dl>
+  <p class="muted">{t.normHelp} {t.optimizeClamp}</p>
+  <div class="scroll">
+    <table class="result">
+      <thead>
+        <tr><th>{t.note}</th><th>{t.target}</th><th>{t.centsBefore}</th><th>{t.centsAfter}</th><th>{t.predictedAfter}</th></tr>
+      </thead>
+      <tbody>
+        {#each result.after as n, i (i)}
+          <tr>
+            <th scope="row">{n.name}</th>
+            <td>{n.target === null ? '–' : num(n.target, 1)}</td>
+            <td>{signed(result.before[i]?.cents ?? null)}</td>
+            <td>{signed(n.cents)}</td>
+            <td>{n.predicted === null ? '–' : num(n.predicted, 1)}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
+  {#if stale}<p class="warning" role="status">{t.optimizeStale}</p>{/if}
+  <p class="actions">
+    <button type="button" onclick={apply} disabled={!result.succeeded || stale || applied}>{t.optimizeApply}</button>
+  </p>
+  <p class="muted">{t.optimizeRounding}</p>
+{/if}
+{#if applied}<p role="status">{t.optimizeApplied}</p>{/if}
+{#if previous !== null}
+  <p class="actions"><button type="button" onclick={undo}>{t.optimizeUndo}</button></p>
+{/if}
+
+<style>
+  button {
+    font: inherit;
+    padding: 0.35rem 0.75rem;
+  }
+  .settings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin: 0.5rem 0;
+  }
+  .inline {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  select,
+  input {
+    font: inherit;
+    color: inherit;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+  }
+  input {
+    width: 5rem;
+    box-sizing: border-box;
+    padding: 0.15rem 0.25rem;
+    text-align: right;
+  }
+  .scroll {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9rem;
+  }
+  th,
+  td {
+    border-bottom: 1px solid var(--rule);
+    padding: 0.2rem 0.25rem;
+    text-align: right;
+  }
+  th:first-child {
+    text-align: left;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  progress {
+    flex: 1 1 8rem;
+    min-width: 6rem;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.15rem 0.75rem;
+    margin: 0.5rem 0;
+  }
+  dt {
+    font-weight: bold;
+  }
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .muted {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .warning,
+  .error {
+    color: var(--alert);
+  }
+  .error {
+    font-weight: bold;
+  }
+  @media print {
+    :global(.optimize) {
+      display: none;
+    }
+  }
+</style>

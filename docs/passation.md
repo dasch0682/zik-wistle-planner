@@ -48,5 +48,11 @@ Découpage et état : `docs/taches/phase5-plan.md`. Faites : tâche 1 (XML, `doc
 - Gabarit : impression sur papier réel et Firefox non vérifiés. Trou 5 du RÉ coupé au raccord des pages 2 et 3 (entier page 2).
 - A3 décidé le 14/12/2026 : profil de bornes `lowWhistle` (voir `docs/questions.md` A3), à utiliser dans l'interface (tâche 7).
 
-## Prochaine étape
+## Phase 5, suite (14/12/2026)
+- Tâche 0 : `App.svelte` découpé (`TuningTable.svelte`, `AirSettings.svelte`).
+- Tâche 7a : façade moteur `src/engine/design/{study,optimize,calibrate}.ts`. Tâche 9a : `project.ts` (JSON v1), `whistleXml.ts`.
+- Tâche 7 : panneau d'optimisation, Web Worker, arrêt par `terminate()` (E1).
+- Questions nouvelles E1 à E5 dans `docs/questions.md`, valeurs provisoires appliquées.
+
+## Prochaine étape (ancienne)
 Tâche 7 (optimisation des trous, profil de bornes `lowWhistle`, poids d'optimisation des notes), puis 8 et 9. Elles touchent toutes `App.svelte` et `i18n.ts` : une à la fois. `App.svelte` dépasse 500 lignes : envisager d'en sortir le tableau d'accord dans un composant avant la tâche 7.

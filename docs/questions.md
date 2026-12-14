@@ -455,3 +455,26 @@ Les six décisions de la première version d'`analyse-java.md` (§11) sont A1, A
 2. Les garder dans un bloc « extras » du projet et les réécrire à l'export.
 
 **Recommandation.** Option 1 pour la v1. Valeur provisoire appliquée (14/12/2026). Option 2 si l'aller-retour avec WIDesigner devient un besoin.
+
+### E4. L'optimisation du plan RÉ pousse des trous à la borne de 16 mm
+
+**Contexte.** Plan RÉ, valeurs par défaut, mode « taille et position » : écart 15773,3 → 3517,3 en 446 évaluations ; 4 diamètres finissent à 16 mm, la borne haute du profil `lowWhistle` (A3). En taille seule ou position seule, l'écart reste élevé (8175,8 et 9325,8). Mesuré dans le navigateur (`docs/taches/phase5-optimisation.md`).
+
+**Ce que dit le code.** L'optimiseur respecte les bornes fournies (`src/engine/design/optimize.ts`). Le modèle dépend de valeurs provisoires (paroi, fenêtre, canal, beta : voir `docs/passation.md`).
+
+**Options.**
+1. Garder 16 mm ; afficher un avertissement quand un trou touche une borne.
+2. Abaisser la borne (trous plus faciles à boucher), au prix d'un accord moins juste.
+3. Attendre les mesures réelles (paroi, fenêtre) et la calibration avant de juger.
+
+**Recommandation.** Options 1 et 3. Valeur provisoire appliquée : borne de 16 mm inchangée (14/12/2026). L'avertissement de borne atteinte est à ajouter.
+
+### E5. Arrondi des cotes appliquées
+
+**Contexte.** « Appliquer » arrondit les cotes optimisées à 0,01 mm avant de les reporter dans les cotes du projet.
+
+**Ce que dit le code.** Choix d'interface, pas dans le Java (WIDesigner garde la valeur double). Signalé à l'écran.
+
+**Options.** 1. Arrondi à 0,01 mm. 2. Pas d'arrondi. 3. Arrondi à 0,1 mm (précision d'atelier).
+
+**Recommandation.** Option 1. Valeur provisoire appliquée (14/12/2026).

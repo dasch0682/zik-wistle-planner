@@ -19,6 +19,7 @@
   import OverviewPlate from './plate/OverviewPlate.svelte';
   import StepsPlate from './plate/StepsPlate.svelte';
   import TemplatePlate from './plate/TemplatePlate.svelte';
+  import OptimizePanel from './OptimizePanel.svelte';
   import TuningTable, { type EditableNote } from './TuningTable.svelte';
   import WindowPlate from './plate/WindowPlate.svelte';
 
@@ -169,6 +170,9 @@
     {#if result.failed}<p class="error" role="alert">{t.calculationFailed}</p>{/if}
     <TuningTable bind:tuning notes={result.notes} {valid} holeCount={whistle.holes.length} {t} />
     <AirSettings bind:air bind:blowingLevel {t} />
+    <div class="optimize">
+      <OptimizePanel {whistle} {tuning} {air} {blowingLevel} {valid} {t} onchange={() => (version += 1)} />
+    </div>
   </section>
 
   <section class="plate">

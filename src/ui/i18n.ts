@@ -123,6 +123,43 @@ export interface Messages {
   templateJoinNext: (page: number) => string;
   templateJoinPrevious: (page: number) => string;
   templateFromBlade: string;
+  weight: string;
+  weightHelp: string;
+  optimizeTitle: string;
+  optimizeIntro: string;
+  optimizeMode: string;
+  optimizeModes: Record<'size' | 'position' | 'both', string>;
+  boundsTitle: string;
+  boundsHelp: string;
+  boundsDefault: string;
+  boundsBad: string;
+  boundMin: string;
+  boundMax: string;
+  boundLength: string;
+  boundGap: (hole: number, last: boolean) => string;
+  boundDiameter: (hole: number) => string;
+  optimizeRun: string;
+  optimizeStop: string;
+  optimizeRunning: (done: string, max: string) => string;
+  optimizeStopped: string;
+  optimizeStopNote: string;
+  optimizeInvalid: string;
+  optimizeFailed: string;
+  optimizeNotConverged: string;
+  optimizeClamp: string;
+  resultTitle: string;
+  normBefore: string;
+  normAfter: string;
+  normHelp: string;
+  evaluationsLabel: string;
+  centsBefore: string;
+  centsAfter: string;
+  predictedAfter: string;
+  optimizeApply: string;
+  optimizeUndo: string;
+  optimizeApplied: string;
+  optimizeStale: string;
+  optimizeRounding: string;
 }
 
 const fr: Messages = {
@@ -263,6 +300,48 @@ const fr: Messages = {
   templateJoinNext: (page) => `raccord page ${page}`,
   templateJoinPrevious: (page) => `raccord page ${page}`,
   templateFromBlade: 'cotes depuis le biseau (0), en mm',
+  weight: 'Poids',
+  weightHelp: 'Poids : importance de la note dans l’optimisation. Vide = 1 (défaut de WIDesigner), 0 ou négatif = note ignorée.',
+  optimizeTitle: 'Optimisation des trous',
+  optimizeIntro:
+    'Cherche les cotes des trous qui rapprochent l’accord prédit de l’accord visé (optimiseur de WIDesigner, bornes en mm).',
+  optimizeMode: 'Que faire varier',
+  optimizeModes: {
+    size: 'Taille des trous',
+    position: 'Position des trous et longueur',
+    both: 'Taille et position',
+  },
+  boundsTitle: 'Bornes (mm)',
+  boundsHelp: 'Bornes pré-remplies : profil « low whistle » du projet (décision A3), plus larges que celles de WIDesigner. Modifiables.',
+  boundsDefault: 'Bornes par défaut',
+  boundsBad: 'Chaque borne basse doit être inférieure à la borne haute.',
+  boundMin: 'Min',
+  boundMax: 'Max',
+  boundLength: 'Longueur biseau-pied',
+  boundGap: (hole, last) => (last ? `Trou ${hole} → pied` : `Trou ${hole} → trou ${hole + 1}`),
+  boundDiameter: (hole) => `Diamètre du trou ${hole}`,
+  optimizeRun: 'Lancer',
+  optimizeStop: 'Arrêter',
+  optimizeRunning: (done, max) => `Évaluations : ${done} (limite ${max})`,
+  optimizeStopped: 'Calcul arrêté : aucun résultat, cotes inchangées.',
+  optimizeStopNote: 'Arrêter interrompt le calcul et perd tout résultat partiel (valeur provisoire, décision E1).',
+  optimizeInvalid: 'Corrigez d’abord les cotes ou l’accord : le calcul est impossible.',
+  optimizeFailed: 'L’optimisation a échoué.',
+  optimizeNotConverged: 'L’optimiseur n’a pas abouti : cotes inchangées.',
+  optimizeClamp: 'Une cote hors des bornes est ramenée dans les bornes avant le calcul : l’écart « avant » est celui de ce point.',
+  resultTitle: 'Résultat',
+  normBefore: 'Écart avant',
+  normAfter: 'Écart après',
+  normHelp: 'Somme pondérée des carrés des écarts, en cents².',
+  evaluationsLabel: 'Évaluations',
+  centsBefore: 'Avant (cents)',
+  centsAfter: 'Après (cents)',
+  predictedAfter: 'Prédite après (Hz)',
+  optimizeApply: 'Appliquer',
+  optimizeUndo: 'Revenir aux cotes d’avant',
+  optimizeApplied: 'Cotes appliquées (origine « calcul »).',
+  optimizeStale: 'Les cotes ou l’accord ont changé depuis ce calcul : relancez-le.',
+  optimizeRounding: 'Les cotes appliquées sont arrondies à 0,01 mm.',
 };
 
 const en: Messages = {
@@ -401,6 +480,48 @@ const en: Messages = {
   templateJoinNext: (page) => `join page ${page}`,
   templateJoinPrevious: (page) => `join page ${page}`,
   templateFromBlade: 'dimensions from the blade (0), in mm',
+  weight: 'Weight',
+  weightHelp: 'Weight: importance of the note in the optimization. Empty = 1 (WIDesigner default), 0 or negative = note ignored.',
+  optimizeTitle: 'Hole optimization',
+  optimizeIntro:
+    'Searches the hole dimensions that bring the predicted tuning closer to the target (WIDesigner optimizer, bounds in mm).',
+  optimizeMode: 'What to vary',
+  optimizeModes: {
+    size: 'Hole size',
+    position: 'Hole position and length',
+    both: 'Size and position',
+  },
+  boundsTitle: 'Bounds (mm)',
+  boundsHelp: 'Pre-filled with the project "low whistle" profile (decision A3), wider than WIDesigner’s. Editable.',
+  boundsDefault: 'Default bounds',
+  boundsBad: 'Each lower bound must be below its upper bound.',
+  boundMin: 'Min',
+  boundMax: 'Max',
+  boundLength: 'Blade-to-foot length',
+  boundGap: (hole, last) => (last ? `Hole ${hole} → foot` : `Hole ${hole} → hole ${hole + 1}`),
+  boundDiameter: (hole) => `Hole ${hole} diameter`,
+  optimizeRun: 'Run',
+  optimizeStop: 'Stop',
+  optimizeRunning: (done, max) => `Evaluations: ${done} (limit ${max})`,
+  optimizeStopped: 'Calculation stopped: no result, dimensions unchanged.',
+  optimizeStopNote: 'Stop interrupts the calculation and loses any partial result (provisional choice, decision E1).',
+  optimizeInvalid: 'Fix the dimensions or the tuning first: the calculation is impossible.',
+  optimizeFailed: 'The optimization failed.',
+  optimizeNotConverged: 'The optimizer did not succeed: dimensions unchanged.',
+  optimizeClamp: 'A dimension outside the bounds is moved into them before the calculation: the "before" error is that of this point.',
+  resultTitle: 'Result',
+  normBefore: 'Error before',
+  normAfter: 'Error after',
+  normHelp: 'Weighted sum of squared errors, in cents².',
+  evaluationsLabel: 'Evaluations',
+  centsBefore: 'Before (cents)',
+  centsAfter: 'After (cents)',
+  predictedAfter: 'Predicted after (Hz)',
+  optimizeApply: 'Apply',
+  optimizeUndo: 'Restore previous dimensions',
+  optimizeApplied: 'Dimensions applied (origin "computed").',
+  optimizeStale: 'The dimensions or the tuning changed since this run: run it again.',
+  optimizeRounding: 'Applied dimensions are rounded to 0.01 mm.',
 };
 
 export const MESSAGES: Record<Lang, Messages> = { fr, en };

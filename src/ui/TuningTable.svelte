@@ -5,6 +5,8 @@
     name: string;
     frequency: number | null;
     openHole: boolean[];
+    /** Optimization weight; null = unset (the engine takes 1). */
+    optimizationWeight?: number | null;
   }
 </script>
 
@@ -49,7 +51,7 @@
 <table class="tuning">
   <thead>
     <tr>
-      <th>{t.note}</th><th>{t.fingering}</th><th>{t.target}</th><th>{t.predicted}</th><th>{t.cents}</th>
+      <th>{t.note}</th><th>{t.fingering}</th><th>{t.target}</th><th>{t.predicted}</th><th>{t.cents}</th><th title={t.weightHelp}>{t.weight}</th>
       <th><span class="sr-only">{t.removeNote}</span></th>
     </tr>
   </thead>
@@ -88,6 +90,19 @@
         <td>{hz(n?.predicted ?? null)}</td>
         <td>{signed(n?.cents ?? null)}{#if noRange}<span class="flag">{t.noRange}</span>{/if}</td>
         <td>
+          <input
+            class="weight"
+            type="number"
+            step="any"
+            inputmode="decimal"
+            placeholder="1"
+            value={note.optimizationWeight ?? ''}
+            aria-label="{t.weight} {i + 1}"
+            title={t.weightHelp}
+            onchange={(e) => (note.optimizationWeight = numberOrNull(e))}
+          />
+        </td>
+        <td>
           <button type="button" class="remove" aria-label="{t.removeNote} {i + 1}" onclick={() => tuning.splice(i, 1)}
             >×</button
           >
@@ -98,7 +113,7 @@
 </table>
 </div>
 <p class="add"><button type="button" onclick={addNote}>{t.addNote}</button></p>
-<p>{t.fingeringHelp} {t.targetHelp} {#if valid}{t.noRangeCount(silent)}{/if}</p>
+<p>{t.fingeringHelp} {t.targetHelp} {t.weightHelp} {#if valid}{t.noRangeCount(silent)}{/if}</p>
 
 <style>
   button {
@@ -136,6 +151,10 @@
   }
   .name {
     width: 3.75rem;
+  }
+  .weight {
+    width: 3.5rem;
+    text-align: right;
   }
   .target {
     width: 5rem;

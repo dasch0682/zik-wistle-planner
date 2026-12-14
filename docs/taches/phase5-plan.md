@@ -12,7 +12,7 @@ Date : 14/12/2026. Source du périmètre : `docs/plan.md` (périmètre, schémas
 | 6 | Saisie complète : tonalité, doigtés, accord visé | — | `src/ui/`, `src/engine/design/targetTuning.ts` | Toutes les entrées du périmètre, FR et EN. Dépend de A2, A6 | faite (`phase5-saisie.md`) ; 6 trous fixes |
 | 0 | Découpage d'`App.svelte` (tableau d'accord, air) | schemas | `src/ui/TuningTable.svelte`, `AirSettings.svelte` | Même rendu, tests et check verts | faite (`phase5-decoupage.md`), interactions sondées |
 | 7a | Façade moteur : optimisation et calibration | porteur | `src/engine/design/{optimize,calibrate,study}.ts` | 12 fixtures via la façade | faite (`phase5-facade-moteur.md`), sondée (WhistleStudyModel l. 404-452) |
-| 7 | Optimisation des trous, bornes réglables | — | `src/ui/` | Profil de bornes `lowWhistle` (A3 décidé) | à faire |
+| 7 | Optimisation des trous, bornes réglables | schemas | `src/ui/OptimizePanel.svelte`, `optimizeWorker.ts` | Profil de bornes `lowWhistle` (A3 décidé) | faite (`phase5-optimisation.md`), 3 modes vérifiés au navigateur ; questions E1, E4, E5 |
 | 8 | Calibration depuis des mesures | — | `src/ui/` | Fenêtre, beta, combinée | à faire |
 | 9a | Moteur : projet JSON, conversion XML WIDesigner | porteur | `src/engine/design/{project,whistleXml}.ts` | Allers-retours sans perte | faite (`phase5-projet.md`), sondée ; questions E2, E3 |
 | 9 | Enregistrer, exporter, importer (JSON, XML WIDesigner) | — | `src/ui/` | Utilise la tâche 1 | à faire |
